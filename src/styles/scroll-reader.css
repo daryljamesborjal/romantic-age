@@ -5,7 +5,10 @@
  --rh-top:40px;--rh-bot:58px;--dur:1.1s;--ease:cubic-bezier(.33,1.18,.55,1)}
 .sr.is-open{--rh-bot:40px}
 .sr.is-rolled{--rh-bot:72px}
-.sr-tilt{position:relative;transform:rotateX(4deg);transform-origin:50% 0}
+.sr-tilt{position:relative;transform:rotateX(4deg);transform-origin:50% 0;transition:transform var(--dur) ease}
+/* Open = flat. A tilted sheet thousands of px tall flares wider than the screen at the bottom
+   and forces a huge 3D layer, so the tilt only stays while the scroll is short. */
+.sr.is-open .sr-tilt{transform:none}
 .sr-tilt::before{content:"";position:absolute;inset:34px 18px 14px;z-index:0;border-radius:10px;pointer-events:none;
  box-shadow:0 26px 38px rgba(0,0,0,.42),0 5px 10px rgba(0,0,0,.28)}
 
