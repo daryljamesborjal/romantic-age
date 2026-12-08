@@ -10,7 +10,7 @@ import WorkLayout from "../layouts/WorkLayout.astro";
 
 <PoemLayout title={`${work.title} | Romantic Age`} themeClass="poem-page daffodils-theme">
 	<!-- Vector landscape decoration stays inside the viewport-height hero. -->
-	<section class="daffodils-hero" aria-labelledby="page-title">
+	<section class="daffodils-hero" data-anim-scope aria-labelledby="page-title">
 		<DaffodilsScene />
 		<div class="daffodils-hero__content">
 			<p class="daffodils-hero__eyebrow">{work.label}</p>

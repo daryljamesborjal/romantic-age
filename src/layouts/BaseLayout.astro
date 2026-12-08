@@ -218,6 +218,16 @@ const showBookArrival = ["/annabel-lee", "/cask-of-amontillado", "/daffodils"].i
 				{ passive: true },
 			);
 
+			// Pause decorative scenes while they are off-screen: their looping animations
+			// otherwise keep the main thread busy on every frame while the visitor reads.
+			const animScopes = document.querySelectorAll<HTMLElement>("[data-anim-scope]");
+			if (animScopes.length && "IntersectionObserver" in window) {
+				const sceneObserver = new IntersectionObserver((entries) => {
+					entries.forEach((entry) => entry.target.classList.toggle("is-offscreen", !entry.isIntersecting));
+				});
+				animScopes.forEach((scope) => sceneObserver.observe(scope));
+			}
+
 			// Keep navigation reachable if keyboard focus enters while the header is hidden.
 			stickyHeader?.addEventListener("focusin", () => {
 				stickyHeader?.classList.remove("header-hidden");

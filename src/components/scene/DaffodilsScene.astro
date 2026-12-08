@@ -3,6 +3,12 @@
 const flowers = Array.from({ length: 40 }, (_, index) => index);
 const reflectionDashes = Array.from({ length: 12 }, (_, index) => index);
 const waterSparkles = Array.from({ length: 10 }, (_, index) => index);
+const glintGroups = [0, 1, 2];
+const waveLines = [
+	"M-20 470 Q75 452 170 470T360 470T550 470T740 470T930 470T1120 470",
+	"M-20 506 Q75 490 170 506T360 506T550 506T740 506T930 506T1120 506",
+	"M-20 540 Q75 523 170 540T360 540T550 540T740 540T930 540T1120 540",
+];
 const stonePositions = [8, 24, 41, 59, 76, 92];
 const fireflies = [
 	[8, 74], [17, 84], [25, 69], [33, 80], [42, 87], [49, 72], [57, 82],
@@ -19,7 +25,6 @@ const fireflies = [
 	<svg class="daffodils-scene__landscape" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMax slice" focusable="false">
 		<defs>
 			<linearGradient id="daff-lake" x2="0" y2="1"><stop offset="0" stop-color="var(--daff-lake-far)"/><stop offset="1" stop-color="var(--daff-lake-bottom)"/></linearGradient>
-			<linearGradient id="daff-shore-fade" x2="0" y2="1"><stop offset="0" stop-color="var(--daff-background)" stop-opacity="0"/><stop offset="1" stop-color="var(--daff-background)"/></linearGradient>
 		</defs>
 		<g transform="scale(1 .7143)">
 			<g transform="translate(0 54)">
@@ -29,11 +34,30 @@ const fireflies = [
 				<g class="daffodils-scene__ridge-trees"><circle cx="120" cy="394" r="9"/><circle cx="139" cy="390" r="12"/><circle cx="159" cy="395" r="8"/><circle cx="834" cy="385" r="9"/><circle cx="854" cy="380" r="13"/><circle cx="875" cy="386" r="8"/></g>
 			</g>
 			<path class="daffodils-scene__lake" d="M0 444 Q110 432 218 444T440 442Q548 432 655 444T875 442Q945 434 1000 440V592H0Z" />
-			<g class="daffodils-scene__reflection">{reflectionDashes.map((index) => <path class="daffodils-scene__reflection-dash" style={`--dash-delay:${index * -0.37}s`} d={`M${766 - (index % 3) * 7} ${486 + index * 8}h${(index % 4) * 4 + 8}`} />)}</g>
-			<g class="daffodils-scene__wave daffodils-scene__wave--one"><path d="M-20 470 Q75 452 170 470T360 470T550 470T740 470T930 470T1120 470" /></g>
-			<g class="daffodils-scene__wave daffodils-scene__wave--two"><path d="M-20 506 Q75 490 170 506T360 506T550 506T740 506T930 506T1120 506" /></g>
-			<g class="daffodils-scene__wave daffodils-scene__wave--three"><path d="M-20 540 Q75 523 170 540T360 540T550 540T740 540T930 540T1120 540" /></g>
-			<g class="daffodils-scene__sparkles">{waterSparkles.map((index) => <path class="daffodils-scene__sparkle" style={`--sparkle-delay:${index * -0.55}s`} d={`M${80 + ((index * 97) % 840)} ${440 + ((index * 29) % 85)}l2 4 4 2-4 2-2 4-2-4-4-2 4-2z`} />)}</g>
+		</g>
+	</svg>
+
+	<!-- Moving water details sit on their own SVG layers (same viewBox as the landscape), so the
+	     browser moves or fades each layer on the GPU instead of repainting the landscape every frame. -->
+	{waveLines.map((d, index) => (
+		<svg class={`daffodils-scene__water daffodils-scene__wave daffodils-scene__wave--${["one", "two", "three"][index]}`} viewBox="0 0 1000 500" preserveAspectRatio="xMidYMax slice" focusable="false">
+			<path transform="scale(1 .7143)" d={d} />
+		</svg>
+	))}
+	{glintGroups.map((group) => (
+		<svg class={`daffodils-scene__water daffodils-scene__glints daffodils-scene__glints--${group + 1}`} viewBox="0 0 1000 500" preserveAspectRatio="xMidYMax slice" focusable="false">
+			<g transform="scale(1 .7143)">
+				<g class="daffodils-scene__reflection">{reflectionDashes.filter((index) => index % 3 === group).map((index) => <path d={`M${766 - (index % 3) * 7} ${486 + index * 8}h${(index % 4) * 4 + 8}`} />)}</g>
+				<g class="daffodils-scene__sparkles">{waterSparkles.filter((index) => index % 3 === group).map((index) => <path d={`M${80 + ((index * 97) % 840)} ${440 + ((index * 29) % 85)}l2 4 4 2-4 2-2 4-2-4-4-2 4-2z`} />)}</g>
+			</g>
+		</svg>
+	))}
+
+	<svg class="daffodils-scene__water daffodils-scene__shore" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMax slice" focusable="false">
+		<defs>
+			<linearGradient id="daff-shore-fade" x2="0" y2="1"><stop offset="0" stop-color="var(--daff-background)" stop-opacity="0"/><stop offset="1" stop-color="var(--daff-background)"/></linearGradient>
+		</defs>
+		<g transform="scale(1 .7143)">
 			<path class="daffodils-scene__bank" d="M0 520Q100 501 202 518T410 516Q520 500 626 518T842 515Q925 502 1000 516V700H0Z" />
 			<path class="daffodils-scene__bank-front" d="M0 612Q170 580 330 613T650 610Q840 585 1000 614V700H0Z" />
 			<path d="M0 610H1000V700H0Z" fill="url(#daff-shore-fade)" />
@@ -66,14 +90,15 @@ const fireflies = [
 		))}
 	</div>
 
-	<svg class="daffodils-scene__tree daffodils-scene__tree--left" viewBox="0 0 180 300" focusable="false">
-		<path class="daffodils-scene__trunk" d="M42 300q18-62 12-123l-18-47 28 39 22-47-8 57q-3 57 18 121z" />
-		<g class="daffodils-scene__leaves"><path d="M0 248q-7-33 29-44-2-38 35-44 19-36 49-6 38-9 47 27 31 15 15 48-2 19-22 25z" /></g>
-	</svg>
-	<svg class="daffodils-scene__tree daffodils-scene__tree--right" viewBox="0 0 180 300" focusable="false">
-		<path class="daffodils-scene__trunk" d="M138 300q-18-62-12-123l18-47-28 39-22-47 8 57q3 57-18 121z" />
-		<g class="daffodils-scene__leaves"><path d="M180 248q7-33-29-44 2-38-35-44-19-36-49-6-38-9-47 27-31 15-15 48 2 19 22 25z" /></g>
-	</svg>
+	<!-- Trunk and leaves are separate SVGs so the leaf sway moves a layer instead of repainting the tree. -->
+	<div class="daffodils-scene__tree daffodils-scene__tree--left">
+		<svg class="daffodils-scene__tree-part" viewBox="0 0 180 300" focusable="false"><path class="daffodils-scene__trunk" d="M42 300q18-62 12-123l-18-47 28 39 22-47-8 57q-3 57 18 121z" /></svg>
+		<svg class="daffodils-scene__tree-part daffodils-scene__leaves" viewBox="0 0 180 300" focusable="false"><path d="M0 248q-7-33 29-44-2-38 35-44 19-36 49-6 38-9 47 27 31 15 15 48-2 19-22 25z" /></svg>
+	</div>
+	<div class="daffodils-scene__tree daffodils-scene__tree--right">
+		<svg class="daffodils-scene__tree-part" viewBox="0 0 180 300" focusable="false"><path class="daffodils-scene__trunk" d="M138 300q-18-62-12-123l18-47-28 39-22-47 8 57q3 57-18 121z" /></svg>
+		<svg class="daffodils-scene__tree-part daffodils-scene__leaves" viewBox="0 0 180 300" focusable="false"><path d="M180 248q7-33-29-44 2-38-35-44-19-36-49-6-38-9-47 27-31 15-15 48 2 19 22 25z" /></svg>
+	</div>
 
 	{stonePositions.map((position, index) => (
 		<svg class={`daffodils-scene__stone daffodils-scene__stone--${index + 1}`} viewBox="0 0 100 45" style={`--stone-x:${position}%;--stone-y:${index % 2 ? 17 : 12}%`} focusable="false">
@@ -84,7 +109,7 @@ const fireflies = [
 
 	<div class="daffodils-scene__flower-field">
 		{flowers.map((index) => (
-			<svg class="daffodils-scene__flower" viewBox="0 0 80 160" style={`--i:${index};--flower-x:${index * 96 / 39}%;--flower-x-small:${index % 14 * 96 / 13}%;--flower-height:${index % 2 ? 6.1 + index % 3 * .25 : 4.35 + index % 3 * .18}rem;--flower-scale:${index % 2 ? 1 : .72};--petal-color:${index % 2 ? ['#f7e27a','#f4dc70','#f9e78d'][index % 3] : ['#fff0af','#f7e9a1','#fff4c3'][index % 3]};--flower-delay:${index * -.19}s;--flower-duration:${8 + index % 5 * .65}s`}>
+			<svg class="daffodils-scene__flower" viewBox="0 0 80 160" style={`--i:${index};--flower-x:${index * 96 / 39}%;--flower-x-small:${index % 14 * 96 / 13}%;--flower-height:${index % 2 ? 6.1 + index % 3 * .25 : 4.35 + index % 3 * .18}rem;--petal-color:${index % 2 ? ['#f7e27a','#f4dc70','#f9e78d'][index % 3] : ['#fff0af','#f7e9a1','#fff4c3'][index % 3]};--flower-delay:${index * -.19}s;--flower-duration:${8 + index % 5 * .65}s`}>
 				<path class="daffodils-scene__stem" d="M39 157Q38 111 42 66" />
 				<path class="daffodils-scene__leaf" d="M40 126Q13 110 11 94q22 3 31 27m-1 20q25-22 32-43-23 8-32 30" />
 				<g class="daffodils-scene__blossom" transform="translate(10 10)">
@@ -98,23 +123,24 @@ const fireflies = [
 
 <style>
 	.daffodils-scene { position:absolute; z-index:0; inset:0; overflow:hidden; pointer-events:none; }
-	.daffodils-scene__sky,.daffodils-scene__landscape { position:absolute; inset:0; width:100%; height:100%; }
-	.daffodils-scene__landscape { overflow:visible; }
+	.daffodils-scene__sky,.daffodils-scene__landscape,.daffodils-scene__water { position:absolute; inset:0; width:100%; height:100%; }
+	.daffodils-scene__landscape,.daffodils-scene__water { overflow:visible; }
 	.daffodils-scene__fell--far { fill:var(--daff-fell-far); opacity:.76; }
 	.daffodils-scene__fell--middle { fill:var(--daff-fell-mid); }
 	.daffodils-scene__fell--near { fill:var(--daff-fell-near); }
 	.daffodils-scene__ridge-trees { fill:var(--daff-fell-near); opacity:.9; }
 	.daffodils-scene__lake { fill:url(#daff-lake); }
 	.daffodils-scene__reflection { fill:none; stroke:#fff3c4; stroke-width:3; stroke-linecap:round; }
-	.daffodils-scene__reflection-dash { opacity:.08; animation:daff-water-glint 3.8s ease-in-out infinite; animation-delay:var(--dash-delay); }
-	@keyframes daff-water-glint { 50% { opacity:.8; } }
-	.daffodils-scene__wave { fill:none; stroke:var(--daff-wave); stroke-width:2; opacity:.55; animation:daff-wave-drift 42s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
+	/* Each glint layer holds a third of the reflection dashes and sparkles; the layers twinkle in turn. */
+	.daffodils-scene__glints { opacity:.1; animation:daff-water-glint 4.2s ease-in-out infinite; }
+	.daffodils-scene__glints--2 { animation-delay:-1.4s; }
+	.daffodils-scene__glints--3 { animation-delay:-2.8s; }
+	@keyframes daff-water-glint { 50% { opacity:.85; } }
+	.daffodils-scene__wave { fill:none; stroke:var(--daff-wave); stroke-width:2; opacity:.55; animation:daff-wave-drift 42s ease-in-out infinite alternate; }
 	.daffodils-scene__wave--two { opacity:.38; animation-duration:57s; animation-direction:alternate-reverse; }
 	.daffodils-scene__wave--three { opacity:.28; animation-duration:73s; }
-	@keyframes daff-wave-drift { to { transform:translateX(18px); } }
+	@keyframes daff-wave-drift { to { transform:translateX(1.8%); } }
 	.daffodils-scene__sparkles { fill:#f8f5d7; }
-	.daffodils-scene__sparkle { opacity:.1; animation:daff-sparkle 4.6s ease-in-out infinite; animation-delay:var(--sparkle-delay); }
-	@keyframes daff-sparkle { 50% { opacity:.9; } }
 	.daffodils-scene__bank { fill:var(--daff-bank); }
 	.daffodils-scene__bank-front { fill:var(--daff-bank-front); }
 	.day-only { display:block; }
@@ -130,11 +156,12 @@ const fireflies = [
 	.daffodils-scene__firefly::before { position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle, #f5ffd1 0 17%, rgb(220 244 135 / 88%) 24%, rgb(194 225 91 / 34%) 48%, transparent 75%); content:""; animation:daff-firefly-pulse var(--firefly-pulse-duration) ease-in-out infinite; animation-delay:var(--firefly-pulse-delay); }
 	@keyframes daff-firefly-wander { 0%,100% { transform:translate(-50%,-50%); } 25% { transform:translate(calc(-50% + 10px),calc(-50% - 7px)); } 50% { transform:translate(calc(-50% + 2px),calc(-50% + 8px)); } 75% { transform:translate(calc(-50% - 8px),calc(-50% + 2px)); } }
 	@keyframes daff-firefly-pulse { 0%,100% { opacity:.35; } 50% { opacity:1; } }
-	.daffodils-scene__tree { position:absolute; z-index:5; bottom:6%; width:clamp(6rem,12vw,10rem); height:auto; }
+	.daffodils-scene__tree { position:absolute; z-index:5; bottom:6%; width:clamp(6rem,12vw,10rem); aspect-ratio:180/300; }
+	.daffodils-scene__tree-part { position:absolute; inset:0; display:block; width:100%; height:100%; }
 	.daffodils-scene__tree--left { left:-2.5rem; }
 	.daffodils-scene__tree--right { right:-2.5rem; }
 	.daffodils-scene__trunk,.daffodils-scene__leaves { fill:var(--daff-tree); }
-	.daffodils-scene__leaves { animation:daff-tree-sway 19s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:bottom center; }
+	.daffodils-scene__leaves { animation:daff-tree-sway 19s ease-in-out infinite alternate; transform-origin:50% 82.7%; }
 	.daffodils-scene__tree--right .daffodils-scene__leaves { animation-direction:alternate-reverse; animation-duration:23s; }
 	@keyframes daff-tree-sway { to { transform:rotate(1deg); } }
 	.daffodils-scene__stone { position:absolute; z-index:4; left:var(--stone-x); bottom:var(--stone-y); width:clamp(3rem,5vw,5rem); height:auto; transform:translateX(-50%); }
@@ -146,10 +173,13 @@ const fireflies = [
 	.daffodils-scene__flower:nth-of-type(even) { z-index:3; }
 	.daffodils-scene__stem { fill:none; stroke:var(--daff-stem); stroke-width:3.4; stroke-linecap:round; }
 	.daffodils-scene__leaf { fill:var(--daff-leaf); }
-	@keyframes daff-flower-sway { to { transform:rotate(5deg) scale(var(--flower-scale)); } }
+	/* Odd flowers also shrink to 72% while they sway; literal values keep both keyframes GPU-friendly. */
+	.daffodils-scene__flower:nth-of-type(odd) { animation-name:daff-flower-sway-small; }
+	@keyframes daff-flower-sway { to { transform:rotate(5deg); } }
+	@keyframes daff-flower-sway-small { to { transform:rotate(5deg) scale(.72); } }
 	:global(html[data-theme="dark"]) .night-only { display:block; }
 	:global(html[data-theme="dark"]) .day-only { display:none; }
-	:global(html[data-theme="dark"]) .daffodils-scene__landscape { --daff-fell-far:#52647c; --daff-fell-mid:#25384f; --daff-fell-near:#142237; --daff-lake-far:#203c59; --daff-lake-bottom:#09172a; --daff-wave:#b5cadc; --daff-bank:#243d2e; --daff-bank-front:#14291f; }
+	:global(html[data-theme="dark"]) .daffodils-scene__landscape,:global(html[data-theme="dark"]) .daffodils-scene__water { --daff-fell-far:#52647c; --daff-fell-mid:#25384f; --daff-fell-near:#142237; --daff-lake-far:#203c59; --daff-lake-bottom:#09172a; --daff-wave:#b5cadc; --daff-bank:#243d2e; --daff-bank-front:#14291f; }
 	:global(html[data-theme="dark"]) .daffodils-scene__reflection { stroke:#dce7ff; }
 	:global(html[data-theme="dark"]) .daffodils-scene__sparkles { fill:#e8efff; }
 	:global(html[data-theme="dark"]) .daffodils-scene__cloud { fill:rgb(206 218 238 / 28%); }
@@ -172,11 +202,10 @@ const fireflies = [
 		.daffodils-scene__flower:nth-of-type(n + 15) { display:none; }
 	}
 	@media (prefers-reduced-motion:reduce) {
-		.daffodils-scene__reflection-dash,.daffodils-scene__wave,.daffodils-scene__sparkle,.daffodils-scene__leaves,.daffodils-scene__cloud,.daffodils-scene__flower,.daffodils-scene__firefly,.daffodils-scene__firefly::before { animation:none !important; }
+		.daffodils-scene__glints,.daffodils-scene__wave,.daffodils-scene__leaves,.daffodils-scene__cloud,.daffodils-scene__flower,.daffodils-scene__firefly,.daffodils-scene__firefly::before { animation:none !important; }
 	}
-	:global(html.reduce-motion-active) .daffodils-scene__reflection-dash,
+	:global(html.reduce-motion-active) .daffodils-scene__glints,
 	:global(html.reduce-motion-active) .daffodils-scene__wave,
-	:global(html.reduce-motion-active) .daffodils-scene__sparkle,
 	:global(html.reduce-motion-active) .daffodils-scene__leaves,
 	:global(html.reduce-motion-active) .daffodils-scene__cloud,
 	:global(html.reduce-motion-active) .daffodils-scene__flower,

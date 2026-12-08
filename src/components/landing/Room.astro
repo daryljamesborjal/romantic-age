@@ -7,7 +7,7 @@ interface Props {
 const { backgroundImage = "/images/library-room.jpg" } = Astro.props;
 ---
 
-<div class="reading-room" style={`--room-background-image: url("${backgroundImage}")`}>
+<div class="reading-room" data-anim-scope style={`--room-background-image: url("${backgroundImage}")`}>
 	<!-- The photograph, contrast overlay, and dust are purely decorative. -->
 	<div class="room-backdrop" aria-hidden="true">
 		<div class="room-dust"></div>

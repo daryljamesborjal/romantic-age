@@ -203,21 +203,22 @@ const bats = [
 
 	.annabel-scene__bird--two {
 		top: 34%;
-		--bird-scale: 0.72;
+		animation-name: bird-crossing-72;
 		animation-delay: -21s;
 		animation-duration: 73s;
 	}
 
 	.annabel-scene__bird--three {
 		top: 19%;
-		--bird-scale: 0.55;
+		animation-name: bird-crossing-55;
 		animation-delay: -42s;
 		animation-duration: 86s;
 	}
 
+	/* One keyframe per bird size: literal scales (not var()) let the browser run them on the GPU. */
 	@keyframes bird-crossing {
 		from {
-			transform: translateX(0) scale(var(--bird-scale, 1));
+			transform: translateX(0);
 			opacity: 0;
 		}
 
@@ -227,7 +228,41 @@ const bats = [
 		}
 
 		to {
-			transform: translateX(calc(100vw + 5rem)) scale(var(--bird-scale, 1));
+			transform: translateX(calc(100vw + 5rem));
+			opacity: 0;
+		}
+	}
+
+	@keyframes bird-crossing-72 {
+		from {
+			transform: translateX(0) scale(0.72);
+			opacity: 0;
+		}
+
+		12%,
+		82% {
+			opacity: 0.72;
+		}
+
+		to {
+			transform: translateX(calc(100vw + 5rem)) scale(0.72);
+			opacity: 0;
+		}
+	}
+
+	@keyframes bird-crossing-55 {
+		from {
+			transform: translateX(0) scale(0.55);
+			opacity: 0;
+		}
+
+		12%,
+		82% {
+			opacity: 0.72;
+		}
+
+		to {
+			transform: translateX(calc(100vw + 5rem)) scale(0.55);
 			opacity: 0;
 		}
 	}

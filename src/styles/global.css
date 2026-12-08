@@ -2105,3 +2105,11 @@ html.reduce-motion-active .book-link:focus-visible .book-link__art::after {
 	}
 }
 
+
+/* Scenes marked data-anim-scope pause every looping animation while off-screen (set in BaseLayout). */
+.is-offscreen,
+.is-offscreen *,
+.is-offscreen *::before,
+.is-offscreen *::after {
+	animation-play-state: paused !important;
+}

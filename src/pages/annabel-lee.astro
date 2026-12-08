@@ -10,7 +10,7 @@ import WorkLayout from "../layouts/WorkLayout.astro";
 
 <PoemLayout title={`${work.title} | Romantic Age`} themeClass="poem-page annabel-lee-theme">
 	<!-- The memory and mourning landscapes are decorative and CSS-only. -->
-	<section class="annabel-hero" aria-labelledby="page-title">
+	<section class="annabel-hero" data-anim-scope aria-labelledby="page-title">
 		<AnnabelLeeScene />
 		<div class="hero-bottom-fade" aria-hidden="true"></div>
 		<div class="annabel-memory-foreground" aria-hidden="true">
