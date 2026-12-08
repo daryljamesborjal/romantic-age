@@ -1,5 +1,6 @@
 ---
 import ContentBody from "../components/content/ContentBody.astro";
+import ScrollReader from "../components/content/ScrollReader.astro";
 import NextWork from "../components/shared/NextWork.astro";
 import SectionChips from "../components/shared/SectionChips.astro";
 import { works } from "../data/works.js";
@@ -24,36 +25,18 @@ const nextTheme = work.id === "annabel-lee" ? "gothic-sea" : work.id === "cask-o
 const sourceSection = sections.find((section: any) => section.id === "references");
 const conclusion = sourceSection?.body.find((block: any) => block.label === "Conclusion")?.text || "";
 const sourceList = sourceSection?.body.find((block: any) => block.type === "references")?.items || [];
-const yearAndAuthor = `${work.author} · ${work.year}`;
 const renderInline = (text = "") => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<em>$1</em>");
 ---
 
 <div class={`work-content work-content--${work.id}`}>
 	<SectionChips items={chips} ariaLabel="Sections in this work" />
 
-	<section class="work-text-paper" id="text" data-work-section aria-labelledby="work-text-title">
-		<header class="work-text-paper__heading">
-			<h2 id="work-text-title">{work.title}</h2>
-			<p>{yearAndAuthor}</p>
-		</header>
-		{!isPoem ? (
-			<div class="work-text-paper__story" aria-label={`${work.title} by ${work.author}`}>
-				{work.text.slice(0, 2).map((paragraph: string) => <p set:html={renderInline(paragraph)} />)}
-				<div id="work-text-continuation" class="work-text-paper__continuation" hidden>
-					{work.text.slice(2).map((paragraph: string) => <p set:html={renderInline(paragraph)} />)}
-				</div>
-			</div>
+	<section id="text" data-work-section aria-label={`${work.title} text`}>
+		{isPoem ? (
+			<ScrollReader title={work.title} author={work.author} year={work.year} kind="poem" stanzas={work.text} />
 		) : (
-			<div class="work-text-paper__poem" aria-label={`${work.title} by ${work.author}`}>
-				{work.text.slice(0, 1).map((stanza: string[]) => <p>{stanza.map((line: string) => <span>{line}</span>)}</p>)}
-				<div id="work-text-continuation" class="work-text-paper__continuation" hidden>
-					{work.text.slice(1).map((stanza: string[]) => <p>{stanza.map((line: string) => <span>{line}</span>)}</p>)}
-				</div>
-			</div>
+			<ScrollReader title={work.title} author={work.author} year={work.year} kind="story" paragraphs={work.text} />
 		)}
-		<button class="work-text-paper__toggle" type="button" aria-expanded="false" aria-controls="work-text-continuation" data-story={!isPoem ? "true" : "false"}>
-			{!isPoem ? "Read the full story" : "Show the full poem"}
-		</button>
 	</section>
 
 	<article class="work-sections" aria-label={`${work.title} study sections`}>
@@ -117,15 +100,6 @@ const renderInline = (text = "") => text.replaceAll("&", "&amp;").replaceAll("<"
 <script>
 	const root = document.documentElement;
 	const reduced = () => root.classList.contains("reduce-motion-active") || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-	document.querySelectorAll<HTMLButtonElement>(".work-text-paper__toggle").forEach((button) => {
-		button.addEventListener("click", () => {
-			const expanded = button.getAttribute("aria-expanded") !== "true";
-			button.setAttribute("aria-expanded", String(expanded));
-			const continuation = document.getElementById(button.getAttribute("aria-controls") || "");
-			if (continuation) continuation.hidden = !expanded;
-			button.textContent = expanded ? "Hide full text" : button.dataset.story === "true" ? "Read the full story" : "Show the full poem";
-		});
-	});
 	document.querySelectorAll<HTMLDetailsElement>(".work-sources").forEach((details) => {
 		const summary = details.querySelector<HTMLElement>("summary");
 		const sync = () => {

@@ -1399,7 +1399,6 @@ html.reduce-motion-active .next-work__arrow {
 	--work-muted: var(--text-color);
 	--work-border: var(--border-color);
 	--work-paper: #fffdf7;
-	--work-paper-text: #29251e;
 	--work-focus: var(--color-focus);
 	width: 100%;
 	padding-bottom: clamp(3rem, 7vw, 5rem);
@@ -1422,7 +1421,6 @@ html[data-theme="light"] .annabel-lee-theme .work-content {
 	--work-border: #8997aa;
 	--work-focus: #6b3f00;
 	--work-paper: #fffefa;
-	--work-paper-text: #1f2a44;
 }
 
 .cask-theme .work-content {
@@ -1443,68 +1441,17 @@ html[data-theme="light"] .annabel-lee-theme .work-content {
 
 html[data-theme="dark"] .work-content {
 	--work-paper: #1c2029;
-	--work-paper-text: #f2eee4;
 }
 
 html[data-theme="dark"] .cask-theme .work-content { --work-paper: #211d20; }
 html[data-theme="dark"] .daffodils-theme .work-content { --work-paper: #1b2825; }
 
-.work-text-paper,
 .work-sections,
 .work-content > .next-work {
 	width: min(calc(100% - 3rem), 65rem);
 	margin-inline: auto;
 }
 
-.work-text-paper {
-	margin-top: clamp(1rem, 3vw, 2rem);
-	padding: clamp(1.25rem, 4vw, 3rem);
-	border: 1px solid var(--work-border);
-	background: var(--work-paper);
-	box-shadow: 0 0.8rem 2.4rem rgb(25 24 20 / 12%);
-	color: var(--work-paper-text);
-}
-
-html[data-theme="dark"] .work-text-paper { box-shadow: 0 0.8rem 2.4rem rgb(0 0 0 / 25%); }
-
-.work-text-paper__heading {
-	margin: 0 auto clamp(1.5rem, 4vw, 2.5rem);
-	text-align: center;
-}
-
-.work-text-paper__heading h2 {
-	margin: 0;
-	color: var(--work-accent);
-	font-family: Georgia, "Times New Roman", serif;
-	font-size: clamp(1.5rem, 3vw, 2.1rem);
-	font-weight: 500;
-	line-height: 1.25;
-}
-
-.work-text-paper__heading p {
-	margin: 0.5rem 0 0;
-	color: var(--work-paper-text);
-	font-size: 1rem;
-}
-
-.work-text-paper__story,
-.work-text-paper__poem {
-	width: min(100%, 70ch);
-	margin-inline: auto;
-	font-size: clamp(1.05rem, 1.6vw, 1.16rem);
-	line-height: 1.8;
-}
-
-.work-text-paper__story { text-align: left; }
-.work-text-paper__story p { margin: 0 0 1.15em; }
-.work-text-paper__story p:last-child { margin-bottom: 0; }
-.work-text-paper__poem { text-align: center; }
-.work-text-paper__poem p { width: fit-content; max-width: 100%; margin: 0 auto 1.5em; text-align: left; }
-.work-text-paper__poem p:last-child { margin-bottom: 0; }
-.work-text-paper__poem span { display: block; }
-.work-text-paper__continuation[hidden] { display: none; }
-
-.work-text-paper__toggle,
 .work-sources summary {
 	display: inline-flex;
 	min-height: 44px;
@@ -1520,9 +1467,8 @@ html[data-theme="dark"] .work-text-paper { box-shadow: 0 0.8rem 2.4rem rgb(0 0 0
 	cursor: pointer;
 }
 
-.work-text-paper__toggle { display: flex; margin-inline: auto; }
-.work-text-paper__toggle:hover,.work-sources summary:hover { background: color-mix(in srgb, var(--work-accent) 10%, transparent); }
-.work-text-paper__toggle:focus-visible,.work-sources summary:focus-visible { outline: 3px solid var(--work-focus); outline-offset: 3px; }
+.work-sources summary:hover { background: color-mix(in srgb, var(--work-accent) 10%, transparent); }
+.work-sources summary:focus-visible { outline: 3px solid var(--work-focus); outline-offset: 3px; }
 
 .work-sections { margin-top: clamp(2.5rem, 6vw, 4.5rem); }
 
