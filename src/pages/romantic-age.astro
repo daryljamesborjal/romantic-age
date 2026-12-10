@@ -26,38 +26,6 @@ const ageChips = [
 <BaseLayout title="What Was the Romantic Age? | Romantic Age" mainClass="romantic-age-shell" description={romanticAge.subtitle}>
 	<article class="romantic-age-page" aria-labelledby="page-title">
 		<header class="romantic-age-hero" data-anim-scope>
-				<svg class="age-storm-scene" viewBox="0 0 1200 470" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-					<defs>
-						<linearGradient id="age-day-sky" x2="0" y2="1"><stop stop-color="#8295a8"/><stop offset=".55" stop-color="#c4cbd0"/><stop offset="1" stop-color="#e3d7c4"/></linearGradient>
-						<linearGradient id="age-night-sky" x2="0" y2="1"><stop stop-color="#101b31"/><stop offset=".65" stop-color="#283650"/><stop offset="1" stop-color="#414c5a"/></linearGradient>
-						<radialGradient id="age-sun-glow" cx="45%" cy="45%" r="55%"><stop stop-color="#fff4cb" stop-opacity=".62"/><stop offset=".48" stop-color="#fff0c2" stop-opacity=".24"/><stop offset="1" stop-color="#fff0c2" stop-opacity="0"/></radialGradient>
-						<radialGradient id="age-moon-glow" cx="44%" cy="42%" r="58%"><stop stop-color="#e6eef5" stop-opacity=".34"/><stop offset=".48" stop-color="#dce7ef" stop-opacity=".14"/><stop offset="1" stop-color="#dce7ef" stop-opacity="0"/></radialGradient>
-						<radialGradient id="age-lightning-glow" cx="55%" cy="55%" r="65%"><stop stop-color="#fff8db" stop-opacity=".42"/><stop offset="1" stop-color="#dce7f0" stop-opacity="0"/></radialGradient>
-					</defs>
-					<g class="age-storm-scene__day">
-						<rect width="1200" height="470" fill="url(#age-day-sky)"/>
-						<circle cx="875" cy="116" r="142" fill="url(#age-sun-glow)"/>
-						<circle cx="875" cy="116" r="78" fill="#f5e8bf" opacity=".82"/>
-						<g class="age-storm-scene__cloud age-storm-scene__cloud--one"><path d="M80 130c15-44 72-54 105-21 18-60 107-64 132-4 53-16 101 22 93 70H80c-17-13-14-32 0-45Z" fill="#e5e8e8" opacity=".88"/></g>
-						<g class="age-storm-scene__cloud age-storm-scene__cloud--two"><path d="M520 88c13-34 58-41 82-15 14-43 76-48 94-4 39-12 74 15 68 50H520c-13-9-11-23 0-31Z" fill="#778a9a" opacity=".72"/></g>
-						<g class="age-storm-scene__cloud age-storm-scene__cloud--three"><path d="M980 200c14-38 62-46 87-17 16-49 84-53 104-4 43-13 81 18 75 57H980c-14-10-12-27 0-36Z" fill="#d8dddf" opacity=".72"/></g>
-						<path d="M0 325 92 270l88 34 90-107 104 76 120-119 82 88 110-132 106 94 106-65 105 93 98-67 99 73v232H0Z" fill="#697c8b"/>
-						<path d="m0 360 112-62 84 29 114-84 103 78 103-65 108 67 94-82 119 80 99-55 112 55 152-70v219H0Z" fill="#425c66"/>
-						<path d="m0 393 99-44 103 40 122-57 98 53 117-43 125 46 103-51 118 49 109-34 102 34 104-33v117H0Z" fill="#334c4d"/>
-					</g>
-					<g class="age-storm-scene__night">
-						<rect width="1200" height="470" fill="url(#age-night-sky)"/>
-						<circle cx="875" cy="116" r="132" fill="url(#age-moon-glow)"/>
-						<circle cx="875" cy="116" r="55" fill="#d9dfdf" opacity=".88"/>
-						<g class="age-storm-scene__cloud age-storm-scene__cloud--one"><path d="M80 130c15-44 72-54 105-21 18-60 107-64 132-4 53-16 101 22 93 70H80c-17-13-14-32 0-45Z" fill="#27374b"/><path d="M80 130c15-44 72-54 105-21 18-60 107-64 132-4 53-16 101 22 93 70" fill="none" stroke="#8190a0" stroke-width="5" opacity=".4"/></g>
-						<g class="age-storm-scene__cloud age-storm-scene__cloud--two"><path d="M520 88c13-34 58-41 82-15 14-43 76-48 94-4 39-12 74 15 68 50H520c-13-9-11-23 0-31Z" fill="#1c2a40"/><path d="M520 88c13-34 58-41 82-15 14-43 76-48 94-4 39-12 74 15 68 50" fill="none" stroke="#a4b1bb" stroke-width="4" opacity=".33"/></g>
-						<g class="age-storm-scene__cloud age-storm-scene__cloud--three"><path d="M980 200c14-38 62-46 87-17 16-49 84-53 104-4 43-13 81 18 75 57H980c-14-10-12-27 0-36Z" fill="#26354a"/><path d="M980 200c14-38 62-46 87-17 16-49 84-53 104-4 43-13 81 18 75 57" fill="none" stroke="#a4b1bb" stroke-width="4" opacity=".3"/></g>
-						<path d="M0 325 92 270l88 34 90-107 104 76 120-119 82 88 110-132 106 94 106-65 105 93 98-67 99 73v232H0Z" fill="#34475f"/>
-						<path d="m0 360 112-62 84 29 114-84 103 78 103-65 108 67 94-82 119 80 99-55 112 55 152-70v219H0Z" fill="#202e45"/>
-						<path d="m0 393 99-44 103 40 122-57 98 53 117-43 125 46 103-51 118 49 109-34 102 34 104-33v117H0Z" fill="#121d2d"/>
-					</g>
-					<rect class="age-storm-scene__lightning" x="420" y="210" width="700" height="250" fill="url(#age-lightning-glow)"/>
-				</svg>
 				<div class="romantic-age-hero__copy">
 					<p class="romantic-age-kicker">A Literary Era</p>
 					<h1 id="page-title">What Was the Romantic Age?</h1>
@@ -299,79 +267,70 @@ const ageChips = [
 		background: var(--age-paper); color: var(--age-ink);
 	}
 	:global(html[data-theme="dark"] main.site-main.romantic-age-shell) { --age-paper:#11141b; --age-ink:#f4eddf; --age-muted:#ded5c3; --age-gold:#d9b76c; --age-rule:rgb(217 183 108 / 34%); }
+	:global(html[data-theme="light"] main.site-main.romantic-age-shell) { --age-paper:#f6f3eb; --age-ink:#202a32; --age-muted:#47545a; --age-gold:#354c5a; --age-rule:rgb(53 76 90 / 28%); }
 	.romantic-age-page { width: 100%; margin: 0; padding: 0 0 clamp(4rem, 8vw, 7rem); }
 	.romantic-age-content { transform-origin: top center; animation: age-scroll-unroll 700ms cubic-bezier(.2,.7,.25,1) both; }
-	.romantic-age-content { width: min(calc(100% - 4rem), 65rem); margin-inline: auto; }
+	.romantic-age-content { width: min(calc(100% - 4rem), 65rem); margin-inline: auto; padding-top: clamp(3.75rem, 6vw, 5rem); }
 	@keyframes age-scroll-unroll { from { transform: scaleY(.96); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
 	.section-chips a:focus-visible,.age-comparison-tabs button:focus-visible { outline: 3px solid var(--age-gold); outline-offset: 2px; }
-	.romantic-age-hero { position: relative; width: 100%; min-height: clamp(23rem, 48vw, 33rem); display: grid; overflow: hidden; place-items: center; isolation: isolate; margin: 0; background: #8295a8; text-align: center; }
-	.age-storm-scene { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; }
-	.age-storm-scene__night { display: none; }
-	:global(html[data-theme="dark"]) .age-storm-scene__day { display: none; }
-	:global(html[data-theme="dark"]) .age-storm-scene__night { display: block; }
-	.romantic-age-hero::before { position: absolute; z-index: -1; inset: 0; background: linear-gradient(180deg, transparent 5%, rgb(240 235 220 / 24%) 38%, rgb(240 235 220 / 36%) 68%, transparent 100%); content: ""; }
-	:global(html[data-theme="dark"]) .romantic-age-hero::before { background: linear-gradient(180deg, transparent 5%, rgb(8 13 23 / 20%) 36%, rgb(8 13 23 / 38%) 72%, transparent 100%); }
-	.romantic-age-hero__copy { width: min(100% - 2rem, 52rem); padding: 3rem 0; color: #1d2b3b; text-shadow: 0 1px 1px rgb(255 255 255 / 70%); }
-	:global(html[data-theme="dark"]) .romantic-age-hero__copy { color: #fff5df; text-shadow: 0 2px 12px rgb(0 0 0 / 55%); }
-	.romantic-age-kicker { margin: 0 0 .65rem; color: var(--age-gold); font: 700 .78rem/1.4 system-ui,sans-serif; letter-spacing: .17em; text-transform: uppercase; }
-	.romantic-age-hero h1 { max-width: 17ch; margin: 0 auto; font-size: clamp(2.35rem, 6vw, 4.25rem); font-weight: 500; line-height: 1.08; text-wrap: balance; }
+	.romantic-age-hero { position: relative; width: 100%; min-height: clamp(23rem, 48vw, 33rem); display: grid; overflow: hidden; place-items: center; isolation: isolate; margin: 0; background-color: #17243a; background-image: url('/images/scenes/age-hero.jpg'); background-size: cover; background-position: center top; text-align: center; }
+	.romantic-age-hero::before { position: absolute; z-index: -1; inset: 0; background: linear-gradient(180deg, rgb(8 13 23 / 48%) 0%, rgb(8 13 23 / 32%) 38%, rgb(8 13 23 / 78%) 100%), radial-gradient(ellipse at 50% 35%, rgb(8 13 23 / 4%) 0%, rgb(8 13 23 / 48%) 100%); content: ""; }
+	.romantic-age-hero__copy { width: min(100% - 2rem, 52rem); padding: 3rem 0; color: #fff5df; text-shadow: 0 2px 14px rgb(0 0 0 / 58%); }
+	.romantic-age-kicker { margin: 0 0 .65rem; color: #f2d894; font: 700 .78rem/1.4 system-ui,sans-serif; letter-spacing: .17em; text-transform: uppercase; }
+	.romantic-age-hero h1 { max-width: 17ch; margin: 0 auto; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.35rem, 6vw, 4.25rem); font-weight: 500; line-height: 1.08; text-shadow: 0 3px 22px rgb(0 0 0 / 32%); text-wrap: balance; }
 	.romantic-age-subtitle { max-width: 54ch; margin: 1rem auto 0; font-size: clamp(1.05rem, 2vw, 1.25rem); line-height: 1.6; }
 	.romantic-age-read-time { margin: .65rem 0 0; font: 600 .82rem/1.4 system-ui,sans-serif; letter-spacing: .04em; }
-	.age-storm-scene__cloud { transform-box: fill-box; transform-origin: center; animation: storm-cloud-drift 70s ease-in-out infinite alternate; }
-	.age-storm-scene__cloud--two { animation-duration: 96s; animation-delay: -39s; }
-	.age-storm-scene__cloud--three { animation-duration: 82s; animation-delay: -22s; }
-	@keyframes storm-cloud-drift { to { transform: translateX(38px); } }
-	.age-storm-scene__lightning { opacity: 0; animation: storm-lightning 10s ease-in-out infinite; }
-	@keyframes storm-lightning { 0%, 72%, 100% { opacity: 0; } 79% { opacity: .16; } 85% { opacity: .22; } 94% { opacity: .06; } }
-	.age-glance { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 0; border-block: 1px solid var(--age-rule); }
-	.age-glance__fact { padding: 1.1rem clamp(.75rem,2vw,1.5rem); border-right: 1px solid var(--age-rule); }
-	.age-glance__fact:last-child { border-right: 0; }
+	.age-glance { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .8rem; position: relative; z-index: 1; }
+	.age-glance__fact { min-width: 0; padding: 1.15rem clamp(.85rem,2vw,1.35rem); border: 1px solid color-mix(in srgb,var(--age-gold) 28%,transparent); border-radius: 1rem; background: color-mix(in srgb,var(--bg-color) 75%,transparent); backdrop-filter: blur(16px) saturate(145%); -webkit-backdrop-filter: blur(16px) saturate(145%); box-shadow: 0 14px 32px rgb(0 0 0 / 14%), inset 0 1px 0 rgb(255 255 255 / 12%); }
+	.age-glance__fact:last-child { border-right: 1px solid color-mix(in srgb,var(--age-gold) 28%,transparent); }
 	.age-glance__fact h2 { margin: 0 0 .35rem; color: var(--age-gold); font: 700 .78rem/1.3 system-ui,sans-serif; letter-spacing: .08em; text-transform: uppercase; }
 	.age-glance__fact p { margin: 0; color: var(--age-ink); font-family: Georgia, "Times New Roman", serif; font-size: 1rem; line-height: 1.5; }
-	.romantic-age-section { scroll-margin-top: calc(var(--section-chips-top, 5rem) + 4rem); margin-top: clamp(3.5rem,7vw,5.5rem); }
-	.romantic-age-section > h2 { margin: 0 0 1.35rem; color: var(--age-gold); font-size: clamp(1.75rem,4vw,2.55rem); font-weight: 400; line-height: 1.2; text-wrap: balance; }
-	.age-prose { max-width: 70ch; font-size: 1.08rem; line-height: 1.82; }
+	.romantic-age-section { scroll-margin-top: calc(var(--section-chips-top, 5rem) + 4rem); margin-top: clamp(2rem,4vw,3rem); padding: clamp(1.35rem,3.5vw,2.5rem); border: 1px solid color-mix(in srgb,var(--age-gold) 28%,transparent); border-radius: 1.15rem; background: color-mix(in srgb,var(--bg-color) 80%,transparent); backdrop-filter: blur(16px) saturate(145%); -webkit-backdrop-filter: blur(16px) saturate(145%); box-shadow: 0 20px 44px rgb(0 0 0 / 16%), inset 0 1px 0 rgb(255 255 255 / 10%); }
+	.romantic-age-section > h2 { margin: 0 0 1.5rem; padding-bottom: .8rem; border-bottom: 1px solid color-mix(in srgb,var(--age-gold) 35%,transparent); color: var(--age-gold); font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.75rem,4vw,2.55rem); font-weight: 400; line-height: 1.2; text-wrap: balance; }
+	.age-prose { max-width: 70ch; margin-inline: auto; font-size: 1.08rem; line-height: 1.9; }
 	.age-prose p { margin: 0 0 1.1em; }
 	.age-prose p:last-child { margin-bottom: 0; }
 	.age-reveal { opacity: 1; transform: none; }
 	:global(html.age-reveals-ready) .age-reveal { opacity: 0; transform: translateY(14px); transition: opacity 480ms ease, transform 480ms ease; }
 	:global(html.age-reveals-ready) .age-reveal.is-visible { opacity: 1; transform: translateY(0); }
 	.age-timeline { display: grid; grid-template-columns: repeat(7,minmax(8.5rem,1fr)); position: relative; margin: 0; padding: .2rem 0 .75rem; overflow-x: auto; overscroll-behavior-x: contain; list-style: none; }
-	.age-timeline::before { position: absolute; top: .55rem; right: 0; left: .45rem; height: 1px; background: var(--age-rule); content: ""; }
+	.age-timeline::before { position: absolute; top: .7rem; right: 0; left: .45rem; height: 2px; background: linear-gradient(90deg, color-mix(in srgb,var(--age-gold) 35%,transparent), var(--age-gold), color-mix(in srgb,var(--age-gold) 35%,transparent)); box-shadow: 0 0 12px color-mix(in srgb,var(--age-gold) 65%,transparent); content: ""; }
 	.age-timeline__item { position: relative; min-width: 0; }
-	.age-timeline__trigger { position: relative; display: flex; width: 100%; min-height: 6rem; flex-direction: column; align-items: flex-start; padding: 1.45rem .75rem .75rem 0; border: 0; background: transparent; color: var(--age-ink); text-align: left; cursor: pointer; }
+	.age-timeline__trigger { position: relative; display: flex; width: calc(100% - .55rem); min-height: 7.2rem; flex-direction: column; align-items: flex-start; padding: 1.45rem .8rem .85rem; border: 1px solid color-mix(in srgb,var(--age-gold) 27%,transparent); border-radius: .85rem; background: color-mix(in srgb,var(--age-paper) 72%,transparent); color: var(--age-ink); text-align: left; cursor: pointer; transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease; }
+	.age-timeline__trigger:hover { transform: translateY(-4px); border-color: color-mix(in srgb,var(--age-gold) 68%,transparent); box-shadow: 0 14px 28px rgb(0 0 0 / 18%), 0 0 18px color-mix(in srgb,var(--age-gold) 20%,transparent); }
 	.age-timeline__trigger::before { position: absolute; top: .2rem; left: .15rem; width: .7rem; height: .7rem; border: 2px solid var(--age-gold); border-radius: 50%; background: var(--age-paper); content: ""; }
-	.age-timeline__trigger[aria-expanded="true"]::before { background: var(--age-gold); box-shadow: 0 0 0 4px color-mix(in srgb,var(--age-gold) 18%,transparent); }
+	.age-timeline__trigger[aria-expanded="true"]::before,.age-timeline__trigger:hover::before { background: var(--age-gold); box-shadow: 0 0 0 4px color-mix(in srgb,var(--age-gold) 20%,transparent), 0 0 14px color-mix(in srgb,var(--age-gold) 85%,transparent); }
 	.age-timeline__trigger:focus-visible,.age-idea__trigger:focus-visible { outline: 3px solid var(--age-gold); outline-offset: 2px; border-radius: .3rem; }
 	.age-timeline__year { color: var(--age-gold); font: 700 .9rem/1.3 system-ui,sans-serif; }
 	.age-timeline__title { margin-top: .3rem; font-family: Georgia, "Times New Roman", serif; font-size: .95rem; font-weight: 600; line-height: 1.4; }
-	.age-timeline__detail { max-width: 70ch; min-height: 4.3rem; padding: .9rem 1rem; border-left: 2px solid var(--age-gold); background: color-mix(in srgb,var(--age-gold) 8%,transparent); color: var(--age-muted); line-height: 1.7; }
+	.age-timeline__detail { max-width: 70ch; min-height: 4.3rem; margin-top: .75rem; padding: 1rem 1.15rem; border: 1px solid color-mix(in srgb,var(--age-gold) 25%,transparent); border-left: 3px solid var(--age-gold); border-radius: .75rem; background: color-mix(in srgb,var(--age-paper) 68%,transparent); color: var(--age-muted); line-height: 1.8; }
 	.age-timeline__detail p { margin: 0; }
 	.age-timeline__detail[hidden] { display: none; }
-	.age-timeline__inline-detail { display: none; max-width: 70ch; margin: 0 0 1rem; padding: .9rem 1rem; border-left: 2px solid var(--age-gold); background: color-mix(in srgb,var(--age-gold) 8%,transparent); color: var(--age-muted); line-height: 1.7; }
+	.age-timeline__inline-detail { display: none; max-width: 70ch; margin: 0 0 1rem; padding: .9rem 1rem; border: 1px solid color-mix(in srgb,var(--age-gold) 25%,transparent); border-left: 3px solid var(--age-gold); border-radius: .75rem; background: color-mix(in srgb,var(--age-paper) 68%,transparent); color: var(--age-muted); line-height: 1.8; }
 	.age-timeline__inline-detail p { margin: 0; }
 	.age-timeline__inline-detail[hidden] { display: none; }
 	.age-ideas { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.15rem; }
-	.age-idea { min-width: 0; border-top: 1px solid var(--age-rule); border-bottom: 1px solid var(--age-rule); }
-	.age-idea__trigger { position: relative; display: flex; width: 100%; min-height: 10.5rem; flex-direction: column; align-items: flex-start; padding: 1rem 2.2rem 1rem .25rem; border: 0; background: transparent; color: var(--age-ink); text-align: left; cursor: pointer; }
+	.age-idea { min-width: 0; overflow: hidden; border: 1px solid color-mix(in srgb,var(--age-gold) 26%,transparent); border-radius: .95rem; background: color-mix(in srgb,var(--age-paper) 76%,transparent); box-shadow: 0 12px 28px rgb(0 0 0 / 12%), inset 0 1px 0 rgb(255 255 255 / 9%); }
+	.age-idea__trigger { position: relative; display: flex; width: 100%; min-height: 10.5rem; flex-direction: column; align-items: flex-start; padding: 1.2rem 2.2rem 1.2rem 1.1rem; border: 0; background: transparent; color: var(--age-ink); text-align: left; cursor: pointer; transition: background-color 180ms ease; }
+	.age-idea__trigger:hover { background: color-mix(in srgb,var(--age-gold) 7%,transparent); }
 	.age-idea__icon { width: 2.2rem; height: 2.2rem; margin-bottom: .65rem; fill: none; stroke: var(--age-gold); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 	.age-idea__term { font-family: Georgia, "Times New Roman", serif; font-size: 1.16rem; font-weight: 600; line-height: 1.35; }
 	.age-idea__summary { margin-top: .35rem; color: var(--age-muted); font-family: Georgia, "Times New Roman", serif; font-size: .94rem; line-height: 1.5; }
 	.age-idea__plus { position: absolute; top: 1rem; right: .3rem; color: var(--age-gold); font: 1.5rem/1 system-ui,sans-serif; }
 	.age-idea__trigger[aria-expanded="true"] .age-idea__plus { transform: rotate(45deg); }
-	.age-idea__detail { padding: 0 .25rem 1rem; color: var(--age-muted); line-height: 1.7; }
+	.age-idea__detail { padding: 0 1.1rem 1.2rem; color: var(--age-muted); line-height: 1.8; }
 	.age-idea__detail p { max-width: 70ch; margin: 0; }
 	.age-idea__detail[hidden] { display: none; }
 	.age-comparison-tabs { display: none; }
-	.age-comparison { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(2rem,6vw,5rem); }
-	.age-comparison__panel { color: var(--age-ink); font-size: 1.06rem; line-height: 1.8; }
+	.age-comparison { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .9rem; }
+	.age-comparison__panel { padding: 1.2rem; border: 1px solid color-mix(in srgb,var(--age-gold) 24%,transparent); border-radius: .9rem; background: color-mix(in srgb,var(--age-paper) 70%,transparent); color: var(--age-ink); font-size: 1.06rem; line-height: 1.85; }
 	.age-comparison__panel h3 { margin: 0 0 .75rem; color: var(--age-gold); font-size: 1.3rem; font-weight: 500; }
 	.age-comparison__panel p { max-width: 70ch; margin: 0 0 1rem; }
 	.age-shared { max-width: 70ch; margin: 1.5rem 0 0; color: var(--age-muted); line-height: 1.75; }
 	.age-shared strong { color: var(--age-gold); }
 	.age-voices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
-	.age-voice { display: flex; min-width: 0; gap: .85rem; align-items: flex-start; padding-block: 1rem; border-bottom: 1px solid var(--age-rule); }
-	.age-voice__monogram { display: grid; width: 2.85rem; height: 2.85rem; flex: 0 0 auto; place-items: center; border: 1px solid var(--age-rule); border-radius: 50%; color: var(--age-gold); font: 700 .82rem/1 system-ui,sans-serif; }
+	.age-voice { display: flex; min-width: 0; gap: .85rem; align-items: flex-start; padding: 1rem; border: 1px solid color-mix(in srgb,var(--age-gold) 24%,transparent); border-radius: .9rem; background: color-mix(in srgb,var(--age-paper) 72%,transparent); box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%); }
+	.age-voice__monogram { display: grid; width: 2.85rem; height: 2.85rem; flex: 0 0 auto; place-items: center; border: 1px solid color-mix(in srgb,var(--age-gold) 50%,transparent); border-radius: 50%; background: color-mix(in srgb,var(--age-gold) 8%,transparent); color: var(--age-gold); font: 700 .82rem/1 system-ui,sans-serif; }
 	.age-voice h3 { margin: 0; color: var(--age-ink); font-family: Georgia, "Times New Roman", serif; font-size: 1.08rem; line-height: 1.35; }
 	.age-voice p { margin: .3rem 0 0; color: var(--age-muted); line-height: 1.55; }
 	.age-voice__meta { color: var(--age-gold) !important; font: 600 .82rem/1.4 system-ui,sans-serif; }
@@ -380,17 +339,28 @@ const ageChips = [
 	.age-sources summary:focus-visible { outline: 3px solid var(--age-gold); outline-offset: 3px; }
 	.age-sources ul { padding-left: 1.35rem; color: var(--age-muted); font-size: .9rem; line-height: 1.75; }
 	.age-sources li { padding-left: .35rem; text-indent: -0.35rem; }
+	:global(html[data-theme="light"]) .romantic-age-section,
+	:global(html[data-theme="light"]) .age-glance__fact,
+	:global(html[data-theme="light"]) .age-idea,
+	:global(html[data-theme="light"]) .age-timeline__trigger,
+	:global(html[data-theme="light"]) .age-timeline__detail,
+	:global(html[data-theme="light"]) .age-timeline__inline-detail,
+	:global(html[data-theme="light"]) .age-comparison__panel,
+	:global(html[data-theme="light"]) .age-voice { border-color: rgb(0 0 0 / 10%); background-color: rgb(255 255 255 / 88%); color: #202a32; box-shadow: 0 16px 34px rgb(30 40 50 / 10%), inset 0 1px 0 rgb(255 255 255 / 85%); }
+	:global(html[data-theme="light"]) .romantic-age-section > h2 { border-bottom-color: rgb(53 76 90 / 24%); }
+	:global(html[data-theme="dark"]) .romantic-age-section,
+	:global(html[data-theme="dark"]) .age-glance__fact,
+	:global(html[data-theme="dark"]) .age-idea,
+	:global(html[data-theme="dark"]) .age-voice { box-shadow: 0 18px 40px rgb(0 0 0 / 25%), 0 0 28px color-mix(in srgb,var(--age-gold) 7%,transparent), inset 0 1px 0 rgb(255 255 255 / 7%); }
 	@media (min-width: 1200px) { .age-voices { grid-template-columns: repeat(4,minmax(0,1fr)); } }
 	@media (min-width: 768px) and (max-width: 1050px) { .age-ideas { grid-template-columns: repeat(2,minmax(0,1fr)); } .age-voices { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 	@media (max-width: 767px) {
-		.romantic-age-content { width: calc(100% - 3rem); }
+		.romantic-age-content { width: calc(100% - 3rem); padding-top: 3.5rem; }
 		.romantic-age-hero { min-height: 29rem; }
 		.romantic-age-hero__copy { width: calc(100% - 2.5rem); }
 		.age-glance { grid-template-columns: repeat(2,minmax(0,1fr)); }
-		.age-glance__fact:nth-child(2) { border-right: 0; }
-		.age-glance__fact:nth-child(-n+2) { border-bottom: 1px solid var(--age-rule); }
 		.age-timeline { display: block; overflow-x: visible; padding-left: .9rem; }
-		.age-timeline::before { top: .5rem; bottom: .2rem; left: .28rem; width: 1px; height: auto; }
+		.age-timeline::before { top: .5rem; bottom: .2rem; left: .28rem; width: 2px; height: auto; background: linear-gradient(180deg, color-mix(in srgb,var(--age-gold) 35%,transparent), var(--age-gold), color-mix(in srgb,var(--age-gold) 35%,transparent)); }
 		.age-timeline__item { padding-left: .45rem; }
 		.age-timeline__trigger { min-height: 4.7rem; padding-top: .7rem; }
 		.age-timeline__trigger::before { top: .9rem; left: -1.08rem; }
@@ -409,10 +379,8 @@ const ageChips = [
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.romantic-age-content { animation: none; transform: none; opacity: 1; }
-		.age-storm-scene__cloud,.age-storm-scene__lightning { animation: none !important; }
 		.age-reveal,:global(html.age-reveals-ready) .age-reveal { transition: none !important; transform: none !important; opacity: 1 !important; }
 	}
 	:global(html.reduce-motion-active) .romantic-age-content { animation: none; transform: none; opacity: 1; }
-	:global(html.reduce-motion-active) .age-storm-scene__cloud,:global(html.reduce-motion-active) .age-storm-scene__lightning { animation: none !important; }
 	:global(html.reduce-motion-active) .age-reveal,:global(html.age-reveals-ready.reduce-motion-active) .age-reveal { transition: none !important; transform: none !important; opacity: 1 !important; }
 </style>

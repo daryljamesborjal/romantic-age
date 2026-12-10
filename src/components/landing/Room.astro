@@ -134,11 +134,13 @@ const { backgroundImage = "/images/library-room.jpg" } = Astro.props;
 		z-index: 1;
 		inset: 0;
 		background-image:
-			radial-gradient(circle, rgb(255 239 193 / 40%) 0 1px, transparent 1.5px),
-			radial-gradient(circle, rgb(255 239 193 / 26%) 0 1px, transparent 1.5px),
-			radial-gradient(circle, rgb(255 239 193 / 22%) 0 1px, transparent 1.5px);
-		background-position: 12% 35%, 65% 62%, 84% 28%;
-		background-size: 15rem 12rem, 18rem 14rem, 21rem 17rem;
+			radial-gradient(circle, rgb(242 201 112 / 38%) 0 1px, transparent 1.5px),
+			radial-gradient(circle, rgb(232 185 89 / 30%) 0 1px, transparent 1.5px),
+			radial-gradient(circle, rgb(255 225 157 / 27%) 0 1px, transparent 1.5px),
+			radial-gradient(circle, rgb(215 164 71 / 24%) 0 1px, transparent 1.5px),
+			radial-gradient(circle, rgb(255 238 194 / 22%) 0 1px, transparent 1.5px);
+		background-position: 12% 35%, 65% 62%, 84% 28%, 34% 74%, 92% 84%;
+		background-size: 15rem 12rem, 18rem 14rem, 21rem 17rem, 24rem 19rem, 17rem 15rem;
 		animation: dust-drift 18s ease-in-out infinite alternate;
 		opacity: 0.35;
 	}
@@ -160,8 +162,8 @@ const { backgroundImage = "/images/library-room.jpg" } = Astro.props;
 		}
 
 		to {
-			transform: translate3d(0.3rem, -0.55rem, 0);
-			opacity: 0.42;
+			transform: translate3d(0.3rem, -0.9rem, 0);
+			opacity: 0.44;
 		}
 	}
 

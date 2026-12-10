@@ -1,76 +1,105 @@
 ---
-// A compact theme switch with a persistent, screen-reader-friendly label.
+interface Props {
+	id?: string;
+	label?: string;
+	mode?: "theme" | "music";
+}
+
+const { id = "theme-toggle", label = "Appearance", mode = "theme" } = Astro.props;
 ---
 
-<button
-	class="theme-toggle"
-	id="theme-toggle"
-	type="button"
-	aria-label="Switch to night mode"
-	aria-pressed="false"
->
-	<svg class="theme-toggle__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-		<g class="theme-toggle__sun" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7">
-			<circle cx="12" cy="12" r="3.7" />
-			<path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
-		</g>
-		<path
-			class="theme-toggle__moon"
-			d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z"
-			fill="none"
-			stroke="currentColor"
-			stroke-linecap="round"
-			stroke-linejoin="round"
-			stroke-width="1.7"
-		/>
-	</svg>
-	<span class="sr-only">Toggle day and night mode</span>
-	<span class="theme-toggle__label" aria-hidden="true">Night</span>
-</button>
+<label class:list={["theme-toggle", `theme-toggle--${mode}`]} for={id}>
+	<input
+		class="theme-toggle__input"
+		id={id}
+		type="checkbox"
+		role="switch"
+		aria-label={label}
+	/>
+	<span class="theme-toggle__knob" aria-hidden="true"></span>
+	<span class="sr-only">{label} toggle</span>
+</label>
 
 <style>
 	.theme-toggle {
-		display: grid;
-		width: 2.5rem;
-		min-height: 2.5rem;
-		place-items: center;
-		padding: 0.45rem;
-		border: 1px solid var(--border-color);
-		border-radius: 50%;
-		background: var(--card-bg);
-		color: var(--text-color);
+		position: relative;
+		display: inline-block;
+		width: 4rem;
+		height: 2rem;
+		flex: 0 0 auto;
+		border: 1px solid #c9a84c;
+		border-radius: 999px;
+		background: color-mix(in srgb, #f4ebd8 88%, transparent);
+		box-shadow: inset 0 0 0 1px rgb(201 168 76 / 18%);
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.theme-toggle__input {
+		position: absolute;
+		z-index: 1;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		border-radius: inherit;
+		opacity: 0;
 		cursor: pointer;
 	}
 
-	.theme-toggle:hover {
-		background: var(--bg-color);
+	.theme-toggle__knob {
+		position: absolute;
+		top: 0.14rem;
+		left: 0.14rem;
+		display: grid;
+		width: 1.62rem;
+		height: 1.62rem;
+		place-items: center;
+		border: 1px solid #9a7427;
+		border-radius: 50%;
+		background: #fffaf0;
+		color: #8a6424;
+		box-shadow: 0 2px 6px rgb(0 0 0 / 24%);
+		transition: transform 240ms cubic-bezier(0.2, 0.75, 0.25, 1), background-color 220ms ease, color 220ms ease, box-shadow 220ms ease;
 	}
 
-	.theme-toggle__icon {
-		display: block;
-		width: 1.25rem;
-		height: 1.25rem;
+	.theme-toggle__knob::before {
+		content: "\263c";
+		font: 1rem/1 Georgia, serif;
 	}
 
-	.theme-toggle__label {
-		display: none;
+	.theme-toggle--music .theme-toggle__knob::before {
+		content: "\266b";
+		font-size: 0.92rem;
 	}
 
-	.theme-toggle__moon {
-		display: none;
+	:global(html[data-theme="dark"]) .theme-toggle--theme {
+		background: #0b132b;
+		box-shadow: inset 0 0 0 2px #c9a84c, 0 0 0 1px rgb(201 168 76 / 38%);
 	}
 
-	:global(html[data-theme="dark"]) .theme-toggle__sun {
-		display: none;
+	:global(html[data-theme="dark"]) .theme-toggle--theme .theme-toggle__knob {
+		transform: translateX(1.95rem);
+		border-color: #e5c56b;
+		background: #c9a84c;
+		color: #0b132b;
+		box-shadow: 0 0 0 2px rgb(201 168 76 / 28%), 0 2px 7px rgb(0 0 0 / 28%);
 	}
 
-	:global(html[data-theme="dark"]) .theme-toggle__moon {
-		display: block;
+	.theme-toggle--music .theme-toggle__input:checked + .theme-toggle__knob {
+		transform: translateX(1.95rem);
+		border-color: #e5c56b;
+		background: #c9a84c;
+		color: #0b132b;
+		box-shadow: 0 0 0 2px rgb(201 168 76 / 38%), 0 2px 7px rgb(0 0 0 / 28%);
+	}
+
+	.theme-toggle:focus-within {
+		outline: 2px solid #c9a84c;
+		outline-offset: 4px;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.theme-toggle {
-			transition: none;
-		}
+		.theme-toggle__knob { transition: none; }
 	}
 </style>

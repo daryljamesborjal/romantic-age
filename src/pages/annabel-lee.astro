@@ -9,10 +9,14 @@ import WorkLayout from "../layouts/WorkLayout.astro";
 ---
 
 <PoemLayout title={`${work.title} | Romantic Age`} themeClass="poem-page annabel-lee-theme">
-	<section class="annabel-hero" data-anim-scope aria-labelledby="page-title">
+	<section class="annabel-hero" data-anim-scope data-work-hero data-ambient="birds" aria-labelledby="page-title">
+		<div class="hero-artwork annabel-hero__artwork" aria-hidden="true"></div>
 		<ParticleLayer />
+		<div class="hero-ambient hero-ambient--birds" aria-hidden="true">
+			<span class="hero-bird"></span><span class="hero-bird"></span><span class="hero-bird"></span><span class="hero-bird"></span>
+		</div>
 		<div class="hero-bottom-fade" aria-hidden="true"></div>
-		<div class="annabel-hero__content">
+		<div class="annabel-hero__content" data-hero-content>
 			<p class="annabel-hero__eyebrow">{work.label}</p>
 			<h1 id="page-title">{work.title}</h1>
 			<p class="annabel-hero__author">{work.year} · {work.tagline}</p>
@@ -25,41 +29,6 @@ import WorkLayout from "../layouts/WorkLayout.astro";
 
 
 <script>
-  import gsap from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-  gsap.registerPlugin(ScrollTrigger);
-
-  document.addEventListener('DOMContentLoaded', () => {
-    // 1. Respect Reduce Motion (If this is true, nothing will animate)
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const reduceMotionToggle = document.documentElement.classList.contains('reduce-motion-active');
-    if (prefersReducedMotion || reduceMotionToggle) return;
-
-    // 2. Dramatic Hero Parallax
-    gsap.to(".annabel-hero__content", {
-      yPercent: -100, // Move UP as you scroll down
-      opacity: 0,
-      scale: 0.9, // Slight shrink
-      ease: "none",
-      scrollTrigger: {
-        trigger: ".annabel-hero",
-        start: "top top",
-        end: "bottom top",
-        scrub: true // Ties it directly to your scroll wheel
-      }
-    });
-
-    // 3. Background Zoom effect
-    gsap.to(".annabel-hero", {
-      scale: 1.1, // Background slowly zooms in
-      ease: "none",
-      scrollTrigger: {
-        trigger: ".annabel-hero",
-        start: "top top",
-        end: "bottom top",
-        scrub: true
-      }
-    });
-  });
+  import { initWorkHeroAnimations } from "../scripts/work-hero-animations";
+  initWorkHeroAnimations();
 </script>

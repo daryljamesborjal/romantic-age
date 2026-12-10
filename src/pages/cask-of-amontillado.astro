@@ -3,14 +3,25 @@
 import PoemLayout from "../layouts/PoemLayout.astro";
 import work from "../data/works/cask-of-amontillado.js";
 import WorkLayout from "../layouts/WorkLayout.astro";
+import TheDescentGame from "../components/content/TheDescentGame.astro";
 
 
 ---
 
 <PoemLayout title={`${work.title} | Romantic Age`} themeClass="poem-page cask-theme">
-	<section class="cask-hero" data-anim-scope aria-labelledby="page-title">
+	<section class="cask-hero" data-anim-scope data-work-hero data-ambient="embers" aria-labelledby="page-title">
+		<div class="hero-artwork cask-hero__artwork" aria-hidden="true"></div>
+		<div class="hero-ambient hero-ambient--embers" aria-hidden="true">
+			<span class="hero-ember" style="left: 8%; bottom: 4%;"></span>
+			<span class="hero-ember" style="left: 19%; bottom: 2%;"></span>
+			<span class="hero-ember" style="left: 33%; bottom: 5%;"></span>
+			<span class="hero-ember" style="left: 46%; bottom: 1%;"></span>
+			<span class="hero-ember" style="left: 61%; bottom: 4%;"></span>
+			<span class="hero-ember" style="left: 74%; bottom: 2%;"></span>
+			<span class="hero-ember" style="left: 89%; bottom: 5%;"></span>
+		</div>
 		<div class="hero-bottom-fade" aria-hidden="true"></div>
-		<div class="cask-hero__content">
+		<div class="cask-hero__content" data-hero-content>
 			<p class="cask-hero__eyebrow">{work.label}</p>
 			<h1 id="page-title">{work.title}</h1>
 			<p class="cask-hero__author">{work.year} · {work.tagline}</p>
@@ -18,44 +29,11 @@ import WorkLayout from "../layouts/WorkLayout.astro";
 	</section>
 
 	<WorkLayout work={work} />
+	<TheDescentGame />
 </PoemLayout>
 
 
 <script>
-  import gsap from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-  gsap.registerPlugin(ScrollTrigger);
-
-  document.addEventListener('DOMContentLoaded', () => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const reduceMotionToggle = document.documentElement.classList.contains('reduce-motion-active');
-    if (prefersReducedMotion || reduceMotionToggle) return;
-
-    // Dramatic Hero Parallax
-    gsap.to(".cask-hero__content", {
-      yPercent: -100,
-      opacity: 0,
-      scale: 0.9,
-      ease: "none",
-      scrollTrigger: {
-        trigger: ".cask-hero",
-        start: "top top",
-        end: "bottom top",
-        scrub: true
-      }
-    });
-
-    // Background Zoom effect
-    gsap.to(".cask-hero", {
-      scale: 1.1,
-      ease: "none",
-      scrollTrigger: {
-        trigger: ".cask-hero",
-        start: "top top",
-        end: "bottom top",
-        scrub: true
-      }
-    });
-  });
+  import { initWorkHeroAnimations } from "../scripts/work-hero-animations";
+  initWorkHeroAnimations();
 </script>

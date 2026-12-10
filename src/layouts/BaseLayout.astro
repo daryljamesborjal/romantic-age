@@ -68,12 +68,7 @@ const showBookArrival = ["/annabel-lee", "/cask-of-amontillado", "/daffodils"].i
 		<div id="drawer-scrim" class="drawer-scrim" aria-hidden="true"></div>
 		<aside id="site-drawer" class="site-drawer" aria-label="Site navigation" aria-hidden="true" inert>
 			<div class="site-drawer__header">
-				<p class="site-drawer__label">Navigation</p>
-				<button id="drawer-close" class="site-drawer__close" type="button" aria-label="Close navigation">
-					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-						<path d="m6 6 12 12M18 6 6 18" />
-					</svg>
-				</button>
+				<p class="site-drawer__label">THE CODEX</p>
 			</div>
 			<nav class="site-drawer__nav" aria-label="Main navigation">
 				<div class="site-drawer__group">
@@ -89,11 +84,20 @@ const showBookArrival = ["/annabel-lee", "/cask-of-amontillado", "/daffodils"].i
 					<a class="site-drawer__link" href="/daffodils" aria-current={pagePath === "/daffodils" ? "page" : undefined}>I Wandered Lonely as a Cloud</a>
 				</div>
 			</nav>
-			<div class="site-drawer__theme">
-				<span class="site-drawer__theme-label">Switch Theme</span>
-				<ThemeToggle />
+			<div class="site-drawer__settings" aria-label="Settings">
+				<div class="site-drawer__setting">
+					<span class="site-drawer__theme-label">Appearance</span>
+					<ThemeToggle id="theme-toggle" label="Appearance" mode="theme" />
+				</div>
+				<div class="site-drawer__setting">
+					<span class="site-drawer__theme-label">Music</span>
+					<ThemeToggle id="music-toggle" label="Background music" mode="music" />
+				</div>
 			</div>
-			<footer class="site-drawer__footer">A collection of literary works.</footer>
+			<button id="drawer-close" class="site-drawer__close" type="button" aria-label="Close Codex">
+				<span class="site-drawer__seal-x" aria-hidden="true">&times;</span>
+				<span class="site-drawer__seal-label" aria-hidden="true">Close</span>
+			</button>
 		</aside>
 
 		<main id="main-content" class:list={["site-main", mainClass]}>
@@ -149,14 +153,12 @@ const showBookArrival = ["/annabel-lee", "/cask-of-amontillado", "/daffodils"].i
 			// Persist the theme choice and expose its current state accessibly.
 			const themeStorageKey = "romantic-age-theme";
 			const themeRoot = document.documentElement;
-			const themeToggle = document.querySelector<HTMLButtonElement>("#theme-toggle");
+			const themeToggle = document.querySelector<HTMLInputElement>("#theme-toggle");
 
 			function setTheme(theme: "dark" | "light", saveChoice = false) {
 				themeRoot.setAttribute("data-theme", theme);
-				themeToggle?.setAttribute("aria-pressed", String(theme === "dark"));
+				if (themeToggle) themeToggle.checked = theme === "dark";
 				themeToggle?.setAttribute("aria-label", theme === "dark" ? "Switch to day mode" : "Switch to night mode");
-				const themeToggleLabel = themeToggle?.querySelector<HTMLElement>(".theme-toggle__label");
-				if (themeToggleLabel) themeToggleLabel.textContent = theme === "dark" ? "Day" : "Night";
 
 				if (saveChoice) {
 					try {
@@ -168,8 +170,8 @@ const showBookArrival = ["/annabel-lee", "/cask-of-amontillado", "/daffodils"].i
 			}
 
 			setTheme(themeRoot.getAttribute("data-theme") === "dark" ? "dark" : "light");
-			themeToggle?.addEventListener("click", () => {
-				setTheme(themeRoot.getAttribute("data-theme") === "dark" ? "light" : "dark", true);
+			themeToggle?.addEventListener("change", () => {
+				setTheme(themeToggle.checked ? "dark" : "light", true);
 			});
 
 			// Restore the saved choice, or use the operating system setting as a fallback.
@@ -191,6 +193,7 @@ const showBookArrival = ["/annabel-lee", "/cask-of-amontillado", "/daffodils"].i
 			function setReducedMotion(enabled: boolean, saveChoice = false) {
 				motionRoot.classList.toggle("reduce-motion-active", enabled);
 				motionToggle?.setAttribute("aria-pressed", String(enabled));
+				window.dispatchEvent(new CustomEvent("motion-preference-change"));
 
 				if (saveChoice) {
 					hasSavedMotionChoice = true;
@@ -201,9 +204,6 @@ const showBookArrival = ["/annabel-lee", "/cask-of-amontillado", "/daffodils"].i
 					}
 				}
 
-				if (enabled) {
-					stickyHeader?.classList.remove("header-hidden");
-				}
 			}
 
 			setReducedMotion(hasSavedMotionChoice ? savedMotionChoice === "true" : reducedMotionQuery.matches);
@@ -217,9 +217,10 @@ const showBookArrival = ["/annabel-lee", "/cask-of-amontillado", "/daffodils"].i
 				if (!hasSavedMotionChoice) setReducedMotion(event.matches);
 			});
 
-			// Hide the sticky header while scrolling down and reveal it while scrolling up.
-			let previousScrollY = window.scrollY;
+			// Switch from a clear header to frosted glass as soon as scrolling begins.
 			let scrollUpdateQueued = false;
+			const updateHeaderState = () => stickyHeader?.classList.toggle("is-scrolled", window.scrollY > 0);
+			updateHeaderState();
 
 			window.addEventListener(
 				"scroll",
@@ -229,20 +230,7 @@ const showBookArrival = ["/annabel-lee", "/cask-of-amontillado", "/daffodils"].i
 
 					window.requestAnimationFrame(() => {
 						scrollUpdateQueued = false;
-						const currentScrollY = window.scrollY;
-
-						if (
-							motionRoot.classList.contains("reduce-motion-active") ||
-							stickyHeader?.contains(document.activeElement) ||
-							currentScrollY < 80 ||
-							currentScrollY < previousScrollY - 6
-						) {
-							stickyHeader?.classList.remove("header-hidden");
-						} else if (currentScrollY > previousScrollY + 6) {
-							stickyHeader?.classList.add("header-hidden");
-						}
-
-						previousScrollY = currentScrollY;
+						updateHeaderState();
 					});
 				},
 				{ passive: true },
@@ -257,34 +245,103 @@ const showBookArrival = ["/annabel-lee", "/cask-of-amontillado", "/daffodils"].i
 				});
 				animScopes.forEach((scope) => sceneObserver.observe(scope));
 			}
-
-			// Keep navigation reachable if keyboard focus enters while the header is hidden.
-			stickyHeader?.addEventListener("focusin", () => {
-				stickyHeader?.classList.remove("header-hidden");
-			});
 		</script>
 	</body>
 </html>
 
 <script>
 	import gsap from "gsap";
+	import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+	gsap.registerPlugin(ScrollTrigger);
 
 	function initializeDrawer() {
 		const menuTrigger = document.querySelector<HTMLButtonElement>("#menu-trigger");
 		const drawer = document.querySelector<HTMLElement>("#site-drawer");
 		const scrim = document.querySelector<HTMLElement>("#drawer-scrim");
+		const header = document.querySelector<HTMLElement>(".site-header");
 		const closeButton = document.querySelector<HTMLButtonElement>("#drawer-close");
 
-		if (!menuTrigger || !drawer || !scrim || !closeButton || menuTrigger.dataset.drawerInitialized === "true") return;
+		if (!menuTrigger || !drawer || !scrim || !header || !closeButton || menuTrigger.dataset.drawerInitialized === "true") return;
 		menuTrigger.dataset.drawerInitialized = "true";
 
 		let isOpen = false;
 		const previousBodyOverflow = document.body.style.overflow;
+		let settleHeaderTimer = 0;
+		let lastScrollDirection = 0;
+		const closedScrollShape = "inset(0 0 100% 0)";
+		const openScrollShape = "inset(0)";
 		const prefersReducedMotion = () =>
 			window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
 			document.documentElement.classList.contains("reduce-motion-active");
+		const resetHeader = () => {
+			window.clearTimeout(settleHeaderTimer);
+			gsap.killTweensOf(header);
+			header.classList.remove("is-hidden");
+			gsap.set(header, { yPercent: 0, scaleY: 1 });
+		};
 
-		gsap.set(drawer, { xPercent: 100 });
+		ScrollTrigger.create({
+			trigger: document.documentElement,
+			start: 0,
+			end: "max",
+			onUpdate: (self) => {
+				const direction = self.direction;
+				const velocity = Math.abs(self.getVelocity());
+				header.classList.toggle("is-scrolled", self.scroll() > 0);
+
+				if (prefersReducedMotion()) {
+					resetHeader();
+					lastScrollDirection = direction;
+					return;
+				}
+
+				if (direction !== lastScrollDirection) {
+					gsap.killTweensOf(header);
+					if (direction === 1 && self.scroll() > 20) {
+						header.classList.add("is-hidden");
+						gsap.to(header, {
+							yPercent: -100,
+							scaleY: 0.9,
+							duration: gsap.utils.clamp(0.18, 0.38, 0.38 - velocity / 6000),
+							ease: "power2.inOut",
+							overwrite: true,
+						});
+					} else if (direction === -1) {
+						header.classList.remove("is-hidden");
+						gsap.to(header, {
+							yPercent: 0,
+							scaleY: 1.05,
+							duration: 0.7,
+							ease: "elastic.out(1, 0.5)",
+							overwrite: true,
+						});
+					}
+					lastScrollDirection = direction;
+				}
+
+				window.clearTimeout(settleHeaderTimer);
+				const settleDelay = direction === -1 ? 700 : 180;
+				settleHeaderTimer = window.setTimeout(() => {
+					if (prefersReducedMotion()) {
+						resetHeader();
+						return;
+					}
+					header.classList.remove("is-hidden");
+					gsap.to(header, {
+						yPercent: 0,
+						scaleY: 1,
+						duration: 0.32,
+						ease: "power3.out",
+						overwrite: true,
+					});
+				}, settleDelay);
+			},
+		});
+		window.addEventListener("motion-preference-change", resetHeader);
+
+		const drawerLinks = drawer.querySelectorAll<HTMLElement>(".site-drawer__link");
+		gsap.set(drawer, { clipPath: closedScrollShape, transformOrigin: "top center" });
 		gsap.set(scrim, { opacity: 0 });
 
 		const openDrawer = () => {
@@ -298,21 +355,35 @@ const showBookArrival = ["/annabel-lee", "/cask-of-amontillado", "/daffodils"].i
 			menuTrigger.setAttribute("aria-expanded", "true");
 			document.body.style.overflow = "hidden";
 
-			const duration = prefersReducedMotion() ? 0 : 0.5;
+			const duration = prefersReducedMotion() ? 0 : 0.6;
 			gsap.killTweensOf([drawer, scrim]);
+			gsap.killTweensOf(drawerLinks);
 			gsap.to(scrim, { opacity: 1, duration: duration * 0.75, ease: "power2.out", overwrite: true });
-			gsap.to(drawer, {
-				xPercent: 0,
+			gsap.fromTo(drawer, { clipPath: closedScrollShape }, {
+				clipPath: openScrollShape,
 				duration,
-				ease: "power3.out",
+				ease: "power4.out",
 				overwrite: true,
 				onComplete: () => closeButton.focus({ preventScroll: true }),
+			});
+			gsap.fromTo(drawerLinks, { opacity: 0, y: -8 }, {
+				opacity: 1,
+				y: 0,
+				duration: prefersReducedMotion() ? 0 : 0.24,
+				delay: prefersReducedMotion() ? 0 : 0.12,
+				stagger: prefersReducedMotion() ? 0 : 0.055,
+				ease: "power2.out",
+				overwrite: true,
 			});
 		};
 
 		const closeDrawer = () => {
 			if (!isOpen) return;
 			isOpen = false;
+			const focusedElement = document.activeElement;
+			if (focusedElement instanceof HTMLElement && drawer.contains(focusedElement)) {
+				focusedElement.blur();
+			}
 			drawer.inert = true;
 			drawer.setAttribute("aria-hidden", "true");
 			scrim.setAttribute("aria-hidden", "true");
@@ -320,9 +391,10 @@ const showBookArrival = ["/annabel-lee", "/cask-of-amontillado", "/daffodils"].i
 
 			const duration = prefersReducedMotion() ? 0 : 0.4;
 			gsap.killTweensOf([drawer, scrim]);
+			gsap.killTweensOf(drawerLinks);
 			gsap.to(scrim, { opacity: 0, duration: duration * 0.75, ease: "power2.in", overwrite: true });
 			gsap.to(drawer, {
-				xPercent: 100,
+				clipPath: closedScrollShape,
 				duration,
 				ease: "power3.in",
 				overwrite: true,

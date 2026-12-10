@@ -8,9 +8,20 @@ import WorkLayout from "../layouts/WorkLayout.astro";
 ---
 
 <PoemLayout title={`${work.title} | Romantic Age`} themeClass="poem-page daffodils-theme">
-	<section class="daffodils-hero" data-anim-scope aria-labelledby="page-title">
+	<section class="daffodils-hero" data-anim-scope data-work-hero data-ambient="petals" aria-labelledby="page-title">
+		<div class="hero-artwork daffodils-hero__artwork" aria-hidden="true"></div>
+		<div class="hero-ambient hero-ambient--petals" aria-hidden="true">
+			<span class="hero-petal-drift" style="left: 7%;"><span class="hero-petal"></span></span>
+			<span class="hero-petal-drift" style="left: 18%;"><span class="hero-petal"></span></span>
+			<span class="hero-petal-drift" style="left: 31%;"><span class="hero-petal"></span></span>
+			<span class="hero-petal-drift" style="left: 43%;"><span class="hero-petal"></span></span>
+			<span class="hero-petal-drift" style="left: 57%;"><span class="hero-petal"></span></span>
+			<span class="hero-petal-drift" style="left: 69%;"><span class="hero-petal"></span></span>
+			<span class="hero-petal-drift" style="left: 82%;"><span class="hero-petal"></span></span>
+			<span class="hero-petal-drift" style="left: 94%;"><span class="hero-petal"></span></span>
+		</div>
 		<div class="hero-bottom-fade" aria-hidden="true"></div>
-		<div class="daffodils-hero__content">
+		<div class="daffodils-hero__content" data-hero-content>
 			<p class="daffodils-hero__eyebrow">{work.label}</p>
 			<h1 id="page-title">{work.title}</h1>
 			<p class="daffodils-hero__author">{work.year} · {work.tagline}</p>
@@ -23,40 +34,6 @@ import WorkLayout from "../layouts/WorkLayout.astro";
 
 
 <script>
-  import gsap from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-  gsap.registerPlugin(ScrollTrigger);
-
-  document.addEventListener('DOMContentLoaded', () => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const reduceMotionToggle = document.documentElement.classList.contains('reduce-motion-active');
-    if (prefersReducedMotion || reduceMotionToggle) return;
-
-    // Dramatic Hero Parallax
-    gsap.to(".daffodils-hero__content", {
-      yPercent: -100,
-      opacity: 0,
-      scale: 0.9,
-      ease: "none",
-      scrollTrigger: {
-        trigger: ".daffodils-hero",
-        start: "top top",
-        end: "bottom top",
-        scrub: true
-      }
-    });
-
-    // Background Zoom effect
-    gsap.to(".daffodils-hero", {
-      scale: 1.1,
-      ease: "none",
-      scrollTrigger: {
-        trigger: ".daffodils-hero",
-        start: "top top",
-        end: "bottom top",
-        scrub: true
-      }
-    });
-  });
+  import { initWorkHeroAnimations } from "../scripts/work-hero-animations";
+  initWorkHeroAnimations();
 </script>

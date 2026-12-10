@@ -60,7 +60,7 @@ const renderInline = (text = "") => text.replaceAll("&", "&amp;").replaceAll("<"
 					</div> : isThemes ? <div class="work-theme-content">
 						<div class="work-theme-grid">{section.body.flatMap((block: any) => block.type === "list" ? block.items.map((item: any) => <article class="work-theme-tile"><h3>{item.label}</h3><p><span>Built from</span> <span set:html={renderInline(item.text)} /></p></article>) : [])}</div>
 						{section.body.filter((block: any) => block.type === "paragraph").map((block: any) => <p class="work-highlight-note">{block.label && <strong>{block.label}: </strong>}<span set:html={renderInline(block.text)} /></p>)}
-					</div> : isSymbols ? <div class="work-symbol-grid">{section.body.flatMap((block: any) => block.type === "list" ? block.items.map((item: any) => <article class="work-symbol"><svg class="work-symbol__icon" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+						</div> : isSymbols ? <div class="work-symbol-grid">{section.body.flatMap((block: any) => block.type === "list" ? block.items.map((item: any) => <article class="work-symbol"><svg class="work-symbol__icon" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 							{item.icon === "waves" && <><path d="M4 17c5-5 9 5 14 0s9 5 14 0 8 5 12 0"/><path d="M4 27c5-5 9 5 14 0s9 5 14 0 8 5 12 0"/><path d="M4 37c5-5 9 5 14 0s9 5 14 0 8 5 12 0"/></>}
 							{item.icon === "wind" && <><path d="M5 16h25c7 0 7-9 1-9-3 0-4 2-4 4"/><path d="M5 24h34c7 0 7 10 0 10-3 0-4-2-4-4"/><path d="M5 32h16"/></>}
 							{item.icon === "wings" && <><path d="M24 39C17 30 8 22 6 10c8 3 14 8 18 16 4-8 10-13 18-16-2 12-11 20-18 29Z"/><path d="M24 26v13M12 17l10 12M36 17 26 29"/></>}
@@ -76,7 +76,10 @@ const renderInline = (text = "") => text.replaceAll("&", "&amp;").replaceAll("<"
 							{item.icon === "star" && <path d="m24 5 5.8 12 13.2 1.9-9.5 9.2L35.7 41 24 34.7 12.3 41l2.2-12.9L5 18.9 18.2 17Z"/>}
 							{item.icon === "eye" && <><path d="M4 24s7-12 20-12 20 12 20 12-7 12-20 12S4 24 4 24Z"/><circle cx="24" cy="24" r="6"/><circle cx="24" cy="24" r="2"/></>}
 							{item.icon === "couch" && <><path d="M8 27v-7a5 5 0 0 1 10 0v4h12v-4a5 5 0 0 1 10 0v7M7 26h34v13H7ZM12 39v4M36 39v4"/></>}
-						</svg><div><h3>{item.label}</h3><p set:html={renderInline(item.text)} /></div></article>) : [])}</div> : <ContentBody blocks={body} ordered={isAnalysis} />}
+						</svg><div><h3>{item.label}</h3><p set:html={renderInline(item.text)} /></div></article>) : [])}</div> : isAuthor ? <div class="work-author-layout">
+						<img class="lore-image" src={work.id === "daffodils" ? "/images/content/wordsworth.jpg" : "/images/content/poe.jpg"} alt={`Portrait of ${work.author}`} loading="lazy" decoding="async" />
+						<div class="work-author-copy"><ContentBody blocks={body} ordered={isAnalysis} /></div>
+					</div> : <ContentBody blocks={body} ordered={isAnalysis} />}
 					{isAuthor && <ol class="work-author-timeline" aria-label={`${work.author} timeline`}>{work.authorTimeline.map((item: any) => <li class={String(item.year) === String(work.year) ? "is-work-year" : ""}><strong>{item.year}</strong><span set:html={renderInline(item.text)} /></li>)}</ol>}
 					{isConventions && <div class="work-conventions">
 						<section class="work-conventions__group"><h3>Genre conventions</h3><ul>{section.conventionItems.filter((item: any) => item.type === "genre").map((item: any) => <li>{item.label && <strong>{item.label}: </strong>}<span set:html={renderInline(item.text)} /></li>)}</ul></section>

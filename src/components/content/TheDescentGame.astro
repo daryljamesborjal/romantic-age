@@ -1,0 +1,541 @@
+<section class="descent-game" aria-labelledby="descent-title">
+	<div class="descent-game__intro">
+		<p class="descent-game__eyebrow">PLAY</p>
+		<h2 id="descent-title">The Descent</h2>
+		<p>Descend into the vaults.</p>
+	</div>
+	<div class="descent-game__frame">
+		<div id="game-container" aria-label="The Descent game world">
+			<div id="mobile-controls" class="mobile-controls" aria-label="Touch controls">
+				<button id="btn-left" class="control-btn" type="button" aria-label="Move left">◀</button>
+				<button id="btn-interact" class="control-btn interact-btn" type="button" aria-label="Interact">E</button>
+				<button id="btn-right" class="control-btn" type="button" aria-label="Move right">▶</button>
+			</div>
+			<button class="fullscreen-btn" type="button" aria-label="Enter fullscreen" title="Fullscreen">⛶</button>
+		</div>
+		<button class="descent-game__start" type="button">Start Game</button>
+	</div>
+	<p class="descent-game__controls">Move with A / D or the left and right arrow keys.</p>
+</section>
+
+<script>
+	import Phaser from "phaser";
+
+	type DescentClue = {
+		name: string;
+		x: number;
+		y: number;
+		dialogue: string;
+		glow: Phaser.GameObjects.Arc;
+		marker: Phaser.GameObjects.Arc;
+		found: boolean;
+	};
+
+	class MainScene extends Phaser.Scene {
+		private player?: Phaser.Physics.Arcade.Sprite;
+		private follower?: Phaser.Physics.Arcade.Sprite;
+		private cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
+		private wasd?: Record<string, Phaser.Input.Keyboard.Key>;
+		private interactKey?: Phaser.Input.Keyboard.Key;
+		private clueCounter?: Phaser.GameObjects.Text;
+		private interactPrompt?: Phaser.GameObjects.Text;
+		private dialoguePanel?: Phaser.GameObjects.Rectangle;
+		private dialogueText?: Phaser.GameObjects.Text;
+		private torchMaskSource?: Phaser.GameObjects.Image;
+		private torchFallbackShape?: Phaser.GameObjects.Graphics;
+		private darkness?: Phaser.GameObjects.Rectangle;
+		private clues: DescentClue[] = [];
+		private cluesFound = 0;
+		private nearbyClue?: DescentClue;
+		private dialogueTimer?: Phaser.Time.TimerEvent;
+		private endingFade?: Phaser.GameObjects.Rectangle;
+		private endingTriggered = false;
+		private isMovingLeft = false;
+		private isMovingRight = false;
+
+		constructor() {
+			super("MainScene");
+		}
+
+		preload() {
+			this.load.image("montresor", "/images/game/montresor.png");
+			this.load.image("fortunato", "/images/game/fortunato.png");
+			this.load.image("wall", "/images/game/stonewall.png");
+			this.load.image("barrel", "/images/game/barrel.png");
+			this.load.image("skull", "/images/game/skull.png");
+			this.load.image("torch", "/images/game/torch.png");
+			this.load.image("cart", "/images/game/cart.png");
+			this.load.image("bat", "/images/game/bat.png");
+		}
+
+		create() {
+			const worldWidth = 3200;
+			const worldHeight = 600;
+			this.physics.world.setBounds(0, 0, worldWidth, worldHeight);
+
+			// A repeated stone tile creates a continuous wall that scrolls with the corridor.
+			this.add.tileSprite(worldWidth / 2, 250, worldWidth, 500, "wall")
+				.setDepth(0)
+				.setTint(0x8f8175);
+
+			const scenery = this.add.graphics().setDepth(1);
+			scenery.fillStyle(0x110a05, 0.42);
+			scenery.fillRect(0, 0, worldWidth, 500);
+			scenery.fillStyle(0x2b1d10, 1);
+			scenery.fillRect(0, 500, worldWidth, 100);
+			scenery.fillStyle(0x3b2a1b, 1);
+			scenery.fillRect(0, 500, worldWidth, 7);
+			scenery.fillStyle(0x19100a, 0.7);
+			scenery.fillRect(0, 0, worldWidth, 76);
+
+			for (let x = 170; x < worldWidth; x += 420) {
+				// Shadowed arch supports break up the repeated stone texture.
+				scenery.fillStyle(0x21150d, 0.72);
+				scenery.fillRect(x, 86, 36, 414);
+				scenery.fillRect(x + 198, 86, 36, 414);
+				scenery.fillRect(x, 86, 234, 28);
+				scenery.fillStyle(0x332216, 0.7);
+				scenery.fillRect(x + 7, 120, 5, 368);
+				scenery.fillRect(x + 205, 120, 5, 368);
+				scenery.lineStyle(2, 0x493321, 0.55);
+				scenery.strokeRect(x, 86, 234, 414);
+			}
+
+			const torchPositions = [320, 980, 1640, 2300, 2940];
+			torchPositions.forEach((x, index) => {
+				const y = index % 2 === 0 ? 215 : 180;
+				const glow = this.add.circle(x, y + 12, 54, 0xffa43a, 0.16).setDepth(2);
+				this.add.image(x, y, "torch").setScale(3).setDepth(3);
+				this.tweens.add({ targets: glow, alpha: 0.28, scale: 1.18, yoyo: true, repeat: -1, duration: 650 + index * 90, ease: "Sine.easeInOut" });
+			});
+
+			const barrels = [540, 1320, 1870, 2470];
+			barrels.forEach((x, index) => {
+				this.add.image(x, 478, "barrel").setScale(index % 2 === 0 ? 3 : 2.5).setDepth(4);
+			});
+
+			[720, 1540, 2200, 2820].forEach((x, index) => {
+				this.add.image(x, index % 2 === 0 ? 525 : 538, "skull").setScale(2.4).setAlpha(0.78).setDepth(4);
+			});
+
+			this.add.image(2110, 480, "cart").setScale(3).setDepth(4);
+
+			[610, 1210, 1770, 2670].forEach((x, index) => {
+				const y = 130 + (index % 2) * 70;
+				const bat = this.add.image(x, y, "bat").setScale(2.5).setDepth(5);
+				this.tweens.add({ targets: bat, x: x + 36, y: y - 18, yoyo: true, repeat: -1, duration: 1500 + index * 170, ease: "Sine.easeInOut" });
+			});
+
+			// Fine floor joints reinforce the long horizontal perspective.
+			scenery.lineStyle(1, 0x5a4028, 0.42);
+			for (let x = 0; x <= worldWidth; x += 160) {
+				scenery.lineBetween(x, 510, x, 600);
+			}
+			scenery.lineBetween(0, 548, worldWidth, 548);
+			scenery.lineBetween(0, 580, worldWidth, 580);
+
+			this.player = this.physics.add.sprite(100, 500, "montresor");
+			this.player.setScale(3).setDepth(6);
+			const body = this.player.body as Phaser.Physics.Arcade.Body;
+			body.setSize(16, 16).setOffset(0, 0);
+			body.setAllowGravity(false);
+			body.setCollideWorldBounds(true);
+
+			this.follower = this.physics.add.sprite(50, 500, "fortunato");
+			this.follower.setScale(3).setDepth(6);
+			const followerBody = this.follower.body as Phaser.Physics.Arcade.Body;
+			followerBody.setSize(16, 16).setOffset(0, 0);
+			followerBody.setAllowGravity(false);
+			followerBody.setCollideWorldBounds(true);
+
+			const clueDefinitions = [
+				{
+					name: "Carnival Poster", x: 800, y: 500,
+					dialogue: "A torn poster for the Carnival. The madness of the season provides the perfect cover for revenge.",
+				},
+				{
+					name: "The Servant's Note", x: 1400, y: 500,
+					dialogue: "A note to the servants: 'I shall not return until the morning. Do not stir from the house.' He planned this. The house is empty.",
+				},
+				{
+					name: "The Nitre", x: 2000, y: 450,
+					dialogue: "Nitre hangs like moss on the vaults. It is insufferably damp. Fortunato coughs, but his pride will not let him turn back.",
+				},
+				{
+					name: "The Medoc", x: 2600, y: 550,
+					dialogue: "A bottle of Medoc. 'I drink,' Fortunato says, 'to the buried that repose around us.' The wine loosens his guard.",
+				},
+				{
+					name: "The Coat of Arms", x: 3000, y: 450,
+					dialogue: "The Montresor crest: a foot crushing a serpent. The motto: 'Nemo me impune lacessit.' No one attacks me with impunity.",
+				},
+			];
+			this.clues = clueDefinitions.map((definition) => {
+				const glow = this.add.circle(definition.x, definition.y, 24, 0xd49a43, 0.18).setDepth(6);
+				const marker = this.add.circle(definition.x, definition.y, 9, 0xffd27a, 1)
+					.setStrokeStyle(2, 0xffedb4, 0.9)
+					.setDepth(7);
+				this.tweens.add({ targets: marker, alpha: 0.55, yoyo: true, repeat: -1, duration: 800, ease: "Sine.easeInOut" });
+				return { ...definition, glow, marker, found: false };
+			});
+
+			// The gradient alpha is inverted on the overlay: clear near Montresor, dark beyond the torch falloff.
+			const maskTexture = this.textures.createCanvas("descent-torch-mask", 800, 600);
+			const context = maskTexture.getContext();
+			const gradient = context.createRadialGradient(400, 300, 42, 400, 300, 270);
+			gradient.addColorStop(0, "rgba(255,255,255,1)");
+			gradient.addColorStop(0.72, "rgba(255,255,255,0.88)");
+			gradient.addColorStop(1, "rgba(255,255,255,0)");
+			context.clearRect(0, 0, 800, 600);
+			context.fillStyle = gradient;
+			context.fillRect(0, 0, 800, 600);
+			maskTexture.refresh();
+			this.torchMaskSource = this.add.image(400, 300, "descent-torch-mask").setVisible(false).setScrollFactor(0);
+			this.darkness = this.add.rectangle(400, 300, 800, 600, 0x000000, 0.85)
+				.setScrollFactor(0)
+				.setDepth(1000);
+			if (this.game.renderer.type === Phaser.WEBGL) {
+				const torchMask = this.torchMaskSource.createBitmapMask();
+				torchMask.invertAlpha = true;
+				this.darkness.setMask(torchMask);
+			} else {
+				// Geometry masks keep the torch usable in Canvas fallback, with a firm edge.
+				this.torchFallbackShape = this.make.graphics({ add: false });
+				this.torchFallbackShape.fillStyle(0xffffff, 1).fillCircle(400, 300, 230);
+				const torchMask = this.torchFallbackShape.createGeometryMask();
+				torchMask.setInvertAlpha(true);
+				this.darkness.setMask(torchMask);
+			}
+
+			this.clueCounter = this.add.text(24, 20, "Uncover the truth (0/5)", {
+				fontFamily: "Georgia, serif", fontSize: "20px", color: "#f4e5ca", stroke: "#110a05", strokeThickness: 4,
+			}).setScrollFactor(0).setDepth(1001);
+			this.interactPrompt = this.add.text(400, 465, "Press E to read", {
+				fontFamily: "Georgia, serif", fontSize: "17px", color: "#fff0ce", backgroundColor: "#160e09cc", padding: { x: 12, y: 7 },
+			}).setOrigin(0.5).setScrollFactor(0).setDepth(1002).setVisible(false);
+
+			this.dialoguePanel = this.add.rectangle(400, 535, 720, 104, 0xe6d9c4, 0.14)
+				.setStrokeStyle(1, 0xdcc39f, 0.65)
+				.setScrollFactor(0).setDepth(1002).setVisible(false);
+			this.dialogueText = this.add.text(72, 504, "", {
+				fontFamily: "Georgia, 'Times New Roman', serif", fontSize: "18px", color: "#fff4df",
+				lineSpacing: 5, wordWrap: { width: 656 }, shadow: { offsetX: 0, offsetY: 2, color: "#000000", blur: 6, fill: true },
+			}).setScrollFactor(0).setDepth(1003).setVisible(false);
+			this.endingFade = this.add.rectangle(400, 300, 800, 600, 0x000000, 1)
+				.setScrollFactor(0).setDepth(2000).setAlpha(0);
+
+			this.cursors = this.input.keyboard?.createCursorKeys();
+			this.wasd = this.input.keyboard?.addKeys("W,A,S,D") as Record<string, Phaser.Input.Keyboard.Key>;
+			this.interactKey = this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.E);
+			this.bindTouchControls();
+
+			const camera = this.cameras.main;
+			camera.setBounds(0, 0, worldWidth, worldHeight);
+			camera.startFollow(this.player, true, 0.08, 0.08);
+			camera.setDeadzone(180, 0);
+		}
+
+		update() {
+			if (!this.player || !this.follower) return;
+			const body = this.player.body as Phaser.Physics.Arcade.Body;
+			if (this.endingTriggered) {
+				body.setVelocity(0, 0);
+				(this.follower.body as Phaser.Physics.Arcade.Body).setVelocity(0, 0);
+				return;
+			}
+			const left = Boolean(this.cursors?.left.isDown || this.wasd?.A.isDown || this.isMovingLeft);
+			const right = Boolean(this.cursors?.right.isDown || this.wasd?.D.isDown || this.isMovingRight);
+			const direction = left === right ? 0 : left ? -1 : 1;
+			body.setVelocityX(direction * 210);
+			if (direction !== 0) this.player.setFlipX(direction < 0);
+
+			// Fortunato keeps a little distance behind, and only walks while Montresor does.
+			const followerBody = this.follower.body as Phaser.Physics.Arcade.Body;
+			if (direction === 0) {
+				followerBody.setVelocity(0, 0);
+			} else {
+				const targetX = this.player.x - direction * 48;
+				const offset = targetX - this.follower.x;
+				followerBody.setVelocityX(Math.abs(offset) < 4 ? 0 : Math.sign(offset) * 180);
+				followerBody.setVelocityY(0);
+			}
+			if (followerBody.velocity.x !== 0) this.follower.setFlipX(followerBody.velocity.x < 0);
+
+			const camera = this.cameras.main;
+			const playerCenter = this.player.getCenter();
+			const playerScreenX = playerCenter.x - camera.worldView.x;
+			const playerScreenY = playerCenter.y - camera.worldView.y;
+			this.torchMaskSource?.setPosition(playerScreenX, playerScreenY);
+			if (this.torchFallbackShape) {
+				this.torchFallbackShape.clear().fillStyle(0xffffff, 1).fillCircle(playerScreenX, playerScreenY, 230);
+			}
+
+			this.nearbyClue = this.findNearbyClue();
+			this.interactPrompt?.setText("Press E to read")
+				.setVisible(Boolean(this.nearbyClue) && !this.dialoguePanel?.visible);
+			if (this.interactKey && Phaser.Input.Keyboard.JustDown(this.interactKey)) this.interactWithClue();
+		}
+
+		private bindTouchControls() {
+			const leftButton = document.getElementById("btn-left");
+			const rightButton = document.getElementById("btn-right");
+			const interactButton = document.getElementById("btn-interact");
+			if (!leftButton || !rightButton || !interactButton) return;
+
+			const startLeft = (event: Event) => { event.preventDefault(); this.isMovingLeft = true; };
+			const stopLeft = () => { this.isMovingLeft = false; };
+			const startRight = (event: Event) => { event.preventDefault(); this.isMovingRight = true; };
+			const stopRight = () => { this.isMovingRight = false; };
+			const interact = (event: Event) => { event.preventDefault(); this.interactWithClue(); };
+
+			leftButton.addEventListener("pointerdown", startLeft);
+			leftButton.addEventListener("pointerup", stopLeft);
+			leftButton.addEventListener("pointercancel", stopLeft);
+			leftButton.addEventListener("lostpointercapture", stopLeft);
+			rightButton.addEventListener("pointerdown", startRight);
+			rightButton.addEventListener("pointerup", stopRight);
+			rightButton.addEventListener("pointercancel", stopRight);
+			rightButton.addEventListener("lostpointercapture", stopRight);
+			interactButton.addEventListener("pointerdown", interact);
+
+			this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+				this.isMovingLeft = false;
+				this.isMovingRight = false;
+				leftButton.removeEventListener("pointerdown", startLeft);
+				leftButton.removeEventListener("pointerup", stopLeft);
+				leftButton.removeEventListener("pointercancel", stopLeft);
+				leftButton.removeEventListener("lostpointercapture", stopLeft);
+				rightButton.removeEventListener("pointerdown", startRight);
+				rightButton.removeEventListener("pointerup", stopRight);
+				rightButton.removeEventListener("pointercancel", stopRight);
+				rightButton.removeEventListener("lostpointercapture", stopRight);
+				interactButton.removeEventListener("pointerdown", interact);
+			});
+		}
+
+		private findNearbyClue() {
+			if (!this.player) return undefined;
+			return this.clues
+				.filter((clue) => !clue.found)
+				.map((clue) => ({ clue, distance: Phaser.Math.Distance.Between(this.player!.x, this.player!.y, clue.x, clue.y) }))
+				.filter(({ distance }) => distance < 85)
+				.sort((a, b) => a.distance - b.distance)[0]?.clue;
+		}
+
+		private interactWithClue() {
+			const clue = this.findNearbyClue();
+			if (!clue) return;
+			clue.found = true;
+			this.cluesFound += 1;
+			this.interactPrompt?.setVisible(false);
+			this.clueCounter?.setText(`Uncover the truth (${this.cluesFound}/5)`);
+			this.tweens.add({
+				targets: [clue.glow, clue.marker], alpha: 0, duration: 700,
+				onComplete: () => {
+					clue.glow.setVisible(false);
+					clue.marker.setVisible(false);
+				},
+			});
+			this.showDialogue(clue.dialogue);
+			if (this.cluesFound === 5) this.time.delayedCall(4300, () => this.triggerEnding());
+		}
+
+		private showDialogue(message: string, autoHide = true) {
+			this.dialogueTimer?.remove(false);
+			this.dialogueText?.setText(message).setVisible(true);
+			this.dialoguePanel?.setVisible(true);
+			if (autoHide) {
+				this.dialogueTimer = this.time.delayedCall(4700, () => {
+					this.dialoguePanel?.setVisible(false);
+					this.dialogueText?.setVisible(false);
+				});
+			}
+		}
+
+		private triggerEnding() {
+			if (this.endingTriggered) return;
+			this.endingTriggered = true;
+			this.isMovingLeft = false;
+			this.isMovingRight = false;
+			this.showDialogue("The vaults are ready. The Amontillado is a lie. The bricks are waiting...", false);
+			if (this.endingFade) {
+				this.tweens.add({
+					targets: this.endingFade,
+					alpha: 1,
+					delay: 1800,
+					duration: 3800,
+					ease: "Sine.easeIn",
+					onComplete: () => { this.game.canvas.style.pointerEvents = "none"; },
+				});
+			} else {
+				this.game.canvas.style.pointerEvents = "none";
+			}
+		}
+	}
+
+	let activeGame: Phaser.Game | undefined;
+	const initializeGames = () => {
+		document.querySelectorAll<HTMLElement>(".descent-game").forEach((root) => {
+			if (root.dataset.initialized === "true") return;
+			const button = root.querySelector<HTMLButtonElement>(".descent-game__start");
+			const container = root.querySelector<HTMLElement>("#game-container");
+			const fullscreenButton = root.querySelector<HTMLButtonElement>(".fullscreen-btn");
+			if (!button || !container || !fullscreenButton) return;
+
+			fullscreenButton.addEventListener("click", async () => {
+				try {
+					if (document.fullscreenElement) await document.exitFullscreen();
+					else await container.requestFullscreen();
+				} catch {
+					fullscreenButton.title = "Fullscreen is unavailable in this browser";
+				}
+			});
+
+			button.addEventListener("click", () => {
+				if (activeGame) return;
+				button.hidden = true;
+				activeGame = new Phaser.Game({
+					type: Phaser.AUTO,
+					parent: container,
+					width: 800,
+					height: 600,
+					physics: { default: "arcade", arcade: { gravity: { x: 0, y: 0 }, debug: false } },
+					scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+					render: { pixelArt: true, antialias: false },
+					backgroundColor: "#110a05",
+					scene: [MainScene],
+				});
+			});
+			root.dataset.initialized = "true";
+		});
+	};
+
+	document.addEventListener("DOMContentLoaded", initializeGames);
+	document.addEventListener("astro:page-load", initializeGames);
+	document.addEventListener("fullscreenchange", () => activeGame?.scale.refresh());
+	document.addEventListener("astro:before-swap", () => {
+		activeGame?.destroy(true);
+		activeGame = undefined;
+		if (document.fullscreenElement) void document.exitFullscreen();
+	});
+</script>
+
+<style>
+	.descent-game {
+		width: min(100% - 2rem, 800px);
+		margin: clamp(3rem, 8vw, 6rem) auto;
+		color: var(--work-text, #eee5d6);
+	}
+	.descent-game__intro { margin-bottom: 1.25rem; }
+	.descent-game__eyebrow {
+		margin: 0 0 0.35rem;
+		color: var(--work-accent, #9e6344);
+		font-size: 0.76rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+	}
+	.descent-game__intro h2 { margin: 0; font-family: Georgia, serif; }
+	.descent-game__intro p:last-child { margin: 0.5rem 0 0; }
+	.descent-game__frame {
+		position: relative;
+		width: 100%;
+		aspect-ratio: 4 / 3;
+		overflow: hidden;
+		border: 1px solid #725236;
+		border-radius: 0.4rem;
+		background: #110a05;
+		box-shadow: 0 1.25rem 3rem rgb(0 0 0 / 45%), inset 0 0 0 5px rgb(0 0 0 / 22%);
+	}
+	#game-container { position: absolute; inset: 0; width: 100%; height: 100%; }
+	#game-container:fullscreen {
+		position: fixed;
+		inset: 0;
+		width: 100vw;
+		height: 100vh;
+		z-index: 9999;
+		display: grid;
+		place-items: center;
+		background: #110a05;
+	}
+	#game-container :global(canvas) { display: block; width: 100% !important; height: 100% !important; }
+	#game-container:fullscreen :global(canvas) {
+		width: min(100vw, 133.333vh) !important;
+		height: min(100vh, 75vw) !important;
+	}
+	.fullscreen-btn {
+		position: absolute;
+		top: 16px;
+		right: 16px;
+		z-index: 20;
+		width: 40px;
+		height: 40px;
+		padding: 0;
+		border: 1px solid rgba(255, 255, 255, 0.45);
+		border-radius: 0.45rem;
+		background: rgba(20, 14, 10, 0.58);
+		backdrop-filter: blur(5px);
+		color: #f4e5ca;
+		font-size: 25px;
+		line-height: 1;
+		cursor: pointer;
+	}
+	.fullscreen-btn:hover, .fullscreen-btn:focus-visible { background: rgba(212, 175, 55, 0.5); }
+	.mobile-controls {
+		position: absolute;
+		bottom: 20px;
+		left: 0;
+		right: 0;
+		display: flex;
+		justify-content: space-between;
+		padding: 0 20px;
+		pointer-events: none;
+		z-index: 10;
+	}
+	.control-btn {
+		pointer-events: auto;
+		width: 60px;
+		height: 60px;
+		padding: 0;
+		border-radius: 50%;
+		background: rgba(255, 255, 255, 0.2);
+		backdrop-filter: blur(4px);
+		border: 1px solid rgba(255, 255, 255, 0.4);
+		color: white;
+		font-size: 24px;
+		display: grid;
+		place-items: center;
+		user-select: none;
+		-webkit-user-select: none;
+		touch-action: none;
+		cursor: pointer;
+	}
+	.control-btn:active {
+		background: rgba(255, 255, 255, 0.5);
+		transform: scale(0.95);
+	}
+	.interact-btn {
+		background: rgba(212, 175, 55, 0.4);
+		border-color: rgba(212, 175, 55, 0.8);
+		font-family: Georgia, serif;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.mobile-controls, .fullscreen-btn { display: none; }
+	}
+	.descent-game__start {
+		position: absolute;
+		inset: 50% auto auto 50%;
+		transform: translate(-50%, -50%);
+		padding: 0.85rem 1.5rem;
+		border: 1px solid #c99763;
+		border-radius: 0.3rem;
+		background: #321c13;
+		color: #fff1dc;
+		font: inherit;
+		font-weight: 700;
+		cursor: pointer;
+		box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 45%);
+	}
+	.descent-game__start:hover, .descent-game__start:focus-visible { background: #512b1a; }
+	.descent-game__controls { margin: 0.75rem 0 0; color: var(--work-muted, #b5a797); font-size: 0.9rem; text-align: center; }
+</style>
