@@ -16,6 +16,7 @@
     "@tsparticles/slim": "^4.6.0",
     "astro": "^7.4.12",
     "gsap": "^3.15.1",
+    "howler": "^2.2.4",
     "phaser": "^3.90.0"
   }
 }

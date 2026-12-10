@@ -52,6 +52,9 @@ import { works } from "../data/works.js";
 				</svg>
 				<span>Discover the Romantic Age</span>
 			</a>
+			<a class="landing-arcade-link" href="/arcade">
+				<span>Enter the Arcade</span>
+			</a>
 		</section>
 	</Room>
 </BaseLayout>
@@ -528,6 +531,40 @@ import { works } from "../data/works.js";
 		animation: age-scroll-wiggle 420ms ease-in-out;
 	}
 
+	.landing-arcade-link {
+		position: relative;
+		display: flex;
+		width: fit-content;
+		min-height: 44px;
+		align-items: center;
+		justify-content: center;
+		margin: 0.65rem auto 0;
+		padding: 0.62rem 1.3rem;
+		border: 3px ridge #765422;
+		border-radius: 0.25rem;
+		background: linear-gradient(135deg, #f4df9b 0%, #c39847 18%, #e7c66e 38%, #9d7130 62%, #e8ca78 82%, #ad843b 100%);
+		box-shadow: inset 0 1px 0 rgb(255 250 218 / 84%), inset 0 -3px 5px rgb(70 44 13 / 40%), 0 4px 12px rgb(0 0 0 / 45%), 0 0 1rem rgb(221 176 78 / 20%);
+		color: #3d2911;
+		font-family: Georgia, "Times New Roman", serif;
+		font-size: 0.9rem;
+		font-weight: 700;
+		letter-spacing: 0.035em;
+		text-decoration: none;
+		text-shadow: 0 1px 0 rgb(255 237 177 / 55%), 0 -1px 0 rgb(76 48 17 / 24%);
+		transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+	}
+
+	.landing-arcade-link:hover {
+		transform: translateY(-2px);
+		filter: brightness(1.08);
+		box-shadow: inset 0 1px 0 rgb(255 250 218 / 92%), inset 0 -3px 5px rgb(70 44 13 / 34%), 0 6px 15px rgb(0 0 0 / 50%), 0 0 1.2rem rgb(238 201 103 / 38%);
+	}
+
+	.landing-arcade-link:focus-visible {
+		outline: 3px solid #fff19a;
+		outline-offset: 4px;
+	}
+
 	@keyframes age-scroll-wiggle {
 		25% { transform: rotate(-7deg); }
 		75% { transform: rotate(7deg); }
@@ -602,6 +639,7 @@ import { works } from "../data/works.js";
 		.landing-age-link {
 			transition: none;
 		}
+		.landing-arcade-link { transition: none; }
 		.landing-age-link { animation: none; }
 		.landing-age-link__icon { animation: none !important; }
 	}

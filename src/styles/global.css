@@ -216,6 +216,22 @@ body {
 	color: var(--color-text);
 }
 
+body.arcade-shell {
+	display: flex;
+	min-height: 100vh;
+	flex-direction: column;
+	background: linear-gradient(rgb(8 7 7 / 78%), rgb(11 8 7 / 88%)), url("/images/scenes/arcade-bg.jpg") center / cover fixed;
+}
+
+body.arcade-shell > .site-main.arcade-page {
+	flex: 1 0 auto;
+	min-height: 0;
+}
+
+body.arcade-shell > .site-footer {
+	background: transparent;
+}
+
 /* Theme changes transition gently; reduced-motion rules below remove this. */
 body,
 body :where(*) {
@@ -242,17 +258,16 @@ button:focus-visible {
 .skip-link {
 	position: absolute;
 	z-index: 1;
-	top: 0.75rem;
+	top: -100px;
 	left: 0.75rem;
 	padding: 0.5rem 0.75rem;
-	transform: translateY(-160%);
 	background: var(--color-text);
 	color: var(--color-background);
 }
 
 .skip-link:focus {
 	z-index: 100;
-	transform: translateY(0);
+	top: 0.75rem;
 }
 
 .sr-only {
@@ -283,6 +298,10 @@ button:focus-visible {
 	transform-origin: top center;
 	will-change: transform;
 	transition: background-color 260ms ease, border-color 260ms ease, box-shadow 260ms ease, backdrop-filter 260ms ease;
+}
+
+body.is-playing-game .site-header {
+	display: none !important;
 }
 
 .site-header.is-scrolled {
@@ -2378,6 +2397,14 @@ html[data-theme="dark"] .site-drawer__link::before {
 .hero-bird::after { right: 0; transform: rotate(-24deg); transform-origin: left center; }
 html[data-theme="light"] .annabel-hero .hero-bird::before,
 html[data-theme="light"] .annabel-hero .hero-bird::after { border-color: rgb(18 26 39 / 68%); }
+
+.ws-grid-container,
+.word-search__grid,
+.word-search__cell,
+.ws-grid-container .word-search__cell,
+.word-search__grid .word-search__cell {
+	cursor: url('/images/cursor-feather.png') 5 35, auto !important;
+}
 
 .hero-ember {
 	position: absolute;

@@ -409,15 +409,18 @@
 			root.dataset.initialized = "true";
 		});
 	};
-
-	document.addEventListener("DOMContentLoaded", initializeGames);
-	document.addEventListener("astro:page-load", initializeGames);
-	document.addEventListener("fullscreenchange", () => activeGame?.scale.refresh());
-	document.addEventListener("astro:before-swap", () => {
+	const unmountGames = () => {
 		activeGame?.destroy(true);
 		activeGame = undefined;
 		if (document.fullscreenElement) void document.exitFullscreen();
-	});
+	};
+
+	document.addEventListener("DOMContentLoaded", initializeGames);
+	document.addEventListener("astro:page-load", initializeGames);
+	document.addEventListener("descent:mount", initializeGames);
+	document.addEventListener("descent:unmount", unmountGames);
+	document.addEventListener("fullscreenchange", () => activeGame?.scale.refresh());
+	document.addEventListener("astro:before-swap", unmountGames);
 </script>
 
 <style>

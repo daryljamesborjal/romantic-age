@@ -48,7 +48,7 @@ const showBookArrival = ["/annabel-lee", "/cask-of-amontillado", "/daffodils"].i
 			})();
 		</script>
 	</head>
-	<body>
+	<body class:list={pagePath === "/arcade" ? ["arcade-shell"] : []}>
 		{showBookArrival && <div class="book-arrival-wash" id="book-arrival-wash" hidden aria-hidden="true"></div>}
 
 		<!-- A skip link lets keyboard users bypass repeated navigation. -->
@@ -252,8 +252,60 @@ const showBookArrival = ["/annabel-lee", "/cask-of-amontillado", "/daffodils"].i
 <script>
 	import gsap from "gsap";
 	import { ScrollTrigger } from "gsap/ScrollTrigger";
+	import { Howl } from "howler";
 
 	gsap.registerPlugin(ScrollTrigger);
+
+	const musicToggle = document.querySelector<HTMLInputElement>("#music-toggle");
+	const musicStorageKey = "romantic-age-background-music";
+	let bgMusic: Howl | null = null;
+	let musicRequested = false;
+
+	try {
+		musicRequested = localStorage.getItem(musicStorageKey) === "true";
+	} catch {
+		// Music remains opt-in for this page when storage is unavailable.
+	}
+
+	if (musicToggle) {
+		musicToggle.checked = musicRequested;
+		bgMusic = new Howl({
+			src: ["/audio/theme.mp3"],
+			loop: true,
+			volume: 0.2,
+			preload: true,
+			onload: () => console.log("Audio loaded successfully!"),
+			onloaderror: (_id, err) => console.error("Audio load error:", err),
+			onplayerror: (_id, err) => console.error("Audio play error:", err),
+		});
+
+		const syncMusicLabel = () => {
+			musicToggle.setAttribute("aria-label", musicToggle.checked ? "Turn background music off" : "Turn background music on");
+		};
+		syncMusicLabel();
+
+		musicToggle.addEventListener("change", () => {
+			console.log("Music toggle clicked!");
+			musicRequested = musicToggle.checked;
+			try {
+				localStorage.setItem(musicStorageKey, String(musicRequested));
+			} catch {
+				// The toggle still controls playback for the current page.
+			}
+			syncMusicLabel();
+			if (musicRequested) bgMusic?.play();
+			else bgMusic?.pause();
+		});
+
+		const resumeSavedMusic = () => {
+			if (musicRequested && bgMusic && !bgMusic.playing()) bgMusic.play();
+		};
+		if (musicRequested) {
+			document.addEventListener("pointerdown", resumeSavedMusic, { once: true });
+			document.addEventListener("keydown", resumeSavedMusic, { once: true });
+			bgMusic.play();
+		}
+	}
 
 	function initializeDrawer() {
 		const menuTrigger = document.querySelector<HTMLButtonElement>("#menu-trigger");
