@@ -97,29 +97,59 @@ const renderInline = (text = "") => text.replaceAll("&", "&amp;").replaceAll("<"
 	{nextWork && <NextWork title={nextWork.title} link={nextWork.href} theme={nextTheme} />}
 </div>
 
+
 <script>
-	const root = document.documentElement;
-	const reduced = () => root.classList.contains("reduce-motion-active") || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-	document.querySelectorAll<HTMLDetailsElement>(".work-sources").forEach((details) => {
-		const summary = details.querySelector<HTMLElement>("summary");
-		const sync = () => {
-			summary?.setAttribute("aria-expanded", String(details.open));
-			if (summary) summary.textContent = details.open ? "Hide sources" : "Show sources";
-		};
-		sync();
-		details.addEventListener("toggle", sync);
-	});
-	const workSections = Array.from(document.querySelectorAll<HTMLElement>(".work-section"));
-	if (workSections.length && !reduced() && "IntersectionObserver" in window) {
-		root.classList.add("work-reveals-ready");
-		const observer = new IntersectionObserver((entries) => {
-			entries.forEach((entry) => {
-				if (entry.isIntersecting) {
-					entry.target.classList.add("is-visible");
-					observer.unobserve(entry.target);
-				}
-			});
-		}, { threshold: 0.1 });
-		workSections.forEach((section) => observer.observe(section));
-	}
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  // We use both events to ensure it works on hard refreshes and soft navigations
+  const initAnimations = () => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduceMotionToggle = document.documentElement.classList.contains('reduce-motion-active');
+    if (prefersReducedMotion || reduceMotionToggle) return;
+	    
+	// Glass Menu Scroll Effect
+    const chipsBar = document.querySelector(".section-chips");
+    if (chipsBar) {
+      ScrollTrigger.create({
+        start: "top -100px", // Trigger when we scroll 100px down
+        onUpdate: (self) => {
+          if (self.direction === 1 && self.scroll() > 100) {
+            chipsBar.classList.add("is-scrolled");
+          } else if (self.scroll() < 100) {
+            chipsBar.classList.remove("is-scrolled");
+          }
+        }
+      });
+    }
+
+
+
+    const sections = document.querySelectorAll('.work-section');
+    
+    sections.forEach((section) => {
+      if (section.id === 'text') return; // Skip the scroll reader
+
+      const elementsToAnimate = section.querySelectorAll('h2, .work-section__body > *');
+      
+      gsap.from(elementsToAnimate, {
+        y: 100, // Slide up from 100px below
+        opacity: 0,
+        scale: 0.98,
+        duration: 1,
+        stagger: 0.15, // 0.15s delay between each paragraph
+        ease: "power4.out",
+        scrollTrigger: {
+          trigger: section,
+          start: "top 85%", // Start when the section is 85% down the screen
+          toggleActions: "play none none none"
+        }
+      });
+    });
+  };
+
+  document.addEventListener("DOMContentLoaded", initAnimations);
+  document.addEventListener("astro:page-load", initAnimations);
 </script>

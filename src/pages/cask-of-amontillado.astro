@@ -1,7 +1,6 @@
 ---
 // Cask of Amontillado reading and study page.
 import PoemLayout from "../layouts/PoemLayout.astro";
-import CaskScene from "../components/scene/CaskScene.astro";
 import work from "../data/works/cask-of-amontillado.js";
 import WorkLayout from "../layouts/WorkLayout.astro";
 
@@ -9,10 +8,7 @@ import WorkLayout from "../layouts/WorkLayout.astro";
 ---
 
 <PoemLayout title={`${work.title} | Romantic Age`} themeClass="poem-page cask-theme">
-	<!-- The arch and candlelit gradient are decorative CSS, with no JavaScript. -->
 	<section class="cask-hero" data-anim-scope aria-labelledby="page-title">
-		<CaskScene />
-		<div class="cask-hero__decoration" aria-hidden="true"></div>
 		<div class="hero-bottom-fade" aria-hidden="true"></div>
 		<div class="cask-hero__content">
 			<p class="cask-hero__eyebrow">{work.label}</p>
@@ -23,3 +19,43 @@ import WorkLayout from "../layouts/WorkLayout.astro";
 
 	<WorkLayout work={work} />
 </PoemLayout>
+
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduceMotionToggle = document.documentElement.classList.contains('reduce-motion-active');
+    if (prefersReducedMotion || reduceMotionToggle) return;
+
+    // Dramatic Hero Parallax
+    gsap.to(".cask-hero__content", {
+      yPercent: -100,
+      opacity: 0,
+      scale: 0.9,
+      ease: "none",
+      scrollTrigger: {
+        trigger: ".cask-hero",
+        start: "top top",
+        end: "bottom top",
+        scrub: true
+      }
+    });
+
+    // Background Zoom effect
+    gsap.to(".cask-hero", {
+      scale: 1.1,
+      ease: "none",
+      scrollTrigger: {
+        trigger: ".cask-hero",
+        start: "top top",
+        end: "bottom top",
+        scrub: true
+      }
+    });
+  });
+</script>

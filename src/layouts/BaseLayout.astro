@@ -2,7 +2,6 @@
 // Shared page shell. Individual routes provide a document title and page content.
 import "../styles/global.css";
 import ThemeToggle from "../components/shared/ThemeToggle.astro";
-import NavLinks from "../components/shared/NavLinks.astro";
 
 interface Props {
 	title?: string;
@@ -58,13 +57,44 @@ const showBookArrival = ["/annabel-lee", "/cask-of-amontillado", "/daffodils"].i
 		<header class="site-header">
 			<div class="site-header__inner">
 				<a class="site-name" href="/">Romantic Age</a>
-				<nav aria-label="Main navigation">
-					<NavLinks>
-						<li><ThemeToggle /></li>
-					</NavLinks>
-				</nav>
+				<button id="menu-trigger" class="menu-trigger" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="site-drawer">
+					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+						<path d="M4 6h16M4 12h16M4 18h16" />
+					</svg>
+				</button>
 			</div>
 		</header>
+
+		<div id="drawer-scrim" class="drawer-scrim" aria-hidden="true"></div>
+		<aside id="site-drawer" class="site-drawer" aria-label="Site navigation" aria-hidden="true" inert>
+			<div class="site-drawer__header">
+				<p class="site-drawer__label">Navigation</p>
+				<button id="drawer-close" class="site-drawer__close" type="button" aria-label="Close navigation">
+					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+						<path d="m6 6 12 12M18 6 6 18" />
+					</svg>
+				</button>
+			</div>
+			<nav class="site-drawer__nav" aria-label="Main navigation">
+				<div class="site-drawer__group">
+					<p class="site-drawer__group-title">Main</p>
+					<a class="site-drawer__link" href="/" aria-current={pagePath === "/" ? "page" : undefined}>Home</a>
+					<a class="site-drawer__link" href="/romantic-age" aria-current={pagePath === "/romantic-age" ? "page" : undefined}>The Age</a>
+					<a class="site-drawer__link" href="/about" aria-current={pagePath === "/about" ? "page" : undefined}>About</a>
+				</div>
+				<div class="site-drawer__group">
+					<p class="site-drawer__group-title">Literary Works</p>
+					<a class="site-drawer__link" href="/annabel-lee" aria-current={pagePath === "/annabel-lee" ? "page" : undefined}>Annabel Lee</a>
+					<a class="site-drawer__link" href="/cask-of-amontillado" aria-current={pagePath === "/cask-of-amontillado" ? "page" : undefined}>The Cask of Amontillado</a>
+					<a class="site-drawer__link" href="/daffodils" aria-current={pagePath === "/daffodils" ? "page" : undefined}>I Wandered Lonely as a Cloud</a>
+				</div>
+			</nav>
+			<div class="site-drawer__theme">
+				<span class="site-drawer__theme-label">Switch Theme</span>
+				<ThemeToggle />
+			</div>
+			<footer class="site-drawer__footer">A collection of literary works.</footer>
+		</aside>
 
 		<main id="main-content" class:list={["site-main", mainClass]}>
 			<slot />
@@ -235,3 +265,86 @@ const showBookArrival = ["/annabel-lee", "/cask-of-amontillado", "/daffodils"].i
 		</script>
 	</body>
 </html>
+
+<script>
+	import gsap from "gsap";
+
+	function initializeDrawer() {
+		const menuTrigger = document.querySelector<HTMLButtonElement>("#menu-trigger");
+		const drawer = document.querySelector<HTMLElement>("#site-drawer");
+		const scrim = document.querySelector<HTMLElement>("#drawer-scrim");
+		const closeButton = document.querySelector<HTMLButtonElement>("#drawer-close");
+
+		if (!menuTrigger || !drawer || !scrim || !closeButton || menuTrigger.dataset.drawerInitialized === "true") return;
+		menuTrigger.dataset.drawerInitialized = "true";
+
+		let isOpen = false;
+		const previousBodyOverflow = document.body.style.overflow;
+		const prefersReducedMotion = () =>
+			window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+			document.documentElement.classList.contains("reduce-motion-active");
+
+		gsap.set(drawer, { xPercent: 100 });
+		gsap.set(scrim, { opacity: 0 });
+
+		const openDrawer = () => {
+			if (isOpen) return;
+			isOpen = true;
+			drawer.classList.add("is-open");
+			scrim.classList.add("is-open");
+			drawer.inert = false;
+			drawer.setAttribute("aria-hidden", "false");
+			scrim.setAttribute("aria-hidden", "false");
+			menuTrigger.setAttribute("aria-expanded", "true");
+			document.body.style.overflow = "hidden";
+
+			const duration = prefersReducedMotion() ? 0 : 0.5;
+			gsap.killTweensOf([drawer, scrim]);
+			gsap.to(scrim, { opacity: 1, duration: duration * 0.75, ease: "power2.out", overwrite: true });
+			gsap.to(drawer, {
+				xPercent: 0,
+				duration,
+				ease: "power3.out",
+				overwrite: true,
+				onComplete: () => closeButton.focus({ preventScroll: true }),
+			});
+		};
+
+		const closeDrawer = () => {
+			if (!isOpen) return;
+			isOpen = false;
+			drawer.inert = true;
+			drawer.setAttribute("aria-hidden", "true");
+			scrim.setAttribute("aria-hidden", "true");
+			menuTrigger.setAttribute("aria-expanded", "false");
+
+			const duration = prefersReducedMotion() ? 0 : 0.4;
+			gsap.killTweensOf([drawer, scrim]);
+			gsap.to(scrim, { opacity: 0, duration: duration * 0.75, ease: "power2.in", overwrite: true });
+			gsap.to(drawer, {
+				xPercent: 100,
+				duration,
+				ease: "power3.in",
+				overwrite: true,
+				onComplete: () => {
+					drawer.classList.remove("is-open");
+					scrim.classList.remove("is-open");
+					document.body.style.overflow = previousBodyOverflow;
+					menuTrigger.focus({ preventScroll: true });
+				},
+			});
+		};
+
+		menuTrigger.addEventListener("click", openDrawer);
+		closeButton.addEventListener("click", closeDrawer);
+		scrim.addEventListener("click", closeDrawer);
+		document.addEventListener("keydown", (event) => {
+			if (event.key === "Escape") closeDrawer();
+		});
+	}
+
+	// Initialize on a native load or after Astro client-side navigation.
+	document.addEventListener("DOMContentLoaded", initializeDrawer, { once: true });
+	document.addEventListener("astro:page-load", initializeDrawer);
+	if (document.readyState !== "loading") initializeDrawer();
+</script>

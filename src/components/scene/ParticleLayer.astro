@@ -1,0 +1,88 @@
+<div id="particles-container" class="particles-layer" aria-hidden="true"></div>
+
+<style>
+	.particles-layer {
+		position: absolute;
+		z-index: 1;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		overflow: hidden;
+		pointer-events: none;
+	}
+
+	.particles-layer :global(canvas) {
+		display: block;
+		width: 100% !important;
+		height: 100% !important;
+	}
+</style>
+
+<script>
+	import { tsParticles } from "@tsparticles/engine";
+	import { loadSlim } from "@tsparticles/slim";
+
+	let slimLoadPromise: Promise<void> | undefined;
+	let particleInstance: Awaited<ReturnType<typeof tsParticles.load>>;
+
+	async function initializeParticles() {
+		const container = document.getElementById("particles-container");
+		const reduceMotion =
+			window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+			document.documentElement.classList.contains("reduce-motion-active");
+
+		if (!container || reduceMotion || container.dataset.initialized === "true") return;
+		container.dataset.initialized = "true";
+
+		try {
+			slimLoadPromise ??= loadSlim(tsParticles);
+			await slimLoadPromise;
+			particleInstance = await tsParticles.load({
+				id: "particles-container",
+				options: {
+					fullScreen: { enable: false },
+					emitters: {
+						position: { x: 50, y: 50 },
+						size: { mode: "percent", width: 100, height: 100 },
+						fill: true,
+						startCount: 30,
+						rate: { quantity: 1, delay: 1.5 },
+						life: { count: 1, duration: 30, wait: false },
+					},
+					particles: {
+						color: { value: "#dce4ff" },
+						number: { value: 0 },
+						shape: { type: "circle" },
+						opacity: {
+							value: { min: 0.2, max: 0.5 },
+							animation: { enable: true, mode: "auto", startValue: "min", speed: 0.35, sync: false },
+						},
+						size: { value: { min: 2, max: 6 } },
+						move: {
+							enable: true,
+							direction: "top",
+							angle: { value: 0, offset: 18 },
+							drift: 0.35,
+							random: true,
+							speed: 0.45,
+							straight: false,
+							outModes: { default: "out" },
+						},
+					},
+				},
+			});
+		} catch (error) {
+			delete container.dataset.initialized;
+			console.error("Unable to initialize the Annabel Lee particle layer.", error);
+		}
+	}
+
+	document.addEventListener("DOMContentLoaded", initializeParticles, { once: true });
+	document.addEventListener("astro:page-load", initializeParticles);
+	document.addEventListener("astro:before-swap", () => {
+		particleInstance?.destroy(true);
+		particleInstance = undefined;
+	});
+
+	if (document.readyState !== "loading") void initializeParticles();
+</script>

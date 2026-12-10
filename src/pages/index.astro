@@ -381,6 +381,7 @@ import { works } from "../data/works.js";
 		--float-pad: calc(var(--bob) + var(--lift) + var(--ribbon) + var(--shadow) + 8px);
 		--book-list-gap: clamp(1rem, 3vh, 2rem);
 		display: flex;
+		perspective: 1200px;
 		width: 100%;
 		min-width: 0;
 		max-width: 100%;
@@ -555,3 +556,131 @@ import { works } from "../data/works.js";
 	:global(html.reduce-motion-active) .landing-age-link__icon { animation: none !important; }
 
 </style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // 1. Respect Reduce Motion
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduceMotionToggle = document.documentElement.classList.contains('reduce-motion-active');
+
+    if (prefersReducedMotion || reduceMotionToggle) {
+      return; // Exit early, let the CSS handle the static layout
+    }
+
+    const coverflowMotionIsReduced = () =>
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      document.documentElement.classList.contains('reduce-motion-active');
+
+    // 2. Keep the centered book prominent as the horizontal carousel moves.
+    const bookList = document.querySelector<HTMLElement>(".book-list");
+    const bookItems = Array.from(bookList?.querySelectorAll<HTMLElement>(".book-list__item") ?? []);
+    let coverflowReady = false;
+    let coverflowFrame = 0;
+
+    const updateCoverflow = () => {
+      coverflowFrame = 0;
+      if (!coverflowReady || coverflowMotionIsReduced() || !bookList) return;
+
+      const carouselBounds = bookList.getBoundingClientRect();
+      const carouselCenter = carouselBounds.left + bookList.clientWidth / 2;
+      const maxDistance = Math.max(window.innerWidth / 2, 1);
+
+      bookItems.forEach((item) => {
+        const itemBounds = item.getBoundingClientRect();
+        const itemCenter = itemBounds.left + itemBounds.width / 2;
+        const progress = Math.min(Math.abs(itemCenter - carouselCenter) / maxDistance, 1);
+        const rotationDirection = itemCenter < carouselCenter ? 1 : -1;
+
+        gsap.to(item, {
+          scale: 1 - progress * 0.2,
+          rotationY: rotationDirection * progress * 30,
+          opacity: 1 - progress * 0.5,
+          zIndex: Math.round(100 - progress * 50),
+          duration: 0.35,
+          ease: "power2.out",
+          overwrite: "auto"
+        });
+      });
+    };
+
+    const queueCoverflowUpdate = () => {
+      if (!coverflowReady || coverflowFrame) return;
+      coverflowFrame = window.requestAnimationFrame(updateCoverflow);
+    };
+
+    if (bookList && bookItems.length > 0) {
+      bookList.addEventListener("scroll", queueCoverflowUpdate, { passive: true });
+      window.addEventListener("resize", queueCoverflowUpdate, { passive: true });
+    }
+
+    // 3. Cinematic Fly-In Animation for the Books
+    gsap.from(".book-list__item", {
+      y: 150,
+      opacity: 0,
+      duration: 1.2,
+      stagger: 0.15, // 0.15s delay between each book
+      ease: "power4.out",
+      delay: 0.2,
+      clearProps: "all", // Cleans up inline styles after animation so your CSS hover states work perfectly
+      onComplete: () => {
+        if (!bookList || bookItems.length === 0 || coverflowMotionIsReduced()) return;
+        coverflowReady = true;
+        updateCoverflow();
+      }
+    });
+
+    // 4. Scroll Parallax (The books move slower than the scroll)
+    gsap.to(".book-list", {
+      yPercent: -15,
+      ease: "none",
+      scrollTrigger: {
+        trigger: ".landing-content",
+        start: "top top",
+        end: "bottom top",
+        scrub: 1 // Smooth scrubbing
+      }
+    });
+
+    // 5. Premium 3D Tilt on Mouse Hover
+    // We use gsap.quickTo for buttery smooth 60fps performance
+    const books = document.querySelectorAll(".book-link");
+    
+    books.forEach((book) => {
+      const bookInner = book.querySelector(".book3d");
+      if (!bookInner) return;
+
+      // Set the perspective on the container so the 3D rotation looks realistic
+      book.style.perspective = "1000px";
+
+      const rotateXTo = gsap.quickTo(bookInner, "rotationX", { duration: 0.5, ease: "power2.out" });
+      const rotateYTo = gsap.quickTo(bookInner, "rotationY", { duration: 0.5, ease: "power2.out" });
+      const scaleTo = gsap.quickTo(bookInner, "scale", { duration: 0.5, ease: "power2.out" });
+
+      book.addEventListener("mousemove", (e) => {
+        const rect = book.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        // Calculate rotation (-10 to 10 degrees)
+        const rotateX = ((y / rect.height) - 0.5) * -20;
+        const rotateY = ((x / rect.width) - 0.5) * 20;
+
+        rotateXTo(rotateX);
+        rotateYTo(rotateY);
+        scaleTo(1.05); // Slight zoom on hover
+      });
+
+      book.addEventListener("mouseleave", () => {
+        // Snap back to flat
+        rotateXTo(0);
+        rotateYTo(0);
+        scaleTo(1);
+      });
+    });
+  });
+</script>

@@ -1,7 +1,6 @@
 ---
 // Daffodils reading and study page.
 import PoemLayout from "../layouts/PoemLayout.astro";
-import DaffodilsScene from "../components/scene/DaffodilsScene.astro";
 import work from "../data/works/daffodils.js";
 import WorkLayout from "../layouts/WorkLayout.astro";
 
@@ -9,9 +8,8 @@ import WorkLayout from "../layouts/WorkLayout.astro";
 ---
 
 <PoemLayout title={`${work.title} | Romantic Age`} themeClass="poem-page daffodils-theme">
-	<!-- Vector landscape decoration stays inside the viewport-height hero. -->
 	<section class="daffodils-hero" data-anim-scope aria-labelledby="page-title">
-		<DaffodilsScene />
+		<div class="hero-bottom-fade" aria-hidden="true"></div>
 		<div class="daffodils-hero__content">
 			<p class="daffodils-hero__eyebrow">{work.label}</p>
 			<h1 id="page-title">{work.title}</h1>
@@ -23,3 +21,42 @@ import WorkLayout from "../layouts/WorkLayout.astro";
 	<WorkLayout work={work} />
 </PoemLayout>
 
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduceMotionToggle = document.documentElement.classList.contains('reduce-motion-active');
+    if (prefersReducedMotion || reduceMotionToggle) return;
+
+    // Dramatic Hero Parallax
+    gsap.to(".daffodils-hero__content", {
+      yPercent: -100,
+      opacity: 0,
+      scale: 0.9,
+      ease: "none",
+      scrollTrigger: {
+        trigger: ".daffodils-hero",
+        start: "top top",
+        end: "bottom top",
+        scrub: true
+      }
+    });
+
+    // Background Zoom effect
+    gsap.to(".daffodils-hero", {
+      scale: 1.1,
+      ease: "none",
+      scrollTrigger: {
+        trigger: ".daffodils-hero",
+        start: "top top",
+        end: "bottom top",
+        scrub: true
+      }
+    });
+  });
+</script>
