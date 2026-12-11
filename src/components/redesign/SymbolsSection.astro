@@ -1,0 +1,161 @@
+---
+interface SymbolItem {
+	label: string;
+	text: string;
+	icon?: string;
+}
+
+interface Props {
+	items: SymbolItem[];
+}
+
+const { items = [] } = Astro.props;
+const splitSymbolLabel = (label: string) => {
+	const open = label.indexOf("(");
+	const close = open < 0 ? -1 : label.indexOf(")", open + 1);
+	if (open < 0 || close < 0) return { title: label, detail: "" };
+	return {
+		title: label.slice(0, open).trim(),
+		detail: `${label.slice(open, close + 1)}${label.slice(close + 1)}`.trim(),
+	};
+};
+---
+
+<div class="rd-symbols" data-symbols>
+	<div class="rd-symbols__controls">
+		<button class="rd-symbols__reveal-all" type="button" data-symbols-reveal aria-pressed="false">Reveal all</button>
+	</div>
+	<div class="rd-symbols__grid">
+		{items.map((item) => <button class="rd-symbols__tile" type="button" aria-pressed="false" data-symbol-tile>
+			<span class="rd-symbols__inner">
+				<span class="rd-symbols__face rd-symbols__face--front">
+					<svg class="rd-symbols__icon" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+						{item.icon === "waves" && <><path d="M4 17c5-5 9 5 14 0s9 5 14 0 8 5 12 0"/><path d="M4 27c5-5 9 5 14 0s9 5 14 0 8 5 12 0"/><path d="M4 37c5-5 9 5 14 0s9 5 14 0 8 5 12 0"/></>}
+						{item.icon === "wind" && <><path d="M5 16h25c7 0 7-9 1-9-3 0-4 2-4 4"/><path d="M5 24h34c7 0 7 10 0 10-3 0-4-2-4-4"/><path d="M5 32h16"/></>}
+						{item.icon === "wings" && <><path d="M24 39C17 30 8 22 6 10c8 3 14 8 18 16 4-8 10-13 18-16-2 12-11 20-18 29Z"/><path d="M24 26v13M12 17l10 12M36 17 26 29"/></>}
+						{item.icon === "gravestone" && <><path d="M10 40V19a14 14 0 0 1 28 0v21Z"/><path d="M6 40h36M18 25h12M24 20v10"/></>}
+						{item.icon === "moon-star" && <><path d="M29 7a17 17 0 1 0 12 28A17 17 0 0 1 29 7Z"/><path d="m16 12 .9 2.1L19 15l-2.1.9L16 18l-.9-2.1L13 15l2.1-.9L16 12ZM37 17l1.2 2.8L41 21l-2.8 1.2L37 25l-1.2-2.8L33 21l2.8-1.2L37 17Z"/></>}
+						{item.icon === "jester" && <><path d="M9 35c2-8 5-13 15-13s13 5 15 13v5H9Z"/><path d="M12 22 8 8l13 10M24 18l4-14 7 13M12 40v3M36 40v3"/><circle cx="8" cy="7" r="2"/><circle cx="28" cy="3" r="2"/><circle cx="35" cy="16" r="2"/></>}
+						{item.icon === "shield" && <><path d="M24 5 40 11v12c0 10-7 16-16 20C15 39 8 33 8 23V11Z"/><path d="m15 17 18 14M33 17 15 31"/></>}
+						{item.icon === "arch" && <><path d="M7 42V22a17 17 0 0 1 34 0v20M3 42h42M14 42V23a10 10 0 0 1 20 0v19"/></>}
+						{item.icon === "trowel" && <><path d="m14 32 18-18 7 7-18 18Z"/><path d="m32 14 4-5 7 7-4 5M8 39l7-7M7 42l4-4"/></>}
+						{item.icon === "mask" && <><path d="M6 13c10-5 26-5 36 0l-4 19c-1 6-7 10-14 10s-13-4-14-10Z"/><path d="M12 23c4-4 8-4 12 0-3 6-9 6-12 0ZM24 23c4-4 8-4 12 0-3 6-9 6-12 0ZM24 22v12"/></>}
+						{item.icon === "cloud" && <path d="M12 36h25a8 8 0 0 0 0-16 13 13 0 0 0-25-3 10 10 0 0 0 0 19Z"/>}
+						{item.icon === "flower" && <><path d="M20 17c-5-5-6-10-2-13 5 1 7 6 5 12M18 18c-7-3-11-7-9-11 5-1 9 3 11 9M17 20c-8 0-12-3-11-8 5-2 10 1 13 6M18 23c-6 4-11 4-13 0 2-5 7-6 13-3M21 24c-3 7-2 12 3 14 5-3 5-8 0-14M23 17c4-6 9-8 13-5-1 5-5 8-11 8"/><path d="M21 18c6-4 12-4 17-1l6-3 2 3-6 5c-7 2-13 1-20-1Z"/><path d="M25 25v18M25 35c-5-5-9-5-12-2 3 5 7 6 12 5"/></>}
+						{item.icon === "star" && <path d="m24 5 5.8 12 13.2 1.9-9.5 9.2L35.7 41 24 34.7 12.3 41l2.2-12.9L5 18.9 18.2 17Z"/>}
+						{item.icon === "eye" && <><path d="M4 24s7-12 20-12 20 12 20 12-7 12-20 12S4 24 4 24Z"/><circle cx="24" cy="24" r="6"/><circle cx="24" cy="24" r="2"/></>}
+						{item.icon === "couch" && <><path d="M8 27v-7a5 5 0 0 1 10 0v4h12v-4a5 5 0 0 1 10 0v7M7 26h34v13H7ZM12 39v4M36 39v4"/></>}
+					</svg>
+					<span class="rd-symbols__name-wrap">
+						<span class="rd-symbols__name">{splitSymbolLabel(item.label).title}</span>
+						{splitSymbolLabel(item.label).detail && <span class="rd-symbols__detail">{splitSymbolLabel(item.label).detail}</span>}
+					</span>
+					<span class="rd-symbols__hint" aria-hidden="true">Tap to reveal <svg viewBox="0 0 16 16" fill="none"><path d="M3 5.5A5.2 5.2 0 0 1 12.2 4L14 5.5M14 5.5V2.8M14 5.5h-2.7M13 10.5A5.2 5.2 0 0 1 3.8 12L2 10.5M2 10.5v2.7M2 10.5h2.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+				</span>
+				<span class="rd-symbols__face rd-symbols__face--back">
+					<span class="rd-symbols__back-name-wrap">
+						<span class="rd-symbols__back-name">{splitSymbolLabel(item.label).title}</span>
+						{splitSymbolLabel(item.label).detail && <span class="rd-symbols__detail">{splitSymbolLabel(item.label).detail}</span>}
+					</span>
+					<span class="rd-symbols__meaning">{item.text}</span>
+				</span>
+			</span>
+		</button>)}
+	</div>
+</div>
+
+<style is:global>
+	.work-content .rd-symbols { --rd-symbol-gap: clamp(1rem, 2vw, 1.5rem); box-sizing: border-box; width: 100%; padding-bottom: 0; color: var(--rd-ink); }
+	.work-content .rd-symbols__controls { display: flex; justify-content: flex-end; margin-bottom: 1.5rem; }
+	.work-content .rd-symbols__reveal-all { min-height: 2.5rem; padding: .6rem 1.1rem; border: 1px solid var(--rd-accent); border-radius: 999px; background: transparent; color: var(--rd-accent); font: 700 .75rem/1.2 var(--rd-font-ui, Manrope, system-ui, sans-serif); letter-spacing: .2em; text-transform: uppercase; cursor: pointer; transition: background-color .2s ease, color .2s ease; }
+	.work-content .rd-symbols__reveal-all:hover { background-color: color-mix(in srgb, var(--rd-accent) 12%, transparent); }
+	.work-content .rd-symbols__reveal-all:focus-visible,
+	.work-content .rd-symbols__tile:focus-visible { outline: 3px solid var(--rd-accent); outline-offset: 4px; }
+	.work-content .rd-symbols__grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: var(--rd-symbol-gap); }
+	.work-content .rd-symbols__tile { display: grid; flex: 0 1 calc((100% - 2 * var(--rd-symbol-gap)) / 3); min-width: 0; min-height: 220px; padding: 0; border: 0; border-radius: 3px; background: transparent; color: var(--rd-ink); text-align: left; cursor: pointer; perspective: 1000px; }
+	.work-content .rd-symbols__inner { display: block; min-width: 0; }
+	.work-content .rd-symbols__face { display: grid; align-content: start; justify-items: start; gap: .85rem; min-width: 0; padding: clamp(1.25rem, 2.5vw, 2rem); border: 1px solid var(--rd-line); border-radius: 3px; background-color: var(--rd-bg-2); background-image: linear-gradient(135deg, color-mix(in srgb, var(--rd-accent) 4%, transparent), transparent 48%), repeating-linear-gradient(0deg, color-mix(in srgb, var(--rd-ink) 1.5%, transparent) 0, color-mix(in srgb, var(--rd-ink) 1.5%, transparent) 1px, transparent 1px, transparent 4px); }
+	.work-content .rd-symbols__icon { display: block; width: 48px; height: 48px; color: var(--rd-accent); }
+	.work-content .rd-symbols__name-wrap,
+	.work-content .rd-symbols__back-name-wrap { display: grid; justify-items: start; gap: .25rem; }
+	.work-content .rd-symbols__name { color: var(--rd-ink); font: 600 clamp(1.25rem, calc(1rem + .6vw), 1.6rem)/1.25 var(--rd-font-display, Georgia, serif); text-transform: none; text-wrap: balance; }
+	.work-content .rd-symbols__back-name { color: var(--rd-accent); font: 600 1rem/1.3 var(--rd-font-display, Georgia, serif); }
+	.work-content .rd-symbols__detail { color: color-mix(in srgb, var(--rd-ink) 68%, transparent); font: italic 400 .85rem/1.4 var(--rd-font-body, Georgia, serif); }
+	.work-content .rd-symbols__hint { display: inline-flex; align-items: center; gap: .4rem; margin-top: auto; color: var(--rd-accent); font: 700 .65rem/1.4 var(--rd-font-ui, Manrope, system-ui, sans-serif); letter-spacing: .14em; text-transform: uppercase; }
+	.work-content .rd-symbols__hint svg { width: 1rem; height: 1rem; }
+	.work-content .rd-symbols__meaning { color: var(--rd-ink); font: 400 1rem/1.6 var(--rd-font-body, Georgia, serif); }
+	.work-content .rd-symbols.is-enhanced .rd-symbols__inner { display: grid; grid-template-areas: "face"; align-self: stretch; transform-style: preserve-3d; transition: transform .6s ease; }
+	.work-content .rd-symbols.is-enhanced .rd-symbols__face { grid-area: 1 / 1; align-content: center; backface-visibility: hidden; }
+	.work-content .rd-symbols.is-enhanced .rd-symbols__face--front { min-height: 220px; }
+	.work-content .rd-symbols.is-enhanced .rd-symbols__face--back { min-height: 220px; transform: rotateY(180deg); }
+	.work-content .rd-symbols.is-enhanced .rd-symbols__tile[aria-pressed="true"] .rd-symbols__inner { transform: rotateY(180deg); }
+	@media (min-width: 600px) and (max-width: 1023px) {
+		.work-content .rd-symbols__tile { flex-basis: calc((100% - var(--rd-symbol-gap)) / 2); }
+	}
+	@media (max-width: 599px) {
+		.work-content .rd-symbols { padding: 0 16px 5rem; }
+		.work-content .rd-symbols__tile { flex-basis: 100%; min-height: 150px; }
+		.work-content .rd-symbols.is-enhanced .rd-symbols__face,
+		.work-content .rd-symbols.is-enhanced .rd-symbols__face--front,
+		.work-content .rd-symbols.is-enhanced .rd-symbols__face--back { min-height: 150px; }
+		.work-content .rd-symbols.is-enhanced .rd-symbols__face { padding: 1.25rem; }
+	}
+	@media (max-width: 599px) {
+		.work-content .rd-symbols__reveal-all { width: auto; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.work-content .rd-symbols__reveal-all { transition: none; }
+		.work-content .rd-symbols.is-enhanced .rd-symbols__inner { transform: none !important; transition: none !important; }
+		.work-content .rd-symbols.is-enhanced .rd-symbols__face { transition: none !important; }
+		.work-content .rd-symbols.is-enhanced .rd-symbols__face--front { opacity: 1; }
+		.work-content .rd-symbols.is-enhanced .rd-symbols__face--back { opacity: 0; transform: none; }
+		.work-content .rd-symbols.is-enhanced .rd-symbols__tile[aria-pressed="true"] .rd-symbols__face--front { opacity: 0; }
+		.work-content .rd-symbols.is-enhanced .rd-symbols__tile[aria-pressed="true"] .rd-symbols__face--back { opacity: 1; }
+	}
+	html.reduce-motion-active .work-content .rd-symbols__reveal-all { transition: none; }
+	html.reduce-motion-active .work-content .rd-symbols.is-enhanced .rd-symbols__inner { transform: none !important; transition: none !important; }
+	html.reduce-motion-active .work-content .rd-symbols.is-enhanced .rd-symbols__face { transition: none !important; }
+	html.reduce-motion-active .work-content .rd-symbols.is-enhanced .rd-symbols__face--front { opacity: 1; }
+html.reduce-motion-active .work-content .rd-symbols.is-enhanced .rd-symbols__face--back { opacity: 0; transform: none; }
+	html.reduce-motion-active .work-content .rd-symbols.is-enhanced .rd-symbols__tile[aria-pressed="true"] .rd-symbols__face--front { opacity: 0; }
+	html.reduce-motion-active .work-content .rd-symbols.is-enhanced .rd-symbols__tile[aria-pressed="true"] .rd-symbols__face--back { opacity: 1; }
+</style>
+
+<script>
+	const initSymbolSections = () => {
+		document.querySelectorAll<HTMLElement>("[data-symbols]").forEach((section) => {
+			if (section.dataset.symbolsInitialized === "true") return;
+			const tiles = Array.from(section.querySelectorAll<HTMLButtonElement>("[data-symbol-tile]"));
+			const revealAll = section.querySelector<HTMLButtonElement>("[data-symbols-reveal]");
+			if (!tiles.length || !revealAll) return;
+			section.dataset.symbolsInitialized = "true";
+			section.classList.add("is-enhanced");
+
+			const updateTile = (tile: HTMLButtonElement, revealed: boolean) => {
+				tile.setAttribute("aria-pressed", String(revealed));
+				tile.querySelector(".rd-symbols__face--front")?.setAttribute("aria-hidden", String(revealed));
+				tile.querySelector(".rd-symbols__face--back")?.setAttribute("aria-hidden", String(!revealed));
+			};
+			const updateRevealControl = () => {
+				const allRevealed = tiles.every((tile) => tile.getAttribute("aria-pressed") === "true");
+				revealAll.setAttribute("aria-pressed", String(allRevealed));
+				revealAll.textContent = allRevealed ? "Hide all" : "Reveal all";
+			};
+
+			tiles.forEach((tile) => {
+				updateTile(tile, false);
+				tile.addEventListener("click", () => {
+					updateTile(tile, tile.getAttribute("aria-pressed") !== "true");
+					updateRevealControl();
+				});
+			});
+			revealAll.addEventListener("click", () => {
+				const reveal = !tiles.every((tile) => tile.getAttribute("aria-pressed") === "true");
+				tiles.forEach((tile) => updateTile(tile, reveal));
+				updateRevealControl();
+			});
+		});
+	};
+	initSymbolSections();
+	document.addEventListener("astro:page-load", initSymbolSections);
+</script>
