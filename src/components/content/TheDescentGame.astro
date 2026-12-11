@@ -214,12 +214,12 @@
 				fontFamily: "Georgia, serif", fontSize: "17px", color: "#fff0ce", backgroundColor: "#160e09cc", padding: { x: 12, y: 7 },
 			}).setOrigin(0.5).setScrollFactor(0).setDepth(1002).setVisible(false);
 
-			this.dialoguePanel = this.add.rectangle(400, 535, 720, 104, 0xe6d9c4, 0.14)
+			this.dialoguePanel = this.add.rectangle(400, 124, 752, 104, 0xe6d9c4, 0.14)
 				.setStrokeStyle(1, 0xdcc39f, 0.65)
 				.setScrollFactor(0).setDepth(1002).setVisible(false);
-			this.dialogueText = this.add.text(72, 504, "", {
+			this.dialogueText = this.add.text(48, 82, "", {
 				fontFamily: "Georgia, 'Times New Roman', serif", fontSize: "18px", color: "#fff4df",
-				lineSpacing: 5, wordWrap: { width: 656 }, shadow: { offsetX: 0, offsetY: 2, color: "#000000", blur: 6, fill: true },
+				lineSpacing: 5, wordWrap: { width: 704 }, shadow: { offsetX: 0, offsetY: 2, color: "#000000", blur: 6, fill: true },
 			}).setScrollFactor(0).setDepth(1003).setVisible(false);
 			this.endingFade = this.add.rectangle(400, 300, 800, 600, 0x000000, 1)
 				.setScrollFactor(0).setDepth(2000).setAlpha(0);
@@ -541,12 +541,13 @@
 		font-family: Georgia, serif;
 	}
 	@media (max-width: 1023px), (hover: none) {
-		.descent-game__frame { width: min(100%, 86dvh); max-height: none; aspect-ratio: auto; }
+		.descent-game__frame { width: min(100%, 800px, 86dvh); max-height: none; aspect-ratio: auto; }
 		#game-container { height: auto; aspect-ratio: 4 / 3; flex: 0 0 auto; }
 		.mobile-controls { display: flex; }
 		.fullscreen-btn { z-index: 10000; }
 		.descent-game__frame:fullscreen { width: auto; height: auto; }
 		.descent-game__frame:fullscreen .mobile-controls { width: min(100%, 800px); }
+		.descent-game__controls { margin-top: 0.35rem; font-size: 0.82rem; line-height: 1.25; }
 	}
 	.descent-game__start {
 		position: absolute;
@@ -566,5 +567,8 @@
 	.descent-game__controls { margin: 0.75rem 0 0; color: var(--work-muted, #b5a797); font-size: 0.9rem; text-align: center; }
 	@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
 		.mobile-controls, .fullscreen-btn { display: none; }
+	}
+	@media (max-width: 767px) {
+		.descent-game { justify-content: center; }
 	}
 </style>

@@ -161,6 +161,8 @@
 		let selection: { row: number; col: number }[] = [];
 		let pointerId: number | null = null;
 		let selecting = false;
+		let selectionStart: { row: number; col: number; centerX: number; centerY: number; cellWidth: number; cellHeight: number } | null = null;
+		let lockedDirection: (typeof DIRECTIONS)[number] | null = null;
 		let onTiltMove: ((event: PointerEvent) => void) | null = null;
 		let onTiltLeave: (() => void) | null = null;
 		if (!prefersReducedMotion.matches && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
@@ -245,26 +247,52 @@
 			return closest;
 		}
 
-		function drawSelection(end: { row: number; col: number }) {
-			if (!selection.length) return;
-			const start = selection[0];
-			const rowDelta = end.row - start.row;
-			const colDelta = end.col - start.col;
-			const deltaLength = Math.max(Math.abs(rowDelta), Math.abs(colDelta));
-			if (deltaLength === 0) return;
-			const [rowStep, colStep] = DIRECTIONS.reduce((best, direction) => {
+		function nearestDirection(deltaX: number, deltaY: number, cellWidth: number, cellHeight: number) {
+			const colDelta = deltaX / cellWidth;
+			const rowDelta = deltaY / cellHeight;
+			return DIRECTIONS.reduce((best, direction) => {
 				const projection = (rowDelta * direction[0] + colDelta * direction[1]) / Math.hypot(direction[0], direction[1]);
 				const bestProjection = (rowDelta * best[0] + colDelta * best[1]) / Math.hypot(best[0], best[1]);
 				return projection > bestProjection ? direction : best;
 			}, DIRECTIONS[0]);
-			const length = Math.max(1, Math.round((rowDelta * rowStep + colDelta * colStep) / Math.hypot(rowStep, colStep)));
+		}
+
+		function drawSelection(clientX: number, clientY: number) {
+			if (!selectionStart || !selection.length) return;
+			const { row, col, centerX, centerY, cellWidth, cellHeight } = selectionStart;
+			const deltaX = clientX - centerX;
+			const deltaY = clientY - centerY;
+			const distanceInCells = Math.hypot(deltaX / cellWidth, deltaY / cellHeight);
+			if (!lockedDirection && distanceInCells >= 0.5) lockedDirection = nearestDirection(deltaX, deltaY, cellWidth, cellHeight);
+			if (!lockedDirection) return;
+
+			let [rowStep, colStep] = lockedDirection;
+			let directionX = colStep * cellWidth;
+			let directionY = rowStep * cellHeight;
+			let directionLength = Math.hypot(directionX, directionY);
+			let unitX = directionX / directionLength;
+			let unitY = directionY / directionLength;
+			const offLineDistance = Math.abs(deltaX * unitY - deltaY * unitX);
+			if (offLineDistance > Math.min(cellWidth, cellHeight) * 0.75) {
+				lockedDirection = nearestDirection(deltaX, deltaY, cellWidth, cellHeight);
+				[rowStep, colStep] = lockedDirection;
+				directionX = colStep * cellWidth;
+				directionY = rowStep * cellHeight;
+				directionLength = Math.hypot(directionX, directionY);
+				unitX = directionX / directionLength;
+				unitY = directionY / directionLength;
+			}
+
+			const stepLength = Math.hypot(colStep * cellWidth, rowStep * cellHeight);
+			const projectedDistance = Math.max(0, deltaX * unitX + deltaY * unitY);
+			const length = Math.floor(projectedDistance / stepLength + 0.4);
 			clearSelection();
 			for (let index = 0; index <= Math.min(length, SIZE - 1); index += 1) {
-				const row = start.row + rowStep * index;
-				const col = start.col + colStep * index;
-				if (row < 0 || row >= SIZE || col < 0 || col >= SIZE) break;
-				selection.push({ row, col });
-				cells[row][col].classList.add("selecting");
+				const cellRow = row + rowStep * index;
+				const cellCol = col + colStep * index;
+				if (cellRow < 0 || cellRow >= SIZE || cellCol < 0 || cellCol >= SIZE) break;
+				selection.push({ row: cellRow, col: cellCol });
+				cells[cellRow][cellCol].classList.add("selecting");
 			}
 		}
 
@@ -332,18 +360,25 @@
 			clearSelection();
 			selecting = true;
 			pointerId = event.pointerId;
+			const startBounds = cells[cellPosition.row][cellPosition.col].getBoundingClientRect();
+			selectionStart = {
+				...cellPosition,
+				centerX: startBounds.left + startBounds.width / 2,
+				centerY: startBounds.top + startBounds.height / 2,
+				cellWidth: startBounds.width,
+				cellHeight: startBounds.height,
+			};
+			lockedDirection = null;
 			selection = [cellPosition];
 			cells[cellPosition.row][cellPosition.col].classList.add("selecting");
 		};
 		const onPointerMove = (event: PointerEvent) => {
 			if (!selecting || event.pointerId !== pointerId) return;
-			const end = getCellAt(event.clientX, event.clientY);
-			if (end) drawSelection(end);
+			if (getCellAt(event.clientX, event.clientY)) drawSelection(event.clientX, event.clientY);
 		};
 		const onPointerUp = (event: PointerEvent) => {
 			if (!selecting || event.pointerId !== pointerId) return;
-			const end = getCellAt(event.clientX, event.clientY);
-			if (end) drawSelection(end);
+			if (getCellAt(event.clientX, event.clientY)) drawSelection(event.clientX, event.clientY);
 			finishSelection();
 		};
 
