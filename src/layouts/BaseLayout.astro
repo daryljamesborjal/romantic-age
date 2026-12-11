@@ -371,8 +371,10 @@ const headerOverDarkHero = ["/", "/romantic-age", "/arcade", "/annabel-lee", "/c
 
 	const musicToggle = document.querySelector<HTMLInputElement>("#music-toggle");
 	const musicStorageKey = "romantic-age-background-music";
+	const musicPositionKey = "romantic-age-background-music-position";
 	let bgMusic: Howl | null = null;
 	let musicRequested = false;
+	let musicReady = false;
 
 	try {
 		musicRequested = localStorage.getItem(musicStorageKey) === "true";
@@ -382,14 +384,63 @@ const headerOverDarkHero = ["/", "/romantic-age", "/arcade", "/annabel-lee", "/c
 
 	if (musicToggle) {
 		musicToggle.checked = musicRequested;
+		const saveMusicPosition = () => {
+			if (!bgMusic?.playing()) return;
+			const position = bgMusic.seek();
+			if (typeof position !== "number" || !Number.isFinite(position)) return;
+			try {
+				sessionStorage.setItem(musicPositionKey, JSON.stringify({ position, timestamp: Date.now() }));
+			} catch {
+				// Playback continues normally if session storage is unavailable.
+			}
+		};
+
+		const beginMusic = () => {
+			if (!musicRequested || !bgMusic || !musicReady || bgMusic.playing()) return;
+			bgMusic.volume(0);
+			bgMusic.once("play", (soundId) => {
+				bgMusic?.fade(0, 0.2, 600, soundId);
+				document.removeEventListener("pointerdown", retryMusicOnGesture);
+				document.removeEventListener("keydown", retryMusicOnGesture);
+			});
+			bgMusic.play();
+		};
+
+		const retryMusicOnGesture = () => beginMusic();
+
 		bgMusic = new Howl({
 			src: ["/audio/theme.mp3"],
 			loop: true,
-			volume: 0.2,
+			volume: 0,
 			preload: true,
-			onload: () => console.log("Audio loaded successfully!"),
+			onload: () => {
+				musicReady = true;
+				if (musicRequested) {
+					try {
+						const saved = sessionStorage.getItem(musicPositionKey);
+						if (saved) {
+							const { position, timestamp } = JSON.parse(saved) as { position?: number; timestamp?: number };
+							const duration = bgMusic?.duration() ?? 0;
+							if (typeof position === "number" && Number.isFinite(position) && typeof timestamp === "number" && Number.isFinite(timestamp) && duration > 0) {
+								const elapsed = Math.max(0, (Date.now() - timestamp) / 1000);
+								bgMusic?.seek((position + elapsed) % duration);
+							}
+						}
+					} catch {
+						// Start from the beginning if a saved position is missing or invalid.
+					}
+				}
+				beginMusic();
+			},
 			onloaderror: (_id, err) => console.error("Audio load error:", err),
 			onplayerror: (_id, err) => console.error("Audio play error:", err),
+		});
+		document.addEventListener("pointerdown", retryMusicOnGesture);
+		document.addEventListener("keydown", retryMusicOnGesture);
+		window.setInterval(saveMusicPosition, 1000);
+		window.addEventListener("pagehide", saveMusicPosition);
+		document.addEventListener("visibilitychange", () => {
+			if (document.visibilityState === "hidden") saveMusicPosition();
 		});
 
 		const syncMusicLabel = () => {
@@ -398,7 +449,6 @@ const headerOverDarkHero = ["/", "/romantic-age", "/arcade", "/annabel-lee", "/c
 		syncMusicLabel();
 
 		musicToggle.addEventListener("change", () => {
-			console.log("Music toggle clicked!");
 			musicRequested = musicToggle.checked;
 			try {
 				localStorage.setItem(musicStorageKey, String(musicRequested));
@@ -406,17 +456,16 @@ const headerOverDarkHero = ["/", "/romantic-age", "/arcade", "/annabel-lee", "/c
 				// The toggle still controls playback for the current page.
 			}
 			syncMusicLabel();
-			if (musicRequested) bgMusic?.play();
-			else bgMusic?.pause();
+			if (musicRequested) {
+				beginMusic();
+			} else {
+				saveMusicPosition();
+				bgMusic?.pause();
+				bgMusic?.volume(0.2);
+			}
 		});
-
-		const resumeSavedMusic = () => {
-			if (musicRequested && bgMusic && !bgMusic.playing()) bgMusic.play();
-		};
 		if (musicRequested) {
-			document.addEventListener("pointerdown", resumeSavedMusic, { once: true });
-			document.addEventListener("keydown", resumeSavedMusic, { once: true });
-			bgMusic.play();
+			beginMusic();
 		}
 	}
 
