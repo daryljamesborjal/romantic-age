@@ -1,0 +1,206 @@
+---
+import ContentBody from "../content/ContentBody.astro";
+
+interface AnalysisItem {
+	text: string;
+	label?: string;
+}
+
+interface Props {
+	items: AnalysisItem[];
+}
+
+const { items } = Astro.props;
+const entries = (items || []).filter((item) => item?.text);
+const firstQuotedPhrase = (text: string) => text.match(/"([^"]+)"/)?.[1] || "";
+---
+
+<ol class="rd-analysis" aria-label="Analysis points">
+	{entries.map((item, index) => {
+		const numeral = String(index + 1).padStart(2, "0");
+		const quote = firstQuotedPhrase(item.text);
+		return <li class="rd-analysis__row">
+			<span class="rd-analysis__number" aria-hidden="true">{numeral}</span>
+			<div class="rd-analysis__copy">
+				{item.label && <p class="rd-analysis__label">{item.label}</p>}
+				{quote && <blockquote class="rd-analysis__quote">“{quote}”</blockquote>}
+				<ContentBody blocks={[{ type: "paragraph", text: item.text }]} />
+			</div>
+		</li>;
+	})}
+</ol>
+
+<script>
+	const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+	const syncAnalysisMotion = () => {
+		const reduced = motionQuery.matches || document.documentElement.classList.contains("reduce-motion-active");
+		document.querySelectorAll<HTMLOListElement>(".rd-analysis").forEach((list) => {
+			const rows = [...list.querySelectorAll<HTMLElement>(".rd-analysis__row")];
+			const previous = list.__analysisObserver;
+			previous?.disconnect();
+
+			if (reduced || !("IntersectionObserver" in window)) {
+				list.removeAttribute("data-reveal-ready");
+				rows.forEach((row) => row.classList.add("is-visible"));
+				return;
+			}
+
+			rows.forEach((row) => row.classList.remove("is-visible"));
+			list.setAttribute("data-reveal-ready", "");
+			const observer = new IntersectionObserver((observations) => {
+				observations.forEach((observation) => {
+					if (observation.isIntersecting) {
+						observation.target.classList.add("is-visible");
+						observer.unobserve(observation.target);
+					}
+				});
+			}, { threshold: 0.12 });
+			rows.forEach((row) => observer.observe(row));
+			list.__analysisObserver = observer;
+		});
+	};
+
+	document.addEventListener("DOMContentLoaded", syncAnalysisMotion);
+	document.addEventListener("astro:page-load", syncAnalysisMotion);
+	window.addEventListener("motion-preference-change", syncAnalysisMotion);
+	motionQuery.addEventListener?.("change", syncAnalysisMotion);
+
+	declare global {
+		interface HTMLOListElement {
+			__analysisObserver?: IntersectionObserver;
+		}
+	}
+</script>
+
+<style is:global>
+	.work-content .rd-analysis {
+		--rd-analysis-gap: clamp(3rem, 7vw, 6rem);
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.work-content .rd-analysis__row {
+		display: grid;
+		grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+		align-items: center;
+		column-gap: clamp(1.5rem, 5vw, 5rem);
+		row-gap: .75rem;
+		margin: 0 0 var(--rd-analysis-gap);
+		transition: opacity 650ms ease, transform 650ms cubic-bezier(.2, .72, .25, 1);
+	}
+
+	.work-content .rd-analysis__row:last-child {
+		margin-bottom: 0;
+	}
+
+	.work-content .rd-analysis[data-reveal-ready] .rd-analysis__row:not(.is-visible):nth-child(odd) {
+		opacity: 0;
+		transform: translateX(-1.75rem);
+	}
+
+	.work-content .rd-analysis[data-reveal-ready] .rd-analysis__row:not(.is-visible):nth-child(even) {
+		opacity: 0;
+		transform: translateX(1.75rem);
+	}
+
+	.work-content .rd-analysis__number {
+		grid-column: 1;
+		grid-row: 1;
+		justify-self: center;
+		color: transparent;
+		font-family: var(--rd-font-display);
+		font-size: clamp(5rem, 8vw, 8rem);
+		font-weight: 600;
+		font-variant-numeric: lining-nums tabular-nums;
+		line-height: .9;
+		-webkit-text-stroke: 1px var(--rd-accent);
+	}
+
+	.work-content .rd-analysis__copy {
+		grid-column: 2;
+		grid-row: 1;
+		min-width: 0;
+	}
+
+	.work-content .rd-analysis__row:nth-child(even) .rd-analysis__number {
+		grid-column: 2;
+	}
+
+	.work-content .rd-analysis__row:nth-child(even) .rd-analysis__copy {
+		grid-column: 1;
+	}
+
+	.work-content .rd-analysis__label {
+		margin: 0 0 .6rem;
+		color: var(--rd-accent);
+		font-family: var(--rd-font-ui);
+		font-size: .75rem;
+		font-weight: 700;
+		letter-spacing: .14em;
+		line-height: 1.5;
+		text-transform: uppercase;
+	}
+
+	.work-content .rd-analysis__quote {
+		max-width: 56ch;
+		margin: 0 0 .75rem;
+		color: var(--rd-ink);
+		font-family: var(--rd-font-display);
+		font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.2rem);
+		font-style: italic;
+		line-height: 1.15;
+	}
+
+	.work-content .rd-analysis__copy > p:not(.rd-analysis__label) {
+		max-width: 56ch;
+		margin: 0;
+		color: var(--rd-muted);
+		font-family: var(--rd-font-body);
+	}
+
+	@media (max-width: 700px) {
+		.work-content .rd-analysis {
+			--rd-analysis-gap: 2.75rem;
+		}
+
+		.work-content .rd-analysis__row {
+			grid-template-columns: minmax(0, 1fr);
+			justify-items: start;
+			row-gap: .85rem;
+		}
+
+		.work-content .rd-analysis__number,
+		.work-content .rd-analysis__row:nth-child(even) .rd-analysis__number {
+			grid-column: 1;
+			grid-row: 1;
+			justify-self: start;
+			font-size: clamp(4rem, 18vw, 6rem);
+		}
+
+		.work-content .rd-analysis__copy,
+		.work-content .rd-analysis__row:nth-child(even) .rd-analysis__copy {
+			grid-column: 1;
+			grid-row: 2;
+		}
+
+		.work-content .rd-analysis[data-reveal-ready] .rd-analysis__row:not(.is-visible) {
+			transform: translateY(-1rem);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.work-content .rd-analysis__row {
+			transition: none;
+			transform: none !important;
+			opacity: 1 !important;
+		}
+	}
+
+	html.reduce-motion-active .work-content .rd-analysis__row {
+		transition: none;
+		transform: none !important;
+		opacity: 1 !important;
+	}
+</style>

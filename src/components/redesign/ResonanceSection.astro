@@ -1,0 +1,133 @@
+---
+import ContentBody from "../content/ContentBody.astro";
+
+interface EchoItem {
+	text: string;
+}
+
+interface Props {
+	work: { id: string; title: string; year: string | number };
+	items: EchoItem[];
+}
+
+const { work, items = [] } = Astro.props;
+const artworkPrefix = work.id === "annabel-lee" ? "annabel" : work.id === "cask-of-amontillado" ? "cask" : "daffodils";
+const painting = `/images/paintings/${artworkPrefix}-art-1.jpg`;
+const labelsByWork: Record<string, string[]> = {
+	daffodils: ["Mindful memory", "Nature cures", "Nature's imprint"],
+	"annabel-lee": ["Grief without closure", "Across generations"],
+	"cask-of-amontillado": ["Grudges calcify", "Hidden cruelty", "Pride exploited"],
+};
+const echoLabels = labelsByWork[work.id] || [];
+const pullQuoteFor = (item: EchoItem) => {
+	if (!/john stuart mill/i.test(item.text) || !/wrote/i.test(item.text)) return null;
+	const quote = item.text.match(/"([^"]+)"|“([^”]+)”/)?.slice(1).find(Boolean);
+	return quote ? { text: quote, attribution: "John Stuart Mill" } : null;
+};
+
+---
+
+<div class={`rd-resonance rd-resonance--${work.id}`}>
+	<div class="rd-resonance__compare" data-resonance-compare style="--rd-split: 50%">
+		<figure class="rd-resonance__desktop-art">
+			<img class="rd-resonance__color" src={painting} alt={`Painting for ${work.title}`} loading="lazy" />
+			<img class="rd-resonance__past" src={painting} alt="" aria-hidden="true" loading="lazy" />
+			<span class="rd-resonance__grain" aria-hidden="true"></span>
+			<span class="rd-resonance__divider" aria-hidden="true"></span>
+			<figcaption class="rd-resonance__labels" aria-hidden="true">
+				<span>{work.year}</span><span>Today</span>
+			</figcaption>
+			<input class="rd-resonance__range" type="range" min="12" max="88" value="50" aria-label={`Compare ${work.year} with today`} aria-valuetext="Even split between past and present" />
+		</figure>
+		<div class="rd-resonance__mobile-art">
+			<figure><img src={painting} alt={`Painting for ${work.title}, shown in a sepia tone`} loading="lazy" /><figcaption>{work.year}</figcaption></figure>
+			<figure><img src={painting} alt={`Painting for ${work.title}, shown in full color`} loading="lazy" /><span class="rd-resonance__mobile-grain" aria-hidden="true"></span><figcaption>Today</figcaption></figure>
+		</div>
+	</div>
+
+	<div class="rd-resonance__echoes">
+		{items.map((item, index) => {
+			const pullQuote = pullQuoteFor(item);
+			return <>
+				{pullQuote && <figure class="rd-resonance__quote">
+					<blockquote>“{pullQuote.text}”</blockquote>
+					<figcaption>{pullQuote.attribution}</figcaption>
+				</figure>}
+				<article class="rd-resonance__echo">
+					<span class="rd-resonance__icon" aria-hidden="true">
+						{work.id === "daffodils" && <svg viewBox="0 0 32 32" fill="none"><path d="M16 14v15m0-7-7-4m7 8 7-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M16 3c-2 4-2 6 0 8 2-2 2-4 0-8Zm8 5c-4 1-6 2-6 5 3 1 5 0 6-5Zm3 8c-4-2-6-2-8 0 1 3 3 4 8 0Zm-9 7c-1-4-2-6-5-6-1 3 0 5 5 6ZM6 18c4-2 6-2 8 0-1 3-3 4-8 0Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>}
+						{work.id === "annabel-lee" && <svg viewBox="0 0 32 32" fill="none"><path d="M20.5 4.5A12 12 0 1 0 28 24 11 11 0 0 1 20.5 4.5Z" stroke="currentColor" stroke-width="1.5"/><path d="m8 5 .9 2.6 2.6.9-2.6.9L8 12l-.9-2.6-2.6-.9 2.6-.9L8 5Zm5 13 .7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z" fill="currentColor"/></svg>}
+						{work.id === "cask-of-amontillado" && <svg viewBox="0 0 32 32" fill="none"><path d="M8 27V14a8 8 0 0 1 16 0v13M5 27h22M11 16h10M11 20h10M11 24h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M14 8a2 2 0 1 1 4 0v3h-4V8Z" stroke="currentColor" stroke-width="1.3"/></svg>}
+					</span>
+					<div class="rd-resonance__copy">
+						<h3>{echoLabels[index] || "An enduring echo"}</h3>
+						<ContentBody blocks={[{ type: "paragraph", text: item.text }]} />
+					</div>
+				</article>
+			</>;
+		})}
+	</div>
+</div>
+
+<style is:global>
+	.work-content .rd-resonance { --rd-accent: var(--work-accent); --rd-line: var(--work-border); --rd-ink: var(--work-text); width: 100%; margin: 0 0 clamp(3rem, 7vw, 5rem); color: var(--rd-ink); }
+	.work-content #resonance-title + .work-section__body { margin-top: 1rem; }
+	.work-content .rd-resonance__compare { width: 100%; margin: 0 0 clamp(2.25rem, 6vw, 4.5rem); }
+	.work-content .rd-resonance__desktop-art { position: relative; isolation: isolate; width: 100%; height: clamp(15rem, 41vw, 34rem); margin: 0; overflow: hidden; background: var(--rd-bg, var(--bg-color)); }
+	.work-content .rd-resonance__desktop-art img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+	.work-content .rd-resonance__color { z-index: 0; }
+	.work-content .rd-resonance__past { z-index: 1; filter: sepia(.82) saturate(.7) contrast(.93); clip-path: inset(0 calc(100% - var(--rd-split)) 0 0); }
+	.work-content .rd-resonance__grain { position: absolute; z-index: 2; inset: 0 0 0 var(--rd-split); pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.24'/%3E%3C/svg%3E"); background-size: 150px 150px; mix-blend-mode: soft-light; opacity: .24; }
+	.work-content .rd-resonance__divider { position: absolute; z-index: 3; top: 0; bottom: 0; left: var(--rd-split); width: 1px; background: color-mix(in srgb, var(--rd-accent) 75%, white); box-shadow: 0 0 0 1px color-mix(in srgb, var(--bg-color) 45%, transparent); pointer-events: none; }
+	.work-content .rd-resonance__labels { position: absolute; z-index: 4; inset: 1rem 1rem auto; display: flex; justify-content: space-between; color: #fff; font: 700 .72rem/1.3 Manrope, system-ui, sans-serif; letter-spacing: .16em; text-shadow: 0 1px 8px #000; text-transform: uppercase; pointer-events: none; }
+	.work-content .rd-resonance__range { position: absolute; z-index: 5; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; background: transparent; cursor: ew-resize; }
+	.work-content .rd-resonance__range::-webkit-slider-runnable-track { height: 100%; background: transparent; }
+	.work-content .rd-resonance__range::-moz-range-track { height: 100%; background: transparent; }
+	.work-content .rd-resonance__range::-webkit-slider-thumb { width: 3.25rem; height: 100%; appearance: none; border: 0; background: radial-gradient(circle at center, var(--rd-bg, #fff) 0 5px, var(--rd-accent) 5.5px 7px, transparent 7.5px), linear-gradient(90deg, transparent calc(50% - .5px), var(--rd-accent) calc(50% - .5px), var(--rd-accent) calc(50% + .5px), transparent calc(50% + .5px)); }
+	.work-content .rd-resonance__range::-moz-range-thumb { width: 3.25rem; height: 100%; border: 0; border-radius: 0; background: radial-gradient(circle at center, var(--rd-bg, #fff) 0 5px, var(--rd-accent) 5.5px 7px, transparent 7.5px), linear-gradient(90deg, transparent calc(50% - .5px), var(--rd-accent) calc(50% - .5px), var(--rd-accent) calc(50% + .5px), transparent calc(50% + .5px)); }
+	.work-content .rd-resonance__range:focus-visible { outline: 3px solid var(--rd-accent); outline-offset: -4px; }
+	.work-content .rd-resonance__mobile-art { display: none; }
+	.work-content .rd-resonance__echoes { display: grid; }
+	.work-content .rd-resonance__echo { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: clamp(.8rem, 2.5vw, 1.4rem); padding: 1.4rem 0 1.6rem; border-top: 1px solid var(--rd-line); }
+	.work-content .rd-resonance__echo:last-child { border-bottom: 1px solid var(--rd-line); }
+	.work-content .rd-resonance__icon { display: block; width: 2rem; height: 2rem; color: var(--rd-accent); }
+	.work-content .rd-resonance__icon svg { display: block; width: 100%; height: 100%; }
+	.work-content .rd-resonance__copy { min-width: 0; }
+	.work-content .rd-resonance__copy h3 { margin: 0 0 .45rem; color: var(--rd-accent); font: 700 1rem/1.4 Manrope, system-ui, sans-serif; }
+	.work-content .rd-resonance__copy p { max-width: 72ch; margin: 0; color: var(--rd-ink); font: 400 var(--rd-fs-body, 1.05rem)/1.75 var(--rd-font-body, Georgia, "Times New Roman", serif); }
+	.work-content .rd-resonance__quote { max-width: 54rem; margin: clamp(1.8rem, 4vw, 3rem) auto; padding: 0 clamp(.8rem, 4vw, 2rem); text-align: center; }
+	.work-content .rd-resonance__quote blockquote { margin: 0 auto .85rem; color: var(--rd-ink); font: italic 500 clamp(1.8rem, 4vw, 3.5rem)/1.15 var(--rd-font-display, Georgia, "Times New Roman", serif); text-wrap: balance; }
+	.work-content .rd-resonance__quote figcaption { color: var(--rd-accent); font: 700 .76rem/1.5 Manrope, system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+	@media (max-width: 767px) {
+		.work-content .rd-resonance__desktop-art { display: none; }
+		.work-content .rd-resonance__mobile-art { display: grid; gap: 1rem; }
+		.work-content .rd-resonance__mobile-art figure { position: relative; isolation: isolate; min-height: 12rem; margin: 0; overflow: hidden; }
+		.work-content .rd-resonance__mobile-art img { display: block; width: 100%; height: clamp(12rem, 56vw, 22rem); object-fit: cover; }
+		.work-content .rd-resonance__mobile-art figure:first-child img { filter: sepia(.82) saturate(.7) contrast(.93); }
+		.work-content .rd-resonance__mobile-grain { position: absolute; z-index: 1; inset: 0; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.24'/%3E%3C/svg%3E"); background-size: 150px 150px; mix-blend-mode: soft-light; opacity: .24; }
+		.work-content .rd-resonance__mobile-art figcaption { position: absolute; z-index: 2; top: .8rem; left: .8rem; color: #fff; font: 700 .7rem/1.4 Manrope, system-ui, sans-serif; letter-spacing: .15em; text-shadow: 0 1px 8px #000; text-transform: uppercase; }
+		.work-content .rd-resonance__echo { grid-template-columns: 2rem minmax(0, 1fr); gap: .75rem; padding-block: 1.2rem; }
+		.work-content .rd-resonance__icon { width: 1.7rem; height: 1.7rem; }
+	}
+	@media (prefers-reduced-motion: reduce) { .work-content .rd-resonance *, .work-content .rd-resonance *::before, .work-content .rd-resonance *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+	html.reduce-motion-active .work-content .rd-resonance *, html.reduce-motion-active .work-content .rd-resonance *::before, html.reduce-motion-active .work-content .rd-resonance *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+</style>
+
+<script>
+	const bindResonanceComparisons = () => {
+		document.querySelectorAll<HTMLElement>("[data-resonance-compare]:not([data-bound])").forEach((comparison) => {
+			comparison.dataset.bound = "true";
+			const range = comparison.querySelector<HTMLInputElement>(".rd-resonance__range");
+			if (!range) return;
+			const update = () => {
+				comparison.style.setProperty("--rd-split", `${range.value}%`);
+				range.setAttribute("aria-valuetext", `${range.value}% past and ${100 - Number(range.value)}% present`);
+			};
+			range.addEventListener("input", update);
+			update();
+		});
+	};
+	document.addEventListener("DOMContentLoaded", bindResonanceComparisons);
+	document.addEventListener("astro:page-load", bindResonanceComparisons);
+	bindResonanceComparisons();
+</script>

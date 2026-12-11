@@ -1,0 +1,157 @@
+---
+interface ConventionItem {
+	type: string;
+	label?: string;
+	text: string;
+}
+
+interface Props {
+	work: { id: string; text: string | string[][] };
+	conventionItems: ConventionItem[];
+	dramaNote?: string;
+}
+
+const { work, conventionItems = [], dramaNote } = Astro.props;
+const genreItems = conventionItems.filter((item) => item.type === "genre");
+const introGenre = genreItems[0]?.label || "Literary convention";
+const isPoem = Array.isArray(work.text[0]);
+const passage = isPoem
+	? (work.text as string[][])[work.id === "daffodils" ? 3 : 5] || (work.text as string[][])[0] || []
+	: (work.text as string[])[work.id === "cask-of-amontillado" ? 1 : 0] || (work.text as string[])[0] || "";
+
+// These verbatim phrases are evidence selected from each passage, tied to the matching list entry.
+const evidence: Record<string, Record<number, string[]>> = {
+	daffodils: {
+		0: ["pensive mood", "inward eye"],
+		1: ["daffodils"],
+		4: ["dances with the daffodils"],
+	},
+	"annabel-lee": {
+		0: ["lie down", "sepulchre", "tomb"],
+		1: ["beautiful Annabel Lee"],
+		2: ["beautiful Annabel Lee", "sepulchre", "tomb"],
+		3: ["moon", "stars", "sounding sea"],
+	},
+	"cask-of-amontillado": {
+		0: ["immolation"],
+		2: ["I continued", "I smile"],
+		3: ["smile now was at the thought of his immolation"],
+	},
+};
+
+const escapeHtml = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+	const renderPassage = (text: string) => {
+	const matches = genreItems.flatMap((_, conventionIndex) => (evidence[work.id]?.[conventionIndex] || [])
+		.filter((phrase) => text.toLowerCase().includes(phrase.toLowerCase()))
+		.map((phrase) => ({ phrase, conventionIndex }))).sort((a, b) => b.phrase.length - a.phrase.length);
+	const phrases = [...new Set(matches.map(({ phrase }) => phrase))];
+	if (!phrases.length) return escapeHtml(text);
+	const expression = new RegExp(`(${phrases.map((phrase) => phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi");
+	return text.split(expression).map((part) => {
+		const matched = matches.find(({ phrase }) => phrase.toLowerCase() === part.toLowerCase());
+		return matched ? `<mark class="rd-mark" data-conv="${matched.conventionIndex}" tabindex="0" role="button" aria-pressed="false" aria-label="Highlight convention: ${escapeHtml(genreItems[matched.conventionIndex]?.label || "convention")}">${escapeHtml(part)}</mark>` : escapeHtml(part);
+	}).join("");
+};
+
+const introArticle = /^[aeiou]/i.test(introGenre) ? "An" : "A";
+---
+
+<div class="rd-conventions" data-rd-conventions>
+	<p class="rd-conventions__intro">{introArticle} <span>{introGenre}</span></p>
+	<div class={`rd-conventions__feature${genreItems.length ? "" : " rd-conventions__feature--passage-only"}`}>
+		<div class="rd-conventions__passage" aria-label={isPoem ? "Selected poem stanza" : "Selected story passage"}>
+			{isPoem
+				? (passage as string[]).map((line) => <span class="rd-conventions__line" set:html={renderPassage(line)} />)
+				: <p set:html={renderPassage(passage as string)} />}
+		</div>
+		{genreItems.length > 0 && <ol class="rd-conventions__list" aria-label="Genre conventions">
+			{genreItems.map((item, index) => <li>
+				<button class="rd-conventions__item" type="button" data-conv={index} aria-pressed="false">
+					<span class="rd-conventions__number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+					<span class="rd-conventions__copy"><strong>{item.label}</strong><span set:html={item.text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<em>$1</em>")} /></span>
+				</button>
+			</li>)}
+		</ol>}
+	</div>
+	{dramaNote && <details class="rd-conventions__note">
+		<summary>Drama conventions — why they mostly don't apply</summary>
+		<p set:html={dramaNote.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<em>$1</em>")} />
+	</details>}
+</div>
+
+<style is:global>
+	.work-content .rd-conventions { --rd-accent: var(--work-accent); --rd-line: var(--work-border); --rd-ink: var(--work-text); width: 100%; color: var(--rd-ink); }
+	.work-content #conventions-title + .work-section__body { margin-top: 1rem; }
+	.work-content .rd-conventions__intro { max-width: 22ch; margin: 0 0 clamp(1.5rem, 4vw, 3rem); color: var(--rd-ink); font: italic 500 clamp(2rem, 5.2vw, 4.3rem)/1.08 var(--rd-font-display, Georgia, "Times New Roman", serif); letter-spacing: -.035em; text-wrap: balance; }
+	.work-content .rd-conventions__intro span { color: var(--rd-accent); }
+	.work-content .rd-conventions__feature { display: grid; grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); align-items: start; gap: clamp(1.25rem, 4vw, 3.5rem); }
+	.work-content .rd-conventions__feature--passage-only { grid-template-columns: minmax(0, 1fr); }
+	.work-content .rd-conventions__passage { min-width: 0; padding-block: .35rem; font: 400 clamp(1.05rem, 1.6vw, 1.25rem)/1.85 var(--rd-font-body, Georgia, "Times New Roman", serif); }
+	.work-content .rd-conventions__line { display: block; }
+	.work-content .rd-conventions__passage p { max-width: 62ch; margin: 0; }
+	.work-content .rd-conventions mark.rd-mark { padding: 0 .03em .04em; border-radius: 0; background: transparent; color: inherit; box-shadow: inset 0 -.17em color-mix(in srgb, var(--rd-accent) 30%, transparent); cursor: pointer; transition: box-shadow .16s ease, color .16s ease; }
+	.work-content .rd-conventions mark.rd-mark.is-active { color: var(--rd-ink); box-shadow: inset 0 -1.05em color-mix(in srgb, var(--rd-accent) 32%, transparent); }
+	.work-content .rd-conventions mark.rd-mark:focus-visible { outline: 2px solid var(--rd-accent); outline-offset: 2px; }
+	.work-content .rd-conventions__list { display: grid; gap: 0; min-width: 0; margin: 0; padding: 0; list-style: none; }
+	.work-content .rd-conventions__list li { margin: 0; padding: 0; border-top: 1px solid var(--rd-line); }
+	.work-content .rd-conventions__list li:last-child { border-bottom: 1px solid var(--rd-line); }
+	.work-content .rd-conventions__item { display: grid; width: 100%; min-height: 3.5rem; grid-template-columns: 2.4rem minmax(0, 1fr); align-items: start; gap: .75rem; padding: .9rem 0; border: 0; border-radius: 0; background: transparent; color: var(--rd-ink); text-align: left; cursor: pointer; }
+	.work-content .rd-conventions__item:focus-visible { outline: 3px solid var(--rd-accent); outline-offset: 2px; }
+	.work-content .rd-conventions__number { color: var(--rd-accent); font: 600 1.25rem/1.3 var(--rd-font-display, Georgia, serif); font-variant-numeric: lining-nums tabular-nums; }
+	.work-content .rd-conventions__copy { display: grid; gap: .35rem; font: 400 .96rem/1.65 var(--rd-font-body, Georgia, "Times New Roman", serif); }
+	.work-content .rd-conventions__copy strong { color: var(--rd-accent); font: 600 1.12rem/1.3 var(--rd-font-display, Georgia, serif); }
+	.work-content .rd-conventions__item.is-active .rd-conventions__copy strong { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--rd-accent) 45%, transparent); text-underline-offset: .2em; }
+	.work-content .rd-conventions__note { margin-top: clamp(2rem, 5vw, 4rem); padding-top: .8rem; border-top: 1px solid var(--rd-line); color: var(--rd-ink); }
+	.work-content .rd-conventions__note summary { width: fit-content; min-height: 2.75rem; padding: .5rem 0; color: var(--rd-accent); font: 700 .82rem/1.5 var(--rd-font-ui, system-ui, sans-serif); cursor: pointer; }
+	.work-content .rd-conventions__note summary:focus-visible { outline: 3px solid var(--rd-accent); outline-offset: 3px; }
+	.work-content .rd-conventions__note p { max-width: 68ch; margin: .5rem 0 0; font: 400 .98rem/1.75 var(--rd-font-body, Georgia, "Times New Roman", serif); }
+	@media (max-width: 767px) { .work-content .rd-conventions__feature { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } .work-content .rd-conventions__passage { font-size: 1.08rem; } }
+	@media (prefers-reduced-motion: reduce) { .work-content .rd-conventions *, .work-content .rd-conventions *::before, .work-content .rd-conventions *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+	html.reduce-motion-active .work-content .rd-conventions *, html.reduce-motion-active .work-content .rd-conventions *::before, html.reduce-motion-active .work-content .rd-conventions *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+</style>
+
+<script>
+	document.querySelectorAll<HTMLElement>("[data-rd-conventions]:not([data-enhanced])").forEach((root) => {
+		root.dataset.enhanced = "true";
+		let pinned: string | null = null;
+		let active: string | null = null;
+		const paint = (value: string | null) => {
+			active = value;
+			root.querySelectorAll<HTMLElement>("[data-conv]").forEach((item) => {
+				const selected = value !== null && item.dataset.conv === value;
+				item.classList.toggle("is-active", selected);
+				if (item.matches("button, [role=button]")) item.setAttribute("aria-pressed", String(selected && pinned === value));
+			});
+		};
+		root.addEventListener("pointerover", (event) => {
+			const target = (event.target as HTMLElement).closest<HTMLElement>("[data-conv]");
+			if (target && root.contains(target)) paint(target.dataset.conv || null);
+		});
+		root.addEventListener("pointerout", (event) => {
+			const target = (event.target as HTMLElement).closest<HTMLElement>("[data-conv]");
+			const next = (event.relatedTarget as HTMLElement | null)?.closest?.("[data-conv]");
+			if (target && !target.contains(event.relatedTarget as Node) && !next) paint(pinned);
+		});
+		root.addEventListener("focusin", (event) => {
+			const target = (event.target as HTMLElement).closest<HTMLElement>("[data-conv]");
+			if (target) paint(target.dataset.conv || null);
+		});
+		root.addEventListener("focusout", (event) => {
+			if (!root.contains(event.relatedTarget as Node | null)) paint(pinned);
+		});
+		root.addEventListener("click", (event) => {
+			const target = (event.target as HTMLElement).closest<HTMLElement>("[data-conv]");
+			if (!target) return;
+			const value = target.dataset.conv || null;
+			pinned = pinned === value ? null : value;
+			paint(pinned);
+		});
+		root.addEventListener("keydown", (event) => {
+			const target = (event.target as HTMLElement).closest<HTMLElement>('.rd-mark[role="button"]');
+			if (target && (event.key === "Enter" || event.key === " ")) {
+				event.preventDefault();
+				target.click();
+			}
+		});
+	});
+</script>

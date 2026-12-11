@@ -10,6 +10,9 @@ import ImageCollage from "../components/redesign/ImageCollage.astro";
 import ThemesSection from "../components/redesign/ThemesSection.astro";
 import SymbolsSection from "../components/redesign/SymbolsSection.astro";
 import SummarySection from "../components/redesign/SummarySection.astro";
+import AnalysisSection from "../components/redesign/AnalysisSection.astro";
+import ConventionsSection from "../components/redesign/ConventionsSection.astro";
+import ResonanceSection from "../components/redesign/ResonanceSection.astro";
 
 interface Props {
 	work: any;
@@ -76,6 +79,7 @@ const artworkPrefix = work.id === "annabel-lee" ? "annabel" : work.id === "cask-
 			const isSummary = section.id === "summary";
 			const isThemes = section.id === "themes";
 			const isSymbols = section.id === "symbols";
+			const isResonance = section.id === "resonance";
 			const body = isConventions ? section.body.filter((block: any) => block.type !== "list") : section.body;
 			return <><section id={section.id} class="work-section" data-work-section aria-labelledby={`${section.id}-title`}>
 				{!isContext && <>
@@ -84,11 +88,8 @@ const artworkPrefix = work.id === "annabel-lee" ? "annabel" : work.id === "cask-
 				</>}
 				<div class="work-section__body">
 					{isContext ? <ContextSection workId={work.id} year={work.year} contextGlance={work.contextGlance || []} blocks={section.body} headingId={`${section.id}-title`} originalHeading={section.heading} /> : <>
-					{isSummary ? <SummarySection workId={work.id} summaryItems={section.summaryItems || []} /> : isThemes ? <ThemesSection workId={work.id} items={section.body.flatMap((block: any) => block.type === "list" ? block.items : [])} motif={section.body.find((block: any) => block.type === "paragraph") || (section.id === "themes" && work.id === "cask-of-amontillado" ? section.body.flatMap((block: any) => block.type === "list" ? block.items : []).find((item: any) => item.label?.toLowerCase().includes("motif")) : undefined)} /> : isSymbols ? <SymbolsSection items={section.body.flatMap((block: any) => block.type === "list" ? block.items : [])} /> : <ContentBody blocks={body} ordered={isAnalysis} />}
-					{isConventions && <div class="work-conventions">
-						<section class="work-conventions__group"><h3>Genre conventions</h3><ul>{section.conventionItems.filter((item: any) => item.type === "genre").map((item: any) => <li>{item.label && <strong>{item.label}: </strong>}<span set:html={renderInline(item.text)} /></li>)}</ul></section>
-						<section class="work-conventions__group"><h3>Drama conventions (professor's list)</h3>{section.dramaNote ? <p set:html={renderInline(section.dramaNote)} /> : <ul>{section.conventionItems.filter((item: any) => item.type === "drama").map((item: any) => <li>{item.label && <strong>{item.label}: </strong>}<span set:html={renderInline(item.text)} /></li>)}</ul>}</section>
-					</div>}
+					{isSummary ? <SummarySection workId={work.id} summaryItems={section.summaryItems || []} /> : isAnalysis ? <AnalysisSection items={section.body.flatMap((block: any) => block.type === "list" ? block.items : [])} /> : isThemes ? <ThemesSection workId={work.id} items={section.body.flatMap((block: any) => block.type === "list" ? block.items : [])} motif={section.body.find((block: any) => block.type === "paragraph") || (section.id === "themes" && work.id === "cask-of-amontillado" ? section.body.flatMap((block: any) => block.type === "list" ? block.items : []).find((item: any) => item.label?.toLowerCase().includes("motif")) : undefined)} /> : isSymbols ? <SymbolsSection items={section.body.flatMap((block: any) => block.type === "list" ? block.items : [])} /> : isResonance ? <ResonanceSection work={work} items={section.body.flatMap((block: any) => block.type === "list" ? block.items : [])} /> : <ContentBody blocks={body} />}
+					{isConventions && <ConventionsSection work={work} conventionItems={section.conventionItems || []} dramaNote={section.dramaNote} />}
 					</>}
 				</div>
 			</section><SectionDivider workId={work.id} /></>;
