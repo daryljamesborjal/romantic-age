@@ -39,10 +39,6 @@ const pullQuoteFor = (item: EchoItem) => {
 			</figcaption>
 			<input class="rd-resonance__range" type="range" min="12" max="88" value="50" aria-label={`Compare ${work.year} with today`} aria-valuetext="Even split between past and present" />
 		</figure>
-		<div class="rd-resonance__mobile-art">
-			<figure><img src={painting} alt={`Painting for ${work.title}, shown in a sepia tone`} loading="lazy" /><figcaption>{work.year}</figcaption></figure>
-			<figure><img src={painting} alt={`Painting for ${work.title}, shown in full color`} loading="lazy" /><span class="rd-resonance__mobile-grain" aria-hidden="true"></span><figcaption>Today</figcaption></figure>
-		</div>
 	</div>
 
 	<div class="rd-resonance__echoes">
@@ -73,39 +69,32 @@ const pullQuoteFor = (item: EchoItem) => {
 	.work-content .rd-resonance { --rd-accent: var(--work-accent); --rd-line: var(--work-border); --rd-ink: var(--work-text); width: 100%; margin: 0 0 clamp(3rem, 7vw, 5rem); color: var(--rd-ink); }
 	.work-content #resonance-title + .work-section__body { margin-top: 1rem; }
 	.work-content .rd-resonance__compare { width: 100%; margin: 0 0 clamp(2.25rem, 6vw, 4.5rem); }
-	.work-content .rd-resonance__desktop-art { position: relative; isolation: isolate; width: 100%; height: clamp(15rem, 41vw, 34rem); margin: 0; overflow: hidden; background: var(--rd-bg, var(--bg-color)); }
-	.work-content .rd-resonance__desktop-art img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+	.work-content .rd-resonance__desktop-art { position: relative; isolation: isolate; width: min(100%, 900px); aspect-ratio: 16 / 9; max-height: 460px; margin: 0 auto; overflow: hidden; background: var(--rd-bg, var(--bg-color)); }
+	.work-content .rd-resonance__desktop-art img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
 	.work-content .rd-resonance__color { z-index: 0; }
 	.work-content .rd-resonance__past { z-index: 1; filter: sepia(.82) saturate(.7) contrast(.93); clip-path: inset(0 calc(100% - var(--rd-split)) 0 0); }
 	.work-content .rd-resonance__grain { position: absolute; z-index: 2; inset: 0 0 0 var(--rd-split); pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.24'/%3E%3C/svg%3E"); background-size: 150px 150px; mix-blend-mode: soft-light; opacity: .24; }
 	.work-content .rd-resonance__divider { position: absolute; z-index: 3; top: 0; bottom: 0; left: var(--rd-split); width: 1px; background: color-mix(in srgb, var(--rd-accent) 75%, white); box-shadow: 0 0 0 1px color-mix(in srgb, var(--bg-color) 45%, transparent); pointer-events: none; }
 	.work-content .rd-resonance__labels { position: absolute; z-index: 4; inset: 1rem 1rem auto; display: flex; justify-content: space-between; color: #fff; font: 700 .72rem/1.3 Manrope, system-ui, sans-serif; letter-spacing: .16em; text-shadow: 0 1px 8px #000; text-transform: uppercase; pointer-events: none; }
-	.work-content .rd-resonance__range { position: absolute; z-index: 5; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; background: transparent; cursor: ew-resize; }
+	.work-content .rd-resonance__range { position: absolute; z-index: 5; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; background: transparent; cursor: ew-resize; touch-action: pan-y; }
 	.work-content .rd-resonance__range::-webkit-slider-runnable-track { height: 100%; background: transparent; }
 	.work-content .rd-resonance__range::-moz-range-track { height: 100%; background: transparent; }
 	.work-content .rd-resonance__range::-webkit-slider-thumb { width: 3.25rem; height: 100%; appearance: none; border: 0; background: radial-gradient(circle at center, var(--rd-bg, #fff) 0 5px, var(--rd-accent) 5.5px 7px, transparent 7.5px), linear-gradient(90deg, transparent calc(50% - .5px), var(--rd-accent) calc(50% - .5px), var(--rd-accent) calc(50% + .5px), transparent calc(50% + .5px)); }
 	.work-content .rd-resonance__range::-moz-range-thumb { width: 3.25rem; height: 100%; border: 0; border-radius: 0; background: radial-gradient(circle at center, var(--rd-bg, #fff) 0 5px, var(--rd-accent) 5.5px 7px, transparent 7.5px), linear-gradient(90deg, transparent calc(50% - .5px), var(--rd-accent) calc(50% - .5px), var(--rd-accent) calc(50% + .5px), transparent calc(50% + .5px)); }
 	.work-content .rd-resonance__range:focus-visible { outline: 3px solid var(--rd-accent); outline-offset: -4px; }
-	.work-content .rd-resonance__mobile-art { display: none; }
 	.work-content .rd-resonance__echoes { display: grid; }
 	.work-content .rd-resonance__echo { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: clamp(.8rem, 2.5vw, 1.4rem); padding: 1.4rem 0 1.6rem; border-top: 1px solid var(--rd-line); }
 	.work-content .rd-resonance__echo:last-child { border-bottom: 1px solid var(--rd-line); }
 	.work-content .rd-resonance__icon { display: block; width: 2rem; height: 2rem; color: var(--rd-accent); }
 	.work-content .rd-resonance__icon svg { display: block; width: 100%; height: 100%; }
-	.work-content .rd-resonance__copy { min-width: 0; }
+	.work-content .rd-resonance__copy { width: min(100%, 62ch); min-width: 0; }
 	.work-content .rd-resonance__copy h3 { margin: 0 0 .45rem; color: var(--rd-accent); font: 700 1rem/1.4 Manrope, system-ui, sans-serif; }
-	.work-content .rd-resonance__copy p { max-width: 72ch; margin: 0; color: var(--rd-ink); font: 400 var(--rd-fs-body, 1.05rem)/1.75 var(--rd-font-body, Georgia, "Times New Roman", serif); }
+	.work-content .rd-resonance__copy p { max-width: 62ch; margin: 0; color: var(--rd-ink); font: 400 var(--rd-fs-body, 1.05rem)/1.75 var(--rd-font-body, Georgia, "Times New Roman", serif); }
 	.work-content .rd-resonance__quote { max-width: 54rem; margin: clamp(1.8rem, 4vw, 3rem) auto; padding: 0 clamp(.8rem, 4vw, 2rem); text-align: center; }
 	.work-content .rd-resonance__quote blockquote { margin: 0 auto .85rem; color: var(--rd-ink); font: italic 500 clamp(1.8rem, 4vw, 3.5rem)/1.15 var(--rd-font-display, Georgia, "Times New Roman", serif); text-wrap: balance; }
 	.work-content .rd-resonance__quote figcaption { color: var(--rd-accent); font: 700 .76rem/1.5 Manrope, system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; }
 	@media (max-width: 767px) {
-		.work-content .rd-resonance__desktop-art { display: none; }
-		.work-content .rd-resonance__mobile-art { display: grid; gap: 1rem; }
-		.work-content .rd-resonance__mobile-art figure { position: relative; isolation: isolate; min-height: 12rem; margin: 0; overflow: hidden; }
-		.work-content .rd-resonance__mobile-art img { display: block; width: 100%; height: clamp(12rem, 56vw, 22rem); object-fit: cover; }
-		.work-content .rd-resonance__mobile-art figure:first-child img { filter: sepia(.82) saturate(.7) contrast(.93); }
-		.work-content .rd-resonance__mobile-grain { position: absolute; z-index: 1; inset: 0; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.24'/%3E%3C/svg%3E"); background-size: 150px 150px; mix-blend-mode: soft-light; opacity: .24; }
-		.work-content .rd-resonance__mobile-art figcaption { position: absolute; z-index: 2; top: .8rem; left: .8rem; color: #fff; font: 700 .7rem/1.4 Manrope, system-ui, sans-serif; letter-spacing: .15em; text-shadow: 0 1px 8px #000; text-transform: uppercase; }
+		.work-content .rd-resonance__desktop-art { aspect-ratio: 4 / 3; max-height: none; }
 		.work-content .rd-resonance__echo { grid-template-columns: 2rem minmax(0, 1fr); gap: .75rem; padding-block: 1.2rem; }
 		.work-content .rd-resonance__icon { width: 1.7rem; height: 1.7rem; }
 	}

@@ -264,6 +264,9 @@ const headerOverDarkHero = ["/", "/romantic-age", "/arcade", "/annabel-lee", "/c
 		const progressCircle = document.querySelector<SVGCircleElement>(".rd-back-to-top__value");
 		const progressCircumference = 2 * Math.PI * 21;
 		let fabUpdateQueued = false;
+		let previousFabScrollY = window.scrollY;
+		let mobileFabScrollHidden = false;
+		let fabIdleTimer = 0;
 
 		const updateFabState = () => {
 			if (!fabStack || !backToTop) return;
@@ -279,11 +282,17 @@ const headerOverDarkHero = ["/", "/romantic-age", "/arcade", "/annabel-lee", "/c
 			const menuIsOpen = siteDrawer?.classList.contains("is-open") || siteDrawer?.getAttribute("aria-hidden") === "false";
 			const gameIsOpen = document.body.classList.contains("game-modal-open") ||
 				document.body.classList.contains("is-playing-game") || gameModal?.classList.contains("is-open");
-			const shouldShow = window.scrollY > window.innerHeight * 1.5 && !menuIsOpen && !gameIsOpen && !overlapsMotionToggle;
+			const withinBottomBuffer = scrollableDistance - window.scrollY <= 300;
+			const atMobilePageBottom = window.innerWidth < 900 && withinBottomBuffer;
+			const shouldShow = (window.scrollY > window.innerHeight * 1.5 || atMobilePageBottom) && !menuIsOpen && !gameIsOpen && (!overlapsMotionToggle || atMobilePageBottom);
+			const mobileHidden = window.innerWidth < 900 && mobileFabScrollHidden && !withinBottomBuffer;
 
 			fabStack.classList.toggle("is-visible", shouldShow);
-			fabStack.setAttribute("aria-hidden", String(!shouldShow));
-			backToTop.tabIndex = shouldShow ? 0 : -1;
+			fabStack.classList.toggle("is-scroll-hidden", mobileHidden);
+			const controlsVisible = shouldShow && !mobileHidden;
+			fabStack.setAttribute("aria-hidden", String(!controlsVisible));
+			backToTop.tabIndex = controlsVisible ? 0 : -1;
+			fabStack.querySelector<HTMLButtonElement>(".rd-contents-trigger")?.setAttribute("tabindex", controlsVisible ? "0" : "-1");
 		};
 
 		const scheduleFabUpdate = () => {
@@ -295,7 +304,18 @@ const headerOverDarkHero = ["/", "/romantic-age", "/arcade", "/annabel-lee", "/c
 			});
 		};
 
-		window.addEventListener("scroll", scheduleFabUpdate, { passive: true });
+		window.addEventListener("scroll", () => {
+			const nextY = window.scrollY;
+			if (nextY > previousFabScrollY) mobileFabScrollHidden = true;
+			else if (nextY < previousFabScrollY) mobileFabScrollHidden = false;
+			previousFabScrollY = nextY;
+			window.clearTimeout(fabIdleTimer);
+			fabIdleTimer = window.setTimeout(() => {
+				mobileFabScrollHidden = false;
+				scheduleFabUpdate();
+			}, 1200);
+			scheduleFabUpdate();
+		}, { passive: true });
 		window.addEventListener("resize", scheduleFabUpdate, { passive: true });
 		window.addEventListener("load", scheduleFabUpdate, { once: true });
 		const fabStateObserver = new MutationObserver(scheduleFabUpdate);

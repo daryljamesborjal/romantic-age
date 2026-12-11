@@ -12,7 +12,10 @@ interface Props {
 
 const { items } = Astro.props;
 const entries = (items || []).filter((item) => item?.text);
-const firstQuotedPhrase = (text: string) => text.match(/"([^"]+)"/)?.[1] || "";
+const firstQuotedPhrase = (text: string) => {
+	const quote = text.match(/"([^"]+)"/)?.[1] || "";
+	return quote.trim().split(/\s+/).filter(Boolean).length >= 4 ? quote : "";
+};
 ---
 
 <ol class="rd-analysis" aria-label="Analysis points">
@@ -75,7 +78,6 @@ const firstQuotedPhrase = (text: string) => text.match(/"([^"]+)"/)?.[1] || "";
 
 <style is:global>
 	.work-content .rd-analysis {
-		--rd-analysis-gap: clamp(3rem, 7vw, 6rem);
 		list-style: none;
 		margin: 0;
 		padding: 0;
@@ -83,11 +85,11 @@ const firstQuotedPhrase = (text: string) => text.match(/"([^"]+)"/)?.[1] || "";
 
 	.work-content .rd-analysis__row {
 		display: grid;
-		grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
-		align-items: center;
-		column-gap: clamp(1.5rem, 5vw, 5rem);
-		row-gap: .75rem;
-		margin: 0 0 var(--rd-analysis-gap);
+		grid-template-columns: 5rem minmax(0, 1fr);
+		align-items: start;
+		column-gap: clamp(1.25rem, 4vw, 2rem);
+		row-gap: 0;
+		margin: 0 0 3rem;
 		transition: opacity 650ms ease, transform 650ms cubic-bezier(.2, .72, .25, 1);
 	}
 
@@ -95,41 +97,30 @@ const firstQuotedPhrase = (text: string) => text.match(/"([^"]+)"/)?.[1] || "";
 		margin-bottom: 0;
 	}
 
-	.work-content .rd-analysis[data-reveal-ready] .rd-analysis__row:not(.is-visible):nth-child(odd) {
+	.work-content .rd-analysis[data-reveal-ready] .rd-analysis__row:not(.is-visible) {
 		opacity: 0;
-		transform: translateX(-1.75rem);
-	}
-
-	.work-content .rd-analysis[data-reveal-ready] .rd-analysis__row:not(.is-visible):nth-child(even) {
-		opacity: 0;
-		transform: translateX(1.75rem);
+		transform: translateY(1rem);
 	}
 
 	.work-content .rd-analysis__number {
 		grid-column: 1;
 		grid-row: 1;
-		justify-self: center;
+		justify-self: start;
 		color: transparent;
 		font-family: var(--rd-font-display);
-		font-size: clamp(5rem, 8vw, 8rem);
+		font-size: clamp(4.25rem, 5vw, 4.5rem);
 		font-weight: 600;
-		font-variant-numeric: lining-nums tabular-nums;
+		font-variant-numeric: lining-nums;
 		line-height: .9;
 		-webkit-text-stroke: 1px var(--rd-accent);
+		text-stroke: 1px var(--rd-accent);
 	}
 
 	.work-content .rd-analysis__copy {
 		grid-column: 2;
 		grid-row: 1;
 		min-width: 0;
-	}
-
-	.work-content .rd-analysis__row:nth-child(even) .rd-analysis__number {
-		grid-column: 2;
-	}
-
-	.work-content .rd-analysis__row:nth-child(even) .rd-analysis__copy {
-		grid-column: 1;
+		max-width: 40rem;
 	}
 
 	.work-content .rd-analysis__label {
@@ -144,7 +135,7 @@ const firstQuotedPhrase = (text: string) => text.match(/"([^"]+)"/)?.[1] || "";
 	}
 
 	.work-content .rd-analysis__quote {
-		max-width: 56ch;
+		max-width: 34rem;
 		margin: 0 0 .75rem;
 		color: var(--rd-ink);
 		font-family: var(--rd-font-display);
@@ -154,15 +145,39 @@ const firstQuotedPhrase = (text: string) => text.match(/"([^"]+)"/)?.[1] || "";
 	}
 
 	.work-content .rd-analysis__copy > p:not(.rd-analysis__label) {
-		max-width: 56ch;
+		max-width: 34rem;
 		margin: 0;
 		color: var(--rd-muted);
 		font-family: var(--rd-font-body);
 	}
 
-	@media (max-width: 700px) {
+	@media (min-width: 600px) and (max-width: 1023px) {
+		.work-content .rd-analysis__row { grid-template-columns: 5rem minmax(0, 1fr); }
+		.work-content .rd-analysis__number { font-size: 4.5rem; }
+		.work-content .rd-analysis__copy { max-width: 40rem; }
+	}
+
+	@media (min-width: 1024px) {
 		.work-content .rd-analysis {
-			--rd-analysis-gap: 2.75rem;
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			column-gap: clamp(2rem, 4vw, 3.5rem);
+			row-gap: 3rem;
+		}
+		.work-content .rd-analysis__row {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 1rem;
+			margin: 0;
+		}
+		.work-content .rd-analysis__number { font-size: 4.5rem; }
+		.work-content .rd-analysis__copy { max-width: 34rem; }
+	}
+
+	@media (max-width: 599px) {
+		.work-content .rd-analysis {
+			padding-top: 1rem;
 		}
 
 		.work-content .rd-analysis__row {
@@ -171,22 +186,20 @@ const firstQuotedPhrase = (text: string) => text.match(/"([^"]+)"/)?.[1] || "";
 			row-gap: .85rem;
 		}
 
-		.work-content .rd-analysis__number,
-		.work-content .rd-analysis__row:nth-child(even) .rd-analysis__number {
+		.work-content .rd-analysis__number {
 			grid-column: 1;
 			grid-row: 1;
 			justify-self: start;
 			font-size: clamp(4rem, 18vw, 6rem);
 		}
 
-		.work-content .rd-analysis__copy,
-		.work-content .rd-analysis__row:nth-child(even) .rd-analysis__copy {
+		.work-content .rd-analysis__copy {
 			grid-column: 1;
 			grid-row: 2;
 		}
 
 		.work-content .rd-analysis[data-reveal-ready] .rd-analysis__row:not(.is-visible) {
-			transform: translateY(-1rem);
+			transform: translateY(1rem);
 		}
 	}
 
