@@ -30,28 +30,32 @@ const images = [1, 2, 3].map((index) => ({
 		display: grid;
 		grid-template-columns: repeat(12, minmax(0, 1fr));
 		grid-template-rows: auto;
-		align-items: start;
-		isolation: isolate;
-	}
-
-	.rd-image-collage::before {
-		content: "";
-		position: absolute;
-		z-index: -1;
-		pointer-events: none;
-		inset: 2rem 1rem -1rem 2rem;
-		border: 1px solid color-mix(in srgb, var(--rd-accent) 40%, transparent);
+		align-items: end;
+		--rd-frame-offset: 1.25rem;
 	}
 
 	.rd-image-collage__figure {
 		position: relative;
-		z-index: 1;
 		margin: 0;
 		will-change: transform;
 		min-width: 0;
 	}
+	.rd-image-collage__figure--1::before {
+		content: "";
+		position: absolute;
+		z-index: 0;
+		top: var(--rd-frame-offset);
+		left: var(--rd-frame-offset);
+		width: 100%;
+		box-sizing: border-box;
+		aspect-ratio: 4 / 3;
+		border: 1px solid color-mix(in srgb, var(--rd-accent) 45%, transparent);
+		pointer-events: none;
+	}
 
 	.rd-image-collage__image-wrap {
+		position: relative;
+		z-index: 1;
 		aspect-ratio: 4 / 3;
 		overflow: hidden;
 		background: var(--rd-bg);
@@ -70,7 +74,7 @@ const images = [1, 2, 3].map((index) => ({
 
 	.rd-image-collage__figure figcaption {
 		position: relative;
-		z-index: 5;
+		z-index: 2;
 		display: flex;
 		align-items: baseline;
 		gap: .7rem;
@@ -82,10 +86,11 @@ const images = [1, 2, 3].map((index) => ({
 		text-transform: uppercase;
 	}
 	.rd-image-collage__number { color: var(--rd-accent); }
+	.rd-image-collage__figure--1 figcaption { padding-top: calc(.6rem + var(--rd-frame-offset)); }
 
-	.rd-image-collage__figure--1 { grid-column: 1 / 7; grid-row: 1; margin: 1rem 1rem 0; }
-	.rd-image-collage__figure--2 { grid-column: 7 / 10; grid-row: 1; margin: 5rem 1rem 0; }
-	.rd-image-collage__figure--3 { grid-column: 10 / 13; grid-row: 1; margin: .5rem 1rem 0; }
+	.rd-image-collage__figure--1 { grid-column: 1 / 7; grid-row: 1; width: calc(100% - var(--rd-frame-offset)); max-width: 620px; }
+	.rd-image-collage__figure--2 { grid-column: 7 / 10; grid-row: 1; margin: 2rem 0 0 var(--rd-frame-offset); }
+	.rd-image-collage__figure--3 { grid-column: 10 / 13; grid-row: 1; }
 
 	@media (max-width: 899px) {
 		.rd-image-collage {
@@ -95,11 +100,12 @@ const images = [1, 2, 3].map((index) => ({
 			flex-direction: column;
 			gap: 1.5rem;
 			margin: 3rem auto 4rem;
+			--rd-frame-offset: .75rem;
 		}
-		.rd-image-collage::before { display: none; }
-		.rd-image-collage__figure { width: 92%; margin-top: 0; }
-		.rd-image-collage__figure:nth-of-type(odd) { align-self: flex-start; margin-left: 0; }
-		.rd-image-collage__figure:nth-of-type(even) { align-self: flex-end; margin-right: 0; }
+		.rd-image-collage__figure { width: calc(100% - 2rem); max-width: none; margin-top: 0; }
+		.rd-image-collage__figure--1,
+		.rd-image-collage__figure--3 { align-self: flex-start; margin-left: 0; margin-right: 0; }
+		.rd-image-collage__figure--2 { align-self: flex-end; margin-left: 0; margin-right: 0; }
 	}
 
 	@media (prefers-reduced-motion: reduce) {

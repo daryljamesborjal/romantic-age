@@ -61,7 +61,8 @@ const motifWord = motifLabel.toLowerCase().includes("key recurring motif")
 </div>
 
 <style is:global>
-	.work-content .rd-themes { width: min(calc(100% - 2rem), 71.875rem); margin-inline: auto; padding-bottom: 5rem; color: var(--rd-ink); }
+	.work-content .rd-themes { width: 100%; margin: 0; padding-bottom: 5rem; color: var(--rd-ink); }
+	.work-content #themes-title + .work-section__body { margin-top: 2rem; }
 	.work-content #themes { scroll-margin-top: 10rem; }
 	.work-content .rd-themes__feature { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: start; gap: clamp(1.5rem, 4vw, 3rem); }
 	.work-content .rd-themes__frame { position: relative; display: grid; aspect-ratio: 16 / 10; min-width: 0; overflow: hidden; padding: .5rem; background: linear-gradient(140deg, var(--rd-accent), var(--rd-accent-2)); }
@@ -98,8 +99,6 @@ const motifWord = motifLabel.toLowerCase().includes("key recurring motif")
 	@keyframes rd-theme-fade { from { opacity: 0; } to { opacity: 1; } }
 	@keyframes rd-theme-sway { from { transform: translate(-50%, -50%) rotate(-2deg); } to { transform: translate(-50%, -50%) rotate(2deg); } }
 	@media (max-width: 899px) {
-		.work-content .rd-themes { width: min(calc(100% - 2rem), 71.875rem); }
-		.work-content #themes-title + .work-section__body { margin-top: 1.5rem; }
 		.work-content .rd-themes__feature { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 		.work-content .rd-themes__frame { aspect-ratio: 4 / 3; }
 		.work-content .rd-themes__keyword { font-size: clamp(2rem, 14cqi, 6rem); }
@@ -113,6 +112,9 @@ const motifWord = motifLabel.toLowerCase().includes("key recurring motif")
 		.work-content .rd-themes__arrows { flex: 0 0 auto; gap: .5rem; margin-left: auto; }
 		.work-content .rd-themes__controls button { box-sizing: border-box; min-width: 2.5rem; width: 2.5rem; min-height: 2.5rem; height: 2.5rem; flex: 0 0 2.5rem; padding: .25rem; }
 		.work-content .rd-themes__motif { min-height: 10rem; padding-inline: .5rem; }
+	}
+	@media (max-width: 767px) {
+		.work-content #themes-title + .work-section__body { margin-top: 1.5rem; }
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.work-content .rd-themes *, .work-content .rd-themes *::before, .work-content .rd-themes *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
