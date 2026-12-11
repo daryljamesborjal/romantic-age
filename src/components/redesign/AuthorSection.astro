@@ -1,0 +1,61 @@
+---
+interface Props {
+	work: any;
+	portraitPath: string;
+	bio: string[];
+	timeline: any[];
+}
+
+const { work, portraitPath, bio = [], timeline = [] } = Astro.props;
+const section = work.sections?.find((item: any) => item.id === "author");
+const eyebrow = work.id === "cask-of-amontillado" ? "02 · THE AUTHOR" : "02 · THE POET";
+const lastName = work.authorLastName || work.author.trim().split(/\s+/).at(-1) || work.author;
+const paragraphs = (Array.isArray(bio) ? bio : [bio]).filter((paragraph) => Boolean(paragraph?.trim()));
+const lead = paragraphs[0]?.match(/^.*?[.!?](?=\s|$)/)?.[0] || paragraphs[0] || "";
+const additionalParagraphs = [paragraphs[0]?.slice(lead.length).trim(), ...paragraphs.slice(1)].filter((paragraph) => Boolean(paragraph?.trim()));
+const moreId = `author-bio-more-${work.id}`;
+const renderInline = (text = "") => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<em>$1</em>");
+---
+
+<section class="editorial-author-section" id="author" data-work-section aria-labelledby="editorial-author-title">
+	<div class="editorial-author-grid">
+		<div class="editorial-portrait-group">
+			<span class="editorial-ghost-text" aria-hidden="true">{lastName.toUpperCase()}</span>
+			<figure class="editorial-portrait">
+				<div class="editorial-portrait__frame" aria-hidden="true"></div>
+				<img src={portraitPath} alt={`Portrait of ${work.author}`} loading="lazy" decoding="async" />
+				<figcaption>{work.author}, {work.year}</figcaption>
+			</figure>
+		</div>
+		<div class="editorial-author-text">
+			<p class="editorial-eyebrow editorial-author-name">{eyebrow}</p>
+			<h2 id="editorial-author-title" aria-label={section?.heading || work.author}>{work.author}</h2>
+			{lead && <p class="editorial-lead" set:html={renderInline(lead)} />}
+			{additionalParagraphs.length > 0 && <>
+				<div class="rd-author-bio__more" id={moreId} hidden>
+					{additionalParagraphs.map((paragraph) => <p set:html={renderInline(paragraph)} />)}
+				</div>
+				<button class="rd-author-bio__toggle" type="button" aria-expanded="false" aria-controls={moreId}>Read more</button>
+			</>}
+		</div>
+	</div>
+	<ol class="editorial-timeline" style={`--timeline-count: ${timeline.length}`} aria-label={`${work.author} timeline`}>
+		{timeline.map((item: any) => <li class={String(item.year) === String(work.year) ? "is-work-year" : ""}>
+			<span class="timeline-year">{item.year}</span>
+			<span class="timeline-text" set:html={renderInline(item.text)} />
+		</li>)}
+	</ol>
+</section>
+
+<script>
+	document.addEventListener("click", (event) => {
+		const button = (event.target as HTMLElement).closest<HTMLButtonElement>(".rd-author-bio__toggle");
+		if (!button) return;
+		const content = button.parentElement?.querySelector<HTMLElement>(".rd-author-bio__more");
+		if (!content) return;
+		const expanded = button.getAttribute("aria-expanded") !== "true";
+		button.setAttribute("aria-expanded", String(expanded));
+		button.textContent = expanded ? "Read less" : "Read more";
+		content.hidden = !expanded;
+	});
+</script>

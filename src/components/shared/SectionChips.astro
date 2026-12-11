@@ -108,10 +108,18 @@ const { items, ariaLabel = "On this page" } = Astro.props;
 			if (fabStack && sheet && dialog && sheetLinks) {
 				fabStack.removeAttribute("aria-hidden");
 				const workTokens = getComputedStyle(nav);
-				sheet.style.setProperty("--rd-accent", workTokens.getPropertyValue("--rd-accent").trim());
-				sheet.style.setProperty("--bg-color", workTokens.getPropertyValue("--work-paper").trim());
-				sheet.style.setProperty("--text-color", workTokens.getPropertyValue("--work-text").trim());
-				sheet.style.setProperty("--border-color", workTokens.getPropertyValue("--work-border").trim());
+				const syncWorkTokens = () => {
+					const tokens = getComputedStyle(nav);
+					for (const token of ["--rd-accent", "--rd-bg", "--rd-ink", "--rd-line"]) {
+						const value = tokens.getPropertyValue(token).trim();
+						if (value) {
+							sheet.style.setProperty(token, value);
+							fabStack.style.setProperty(token, value);
+						}
+					}
+				};
+				syncWorkTokens();
+				new MutationObserver(syncWorkTokens).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 				document.body.append(sheet);
 				const trigger = document.createElement("button");
 				trigger.className = "rd-contents-trigger";

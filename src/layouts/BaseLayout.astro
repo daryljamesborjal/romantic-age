@@ -13,6 +13,7 @@ interface Props {
 const { title = "Romantic Age | Great Books Project", mainClass = "", description = "Explore the Romantic Age through Edgar Allan Poe's 'Annabel Lee' and 'The Cask of Amontillado', and William Wordsworth's 'I Wandered Lonely as a Cloud'. A Great Books project." } = Astro.props;
 const pagePath = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const showBookArrival = ["/annabel-lee", "/cask-of-amontillado", "/daffodils"].includes(pagePath);
+const headerOverDarkHero = ["/", "/romantic-age"].includes(pagePath);
 ---
 
 <!doctype html>
@@ -58,7 +59,7 @@ const showBookArrival = ["/annabel-lee", "/cask-of-amontillado", "/daffodils"].i
 		<!-- A skip link lets keyboard users bypass repeated navigation. -->
 		<a class="skip-link" href="#main-content">Skip to main content</a>
 
-		<header class="site-header">
+		<header class="site-header" data-dark-hero={headerOverDarkHero ? "true" : undefined}>
 			<div class="site-header__inner">
 				<a class="site-name" href="/">Romantic Age</a>
 				<button id="menu-trigger" class="menu-trigger" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="site-drawer">

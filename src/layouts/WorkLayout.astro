@@ -2,6 +2,7 @@
 import ContentBody from "../components/content/ContentBody.astro";
 import ScrollReader from "../components/content/ScrollReader.astro";
 import WorkShelf from "../components/redesign/WorkShelf.astro";
+import AuthorSection from "../components/redesign/AuthorSection.astro";
 import SectionChips from "../components/shared/SectionChips.astro";
 import SectionDivider from "../components/redesign/SectionDivider.astro";
 import ContextSection from "../components/redesign/ContextSection.astro";
@@ -33,10 +34,7 @@ const sectionTitles: Record<string, { displayHeading: string; eyebrow: string }>
 	references: { displayHeading: "Sources", eyebrow: "10 · CONCLUSION" },
 };
 const authorSection = sections.find((section: any) => section.id === "author");
-const authorBio = work.authorBio || authorSection?.body.map((block: any) => block.text).filter(Boolean).join(" ") || "";
-const authorLastName = work.authorLastName || work.author.trim().split(/\s+/).at(-1) || work.author;
-const authorLead = authorBio.match(/^.*?[.!?](?=\s|$)/)?.[0] || authorBio;
-const authorRest = authorBio.slice(authorLead.length).trim();
+const authorBio = work.authorBio ? (Array.isArray(work.authorBio) ? work.authorBio : [work.authorBio]) : authorSection?.body.filter((block: any) => block.type === "paragraph" && block.text).map((block: any) => block.text) || [];
 const authorImage = work.id === "daffodils" ? "/images/content/wordsworth.jpg" : "/images/content/poe.jpg";
 const sourceSection = sections.find((section: any) => section.id === "references");
 const conclusion = sourceSection?.body.find((block: any) => block.label === "Conclusion")?.text || "";
@@ -72,28 +70,7 @@ const artworkPrefix = work.id === "annabel-lee" ? "annabel" : work.id === "cask-
 	</div>
 
 	<article class="work-sections" aria-label={`${work.title} study sections`}>
-		<section class="editorial-author-section" id="author" data-work-section aria-labelledby="editorial-author-title">
-			<span class="editorial-ghost-text" aria-hidden="true">{authorLastName.toUpperCase()}</span>
-			<div class="editorial-author-grid">
-				<figure class="editorial-portrait">
-					<div class="editorial-portrait__frame" aria-hidden="true"></div>
-					<img src={authorImage} alt={`Portrait of ${work.author}`} loading="lazy" decoding="async" />
-					<figcaption>{work.author}, {work.year}</figcaption>
-				</figure>
-				<div class="editorial-author-text">
-				<p class="editorial-eyebrow editorial-author-name">{sectionTitles.author.eyebrow}</p>
-				<h2 id="editorial-author-title" aria-label={authorSection?.heading || work.author}>{sectionTitles.author.displayHeading}</h2>
-					<p class="editorial-lead" set:html={renderInline(authorLead)} />
-					{authorRest && <p set:html={renderInline(authorRest)} />}
-				</div>
-			</div>
-			<ol class="editorial-timeline" aria-label={`${work.author} timeline`}>
-				{work.authorTimeline.map((item: any) => <li class={String(item.year) === String(work.year) ? "is-work-year" : ""}>
-					<span class="timeline-year">{item.year}</span>
-					<span class="timeline-text" set:html={renderInline(item.text)} />
-				</li>)}
-			</ol>
-		</section>
+		<AuthorSection work={work} portraitPath={authorImage} bio={authorBio} timeline={work.authorTimeline || []} />
 		<SectionDivider workId={work.id} />
 		{sections.filter((section: any) => section.id !== "author" && section.id !== "references").map((section: any) => {
 			const isConventions = section.id === "conventions";
