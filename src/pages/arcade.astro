@@ -15,6 +15,7 @@ import WordSearchGame from "../components/content/WordSearchGame.astro";
 				<p class="arcade-heading__eyebrow">Romantic Age · Interactive Exhibits</p>
 				<h1 id="arcade-title">The Arcade</h1>
 				<p>Choose an experience and step into the stories.</p>
+				<p class="arcade-heading__note">Each exhibit explains its rules before you begin.</p>
 			</header>
 
 			<div class="game-grid" aria-label="Available games">
@@ -31,7 +32,7 @@ import WordSearchGame from "../components/content/WordSearchGame.astro";
 				</span>
 			</button>
 
-			<article class="game-card game-card--locked" aria-label="Thematic Match-3, coming soon">
+			<article class="game-card game-card--locked" aria-label="Thematic Match-3, coming soon" aria-disabled="true">
 				<div class="game-card__frame game-card__frame--match" aria-hidden="true"><span class="card-icon"><span class="tile tile--one"></span><span class="tile tile--two"></span><span class="tile tile--three"></span></span></div>
 				<div class="game-card__body">
 					<p class="game-card__kicker">Wordsworth · Poe · More</p>
@@ -39,7 +40,7 @@ import WordSearchGame from "../components/content/WordSearchGame.astro";
 					<p class="game-card__description">Pair recurring images and ideas across the works of the Romantic Age.</p>
 					<span class="game-card__action">Coming Soon</span>
 				</div>
-				<span class="game-card__lock" aria-hidden="true"><span>Locked</span><b>Coming Soon</b></span>
+				<span class="game-card__lock" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 10V7a5 5 0 0 1 10 0v3m-11 0h12v11H6z" /></svg><b>Coming Soon</b></span>
 			</article>
 
 			<button class="game-card game-card--words-active" type="button" data-game="word-search" aria-haspopup="dialog" aria-controls="game-modal">
@@ -52,7 +53,7 @@ import WordSearchGame from "../components/content/WordSearchGame.astro";
 				</span>
 			</button>
 
-			<article class="game-card game-card--locked" aria-label="Poetry in Bloom, coming soon">
+			<article class="game-card game-card--locked" aria-label="Poetry in Bloom, coming soon" aria-disabled="true">
 				<div class="game-card__frame game-card__frame--bloom" aria-hidden="true"><span class="card-icon"><span class="bloom-orbit"></span><span class="bloom-orbit bloom-orbit--inner"></span><span class="bloom-center">&#10047;</span></span></div>
 				<div class="game-card__body">
 					<p class="game-card__kicker">A Daffodils Puzzle</p>
@@ -60,18 +61,29 @@ import WordSearchGame from "../components/content/WordSearchGame.astro";
 					<p class="game-card__description">Restore a landscape of memory, rhythm, and golden flowers.</p>
 					<span class="game-card__action">Coming Soon</span>
 				</div>
-				<span class="game-card__lock" aria-hidden="true"><span>Locked</span><b>Coming Soon</b></span>
+				<span class="game-card__lock" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 10V7a5 5 0 0 1 10 0v3m-11 0h12v11H6z" /></svg><b>Coming Soon</b></span>
 			</article>
 			</div>
 		</div>
 	</section>
 
-	<div id="game-modal" class="game-modal" aria-hidden="true">
+	<div id="game-modal" class="game-modal" aria-hidden="true" inert>
 		<section class="game-modal__panel modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-			<button class="game-modal__close" type="button" aria-label="Close game">×</button>
+			<div class="game-modal__topbar">
+				<button id="game-help" class="game-modal__help" type="button" aria-label="How to play" aria-expanded="false" aria-controls="game-how-to">?</button>
+				<button class="game-modal__close" type="button" aria-label="Close game">×</button>
+			</div>
 			<h2 id="modal-title" class="visually-hidden">Arcade game</h2>
 			<div class="game-ambient-bg" aria-hidden="true"></div>
-			<div id="game-mount" class="game-modal__mount"></div>
+			<div id="game-mount" class="game-modal__mount" aria-hidden="true" inert></div>
+			<div id="game-how-to" class="game-how-to" hidden>
+				<section class="game-how-to__card" aria-labelledby="game-how-to-title">
+					<p class="game-how-to__eyebrow">Arcade Guide</p>
+					<h2 id="game-how-to-title">How to Play</h2>
+					<ol id="game-how-to-steps" class="game-how-to__steps"></ol>
+					<button id="game-start" class="game-how-to__start" type="button">Start</button>
+				</section>
+			</div>
 		</section>
 	</div>
 
@@ -88,10 +100,15 @@ import WordSearchGame from "../components/content/WordSearchGame.astro";
 	const mount = document.querySelector<HTMLElement>("#game-mount");
 	const modalTitle = document.querySelector<HTMLElement>("#modal-title");
 	const closeButton = modal?.querySelector<HTMLButtonElement>(".game-modal__close");
+	const helpButton = modal?.querySelector<HTMLButtonElement>("#game-help");
+	const howToCard = modal?.querySelector<HTMLElement>("#game-how-to");
+	const howToSteps = modal?.querySelector<HTMLOListElement>("#game-how-to-steps");
+	const startButton = modal?.querySelector<HTMLButtonElement>("#game-start");
 	const descentCard = document.querySelector<HTMLButtonElement>('[data-game="descent"]');
 	const wordSearchCard = document.querySelector<HTMLButtonElement>('[data-game="word-search"]');
 	let returnFocusTo: HTMLElement | null = null;
 	let activeGame: "descent" | "word-search" | null = null;
+	let gameStarted = false;
 	let isClosing = false;
 	const cards = Array.from(document.querySelectorAll<HTMLElement>(".game-card"));
 	const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -134,14 +151,20 @@ import WordSearchGame from "../components/content/WordSearchGame.astro";
 		if (!template) return;
 		returnFocusTo = trigger;
 		activeGame = game;
+		gameStarted = false;
+		modalPanel?.classList.toggle("game-modal__panel--word-search", game === "word-search");
+		modalPanel?.classList.toggle("game-modal__panel--descent", game === "descent");
 		if (modalTitle) modalTitle.textContent = game === "descent" ? "The Descent game" : "The Literary Word Search game";
 		gsap.killTweensOf([modal, modalContent]);
+		modal.removeAttribute("inert");
 		modal.classList.add("is-open");
 		gsap.set(modal, { display: "flex", opacity: 0 });
 		modal.setAttribute("aria-hidden", "false");
 		document.body.classList.add("game-modal-open", "is-playing-game");
 		document.documentElement.classList.add("game-modal-open");
 		mount.replaceChildren(template.content.cloneNode(true));
+		mount.setAttribute("aria-hidden", "true");
+		mount.setAttribute("inert", "");
 		gsap.set(modalContent, { opacity: 0, scale: 0.9, transformOrigin: "center center" });
 		let openingAnimation: gsap.core.Timeline | null = null;
 		if (reduceMotion.matches) {
@@ -151,28 +174,80 @@ import WordSearchGame from "../components/content/WordSearchGame.astro";
 				.to(modal, { opacity: 1, duration: 0.25, ease: "power1.out" })
 				.to(modalContent, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.2)" });
 		}
-		if (game === "descent") {
-			document.dispatchEvent(new Event("descent:mount"));
-		} else {
-			const wordSearch = mount.querySelector<HTMLElement>("[data-word-search]");
-			let layoutFrames = 0;
-			const initializeWhenVisible = () => {
-				if (!wordSearch || !wordSearch.isConnected || activeGame !== "word-search" || !modal.classList.contains("is-open")) return;
-				const grid = wordSearch.querySelector<HTMLElement>(".ws-grid-container");
-				const panelWidth = modalPanel?.getBoundingClientRect().width ?? 0;
-				const gridWidth = grid?.getBoundingClientRect().width ?? 0;
-				if (panelWidth <= 0 || gridWidth <= 0) {
-					if (layoutFrames++ < 120) requestAnimationFrame(initializeWhenVisible);
-					return;
-				}
-				document.dispatchEvent(new CustomEvent("word-search:mount", { detail: wordSearch }));
-			};
-			// Let the visible modal and its opening transition establish dimensions before building the grid.
-			if (openingAnimation) openingAnimation.eventCallback("onComplete", () => requestAnimationFrame(initializeWhenVisible));
-			else requestAnimationFrame(() => requestAnimationFrame(initializeWhenVisible));
+		if (openingAnimation) openingAnimation.eventCallback("onComplete", () => showHowTo());
+		else showHowTo();
+	}
+
+	const instructionSteps = {
+		"word-search": [
+			"Find the 10 hidden words from the works.",
+			"Press and drag across letters in any direction — even diagonally or backwards.",
+			"Found words are crossed off the list.",
+		],
+		descent: [
+			"Descend into the vaults.",
+			"Move with A / D or the left and right arrow keys; touch controls are available.",
+			"Press E or tap Interact near a clue to read it.",
+		],
+	} as const;
+
+	function showHowTo() {
+		if (!modal?.classList.contains("is-open") || !howToCard || !howToSteps || !activeGame) return;
+		howToSteps.replaceChildren(...instructionSteps[activeGame].map((step) => {
+			const item = document.createElement("li");
+			item.textContent = step;
+			return item;
+		}));
+		howToCard.hidden = false;
+		mount?.setAttribute("aria-hidden", "true");
+		mount?.setAttribute("inert", "");
+		startButton && (startButton.textContent = gameStarted ? "Resume" : "Start");
+		helpButton?.setAttribute("aria-expanded", "true");
+		startButton?.focus();
+	}
+
+	function hideHowTo(restoreFocus = true) {
+		if (!howToCard || howToCard.hidden) return;
+		howToCard.hidden = true;
+		helpButton?.setAttribute("aria-expanded", "false");
+		if (gameStarted) {
+			mount?.removeAttribute("aria-hidden");
+			mount?.removeAttribute("inert");
 		}
-		closeButton?.focus();
-		if (game === "descent") requestAnimationFrame(() => mount.querySelector<HTMLButtonElement>(".descent-game__start")?.click());
+		if (restoreFocus) helpButton?.focus();
+	}
+
+	function startActiveGame() {
+		if (!activeGame || !mount || !startButton) return;
+		if (gameStarted) {
+			hideHowTo(false);
+			helpButton?.focus();
+			return;
+		}
+		gameStarted = true;
+		hideHowTo(false);
+		helpButton?.focus();
+		mount.removeAttribute("aria-hidden");
+		mount.removeAttribute("inert");
+		if (activeGame === "descent") {
+			document.dispatchEvent(new Event("descent:mount"));
+			requestAnimationFrame(() => mount.querySelector<HTMLButtonElement>(".descent-game__start")?.click());
+			return;
+		}
+		const wordSearch = mount.querySelector<HTMLElement>("[data-word-search]");
+		let layoutFrames = 0;
+		const initializeWhenVisible = () => {
+			if (!wordSearch || !wordSearch.isConnected || activeGame !== "word-search" || !modal?.classList.contains("is-open")) return;
+			const grid = wordSearch.querySelector<HTMLElement>(".ws-grid-container");
+			const panelWidth = modalPanel?.getBoundingClientRect().width ?? 0;
+			const gridWidth = grid?.getBoundingClientRect().width ?? 0;
+			if (panelWidth <= 0 || gridWidth <= 0) {
+				if (layoutFrames++ < 120) requestAnimationFrame(initializeWhenVisible);
+				return;
+			}
+			document.dispatchEvent(new CustomEvent("word-search:mount", { detail: wordSearch }));
+		};
+		requestAnimationFrame(() => requestAnimationFrame(initializeWhenVisible));
 	}
 
 	function closeGame() {
@@ -181,7 +256,12 @@ import WordSearchGame from "../components/content/WordSearchGame.astro";
 		if (activeGame === "descent") document.dispatchEvent(new Event("descent:unmount"));
 		if (activeGame === "word-search") document.dispatchEvent(new Event("word-search:unmount"));
 		activeGame = null;
+		gameStarted = false;
+		howToCard && (howToCard.hidden = true);
+		helpButton?.setAttribute("aria-expanded", "false");
+		returnFocusTo?.focus();
 		modal.setAttribute("aria-hidden", "true");
+		modal.setAttribute("inert", "");
 
 		const finishClose = () => {
 			modal.classList.remove("is-open");
@@ -190,7 +270,6 @@ import WordSearchGame from "../components/content/WordSearchGame.astro";
 			document.body.classList.remove("game-modal-open", "is-playing-game");
 			document.documentElement.classList.remove("game-modal-open");
 			mount.replaceChildren();
-			returnFocusTo?.focus();
 			returnFocusTo = null;
 			isClosing = false;
 		};
@@ -207,13 +286,35 @@ import WordSearchGame from "../components/content/WordSearchGame.astro";
 
 	descentCard?.addEventListener("click", () => openGame("descent", descentCard));
 	wordSearchCard?.addEventListener("click", () => openGame("word-search", wordSearchCard));
+	helpButton?.addEventListener("click", showHowTo);
+	startButton?.addEventListener("click", startActiveGame);
 	closeButton?.addEventListener("click", closeGame);
 	modal?.addEventListener("click", (event) => {
 		if (event.target === modal) closeGame();
 	});
 	modalPanel?.addEventListener("click", (event) => event.stopPropagation());
 	document.addEventListener("keydown", (event) => {
-		if (event.key === "Escape") closeGame();
+		if (event.key !== "Escape" || !modal?.classList.contains("is-open")) return;
+		if (howToCard && !howToCard.hidden) {
+			hideHowTo();
+			return;
+		}
+		closeGame();
+	});
+	modal?.addEventListener("keydown", (event) => {
+		if (event.key !== "Tab") return;
+		const focusable = Array.from(modal.querySelectorAll<HTMLButtonElement>("button:not([disabled]):not([hidden])"))
+			.filter((button) => !button.closest("[inert], [hidden]") && button.getClientRects().length > 0);
+		if (!focusable.length) return;
+		const first = focusable[0];
+		const last = focusable[focusable.length - 1];
+		if (event.shiftKey && document.activeElement === first) {
+			event.preventDefault();
+			last.focus();
+		} else if (!event.shiftKey && document.activeElement === last) {
+			event.preventDefault();
+			first.focus();
+		}
 	});
 </script>
 
@@ -231,7 +332,7 @@ import WordSearchGame from "../components/content/WordSearchGame.astro";
 		max-width: 100%;
 		padding: 0;
 		margin: 0;
-		background: linear-gradient(rgb(8 7 7 / 78%), rgb(11 8 7 / 88%)), url("/images/scenes/arcade-bg.jpg") center / cover fixed;
+		background: transparent;
 		color: var(--arcade-ivory);
 	}
 
@@ -247,10 +348,11 @@ import WordSearchGame from "../components/content/WordSearchGame.astro";
 	}
 
 	:global(main.site-main.arcade-page)::after {
-		position: absolute;
+		position: fixed;
 		z-index: -1;
-		inset: 0;
-		background: radial-gradient(ellipse at 50% 0%, rgb(141 83 49 / 22%), transparent 52rem);
+		inset: -8px;
+		background: radial-gradient(ellipse at center, rgb(5 5 6 / 50%) 0, rgb(3 3 4 / 80%) 100%), linear-gradient(rgb(5 4 4 / 50%), rgb(5 5 6 / 50%)), url("/images/scenes/arcade-bg.jpg") center / cover;
+		filter: brightness(0.5) saturate(1.2) blur(10px);
 		content: "";
 		pointer-events: none;
 	}
@@ -279,6 +381,7 @@ import WordSearchGame from "../components/content/WordSearchGame.astro";
 		text-shadow: 0 4px 1.5rem rgb(0 0 0 / 90%), 0 0 2rem rgb(206 148 75 / 25%);
 	}
 	.arcade-heading > p:last-child { margin: 1rem 0 0; color: #ddcdb6; font-size: clamp(1rem, 2vw, 1.15rem); text-shadow: 0 2px 0.6rem #000; }
+	.arcade-heading > .arcade-heading__note { margin-top: 0.2rem; color: #c9b99f; font: 400 0.9rem/1.4 Manrope, system-ui, sans-serif; letter-spacing: 0.02em; text-shadow: 0 1px 0.4rem #000; }
 
 	.game-grid {
 		display: grid;
@@ -387,10 +490,10 @@ import WordSearchGame from "../components/content/WordSearchGame.astro";
 
 	.game-card--locked { filter: saturate(0.72); }
 	.game-card--locked .game-card__frame { opacity: 0.78; }
-	.game-card--locked .game-card__body { opacity: 0.58; }
-	.game-card__lock { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.4rem; background: linear-gradient(180deg, rgb(12 10 10 / 26%), rgb(12 10 10 / 72%)); color: #f0dfc5; text-align: center; text-shadow: 0 2px 0.8rem #000; }
+	.game-card--locked .game-card__body > * { opacity: 0.15; filter: blur(2px); }
+	.game-card__lock { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.7rem; background: linear-gradient(180deg, rgb(12 10 10 / 38%), rgb(12 10 10 / 80%)); color: #f0dfc5; text-align: center; text-shadow: 0 2px 0.8rem #000; }
 	.game-card__lock::before { content: ""; position: absolute; inset: 0.8rem; border: 1px solid rgb(224 194 144 / 26%); border-radius: 0.35rem; }
-	.game-card__lock > span { z-index: 1; font: 700 0.65rem/1.4 system-ui, sans-serif; letter-spacing: 0.22em; text-transform: uppercase; color: #d4b77f; }
+	.game-card__lock svg { z-index: 1; width: 2rem; height: 2rem; fill: none; stroke: #d4b77f; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 0.6rem rgb(212 183 127 / 48%)); }
 	.game-card__lock b { z-index: 1; font: 400 1.25rem/1.25 Georgia, serif; }
 	.game-card__frame--match { display: flex; justify-content: center; align-items: center; gap: 0.65rem; background: radial-gradient(ellipse, #4c3323, #120d0d 74%); }
 	.game-card__frame--match .card-icon { display: flex; gap: 0.65rem; }
@@ -408,16 +511,31 @@ import WordSearchGame from "../components/content/WordSearchGame.astro";
 
 	.game-modal { display: none; position: fixed; inset: 0; z-index: 9999; align-items: center; justify-content: center; overflow: hidden; padding: clamp(0.5rem, 3vw, 2rem); background: rgb(0 0 0 / 92%); opacity: 0; overscroll-behavior: none; }
 	.game-modal.is-open { display: flex; }
-	.game-modal__panel { position: relative; display: flex; flex-direction: column; width: min(100%, 76rem); height: auto; max-height: 95vh; overflow: hidden; padding: clamp(1rem, 3vw, 2.5rem); border: 1px solid rgb(220 181 113 / 55%); border-radius: 0.8rem; background: radial-gradient(ellipse at 50% 0%, #35251c, #171210 58%); box-shadow: 0 2rem 6rem #000, 0 0 2rem rgb(202 144 69 / 22%); }
+	.game-modal__panel { position: relative; display: flex; flex-direction: column; width: min(100%, 76rem); height: auto; max-height: 95dvh; overflow: hidden; padding: clamp(0.5rem, 3vw, 2.5rem); border: 1px solid rgb(220 181 113 / 55%); border-radius: 0.8rem; background: radial-gradient(ellipse at 50% 0%, #35251c, #171210 58%); box-shadow: 0 2rem 6rem #000, 0 0 2rem rgb(202 144 69 / 22%); }
+	.game-modal__panel--word-search { height: min(95dvh, 58rem); }
+	.game-modal__panel--descent { height: min(95dvh, 58rem); }
 	.game-ambient-bg { position: absolute; z-index: 0; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
 	.game-ambient-bg::before,
 	.game-ambient-bg::after { position: absolute; top: 100%; left: 0; width: 2px; height: 2px; border-radius: 50%; background: #f8d786; content: ""; opacity: 0; filter: drop-shadow(0 0 5px #f2bf65); will-change: transform, opacity; }
 	.game-ambient-bg::before { box-shadow: 7vw -10vh 0 1px rgb(255 216 132 / 78%), 20vw -35vh 0 0 rgb(227 161 77 / 82%), 34vw -64vh 0 1px rgb(255 232 174 / 72%), 51vw -22vh 0 0 rgb(224 149 64 / 84%), 66vw -51vh 0 1px rgb(255 208 113 / 75%), 73vw -76vh 0 0 rgb(239 185 96 / 78%), 43vw -88vh 0 0 rgb(255 222 147 / 68%); animation: float-up 22s linear infinite; }
 	.game-ambient-bg::after { box-shadow: 13vw -26vh 0 0 rgb(255 237 184 / 62%), 29vw -72vh 0 1px rgb(221 148 68 / 72%), 47vw -48vh 0 0 rgb(255 214 133 / 74%), 61vw -13vh 0 1px rgb(233 173 84 / 72%), 76vw -58vh 0 0 rgb(255 230 166 / 65%), 38vw -94vh 0 1px rgb(231 163 77 / 68%); animation: float-up 30s linear infinite -13s; }
-	.game-modal__close { position: absolute; top: 0.75rem; right: 0.75rem; z-index: 10000; display: grid; width: 2.8rem; height: 2.8rem; place-items: center; margin: 0; border: 1px solid rgb(235 210 168 / 65%); border-radius: 50%; background: rgb(13 11 10 / 94%); color: #f7e8d1; font: 300 1.7rem/1 Arial, sans-serif; cursor: pointer; box-shadow: 0 0 1rem rgb(0 0 0 / 70%); }
+	.game-modal__topbar { position: relative; z-index: 10000; display: flex; flex: 0 0 auto; justify-content: flex-end; gap: 0.5rem; margin: 0 0 0.5rem; }
+	.game-modal__close { position: relative; display: grid; width: 2.8rem; height: 2.8rem; place-items: center; margin: 0; border: 1px solid rgb(235 210 168 / 65%); border-radius: 50%; background: rgb(13 11 10 / 94%); color: #f7e8d1; font: 300 1.7rem/1 Arial, sans-serif; cursor: pointer; box-shadow: 0 0 1rem rgb(0 0 0 / 70%); }
 	.game-modal__close:hover, .game-modal__close:focus-visible { background: #6d4027; outline: 2px solid #e7c27a; outline-offset: 2px; }
-	.game-modal__mount { position: relative; z-index: 1; display: flex; min-width: 0; min-height: 0; flex: 1 1 auto; flex-direction: column; clear: both; overflow: hidden; }
-	.game-modal :global(.descent-game) { width: min(100%, 800px); margin: 0 auto; }
+	.game-modal__help { position: relative; display: grid; width: 2.8rem; height: 2.8rem; place-items: center; padding: 0; border: 1px solid rgb(235 210 168 / 65%); border-radius: 50%; background: rgb(13 11 10 / 94%); color: #f2d58e; font: 700 1.1rem/1 Manrope, system-ui, sans-serif; cursor: pointer; box-shadow: 0 0 1rem rgb(0 0 0 / 70%); }
+	.game-modal__help:hover, .game-modal__help:focus-visible { background: #6d4027; outline: 2px solid #e7c27a; outline-offset: 2px; }
+	.game-modal__mount { position: relative; z-index: 1; display: flex; min-width: 0; min-height: 0; flex: 1 1 auto; flex-direction: column; overflow: hidden; }
+	.game-how-to { position: absolute; z-index: 9000; inset: 0; display: grid; place-items: center; padding: 4rem clamp(0.75rem, 4vw, 2.5rem) 1.5rem; background: rgb(5 5 5 / 84%); backdrop-filter: blur(5px); }
+	.game-how-to[hidden] { display: none; }
+	.game-how-to__card { width: min(100%, 34rem); padding: clamp(1.25rem, 4vw, 2.25rem); border: 1px solid rgb(220 181 113 / 66%); border-radius: 0.7rem; background: radial-gradient(ellipse at 50% 0%, #35251c, #171210 72%); box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 75%), inset 0 0 0 4px rgb(12 9 7 / 50%); color: #f5ead8; text-align: center; }
+	.game-how-to__eyebrow { margin: 0 0 0.45rem; color: #e0bc75; font: 700 0.68rem/1.4 Manrope, system-ui, sans-serif; letter-spacing: 0.18em; text-transform: uppercase; }
+	.game-how-to__card h2 { margin: 0; color: #fff2dc; font: 400 clamp(1.8rem, 5vw, 2.6rem)/1.15 Georgia, serif; }
+	.game-how-to__steps { display: grid; gap: 0.7rem; margin: 1.25rem 0 1.5rem; padding-left: 1.5rem; color: #eadcc7; font: 400 0.98rem/1.5 Manrope, system-ui, sans-serif; text-align: left; }
+	.game-how-to__steps li { padding-left: 0.25rem; }
+	.game-how-to__steps li::marker { color: #e0bc75; font-weight: 700; }
+	.game-how-to__start { min-width: 8rem; min-height: 2.9rem; padding: 0.7rem 1.5rem; border: 1px solid #f0d18b; border-radius: 999px; background: linear-gradient(135deg, #f2d98e, #bf8e3e); color: #24190c; font: 700 0.8rem/1.2 Manrope, system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; box-shadow: 0 0 1.3rem rgb(237 197 103 / 28%); }
+	.game-how-to__start:hover, .game-how-to__start:focus-visible { outline: 3px solid #fff0bf; outline-offset: 4px; filter: brightness(1.08); }
+	.game-modal :global(.game-modal__panel--descent .descent-game) { width: 100%; height: 100%; min-height: 0; margin: 0 auto; }
 	:global(html.game-modal-open),
 	:global(body.game-modal-open) { overflow: hidden !important; }
 	:global(.visually-hidden) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
@@ -438,6 +556,7 @@ import WordSearchGame from "../components/content/WordSearchGame.astro";
 		.arcade-heading { margin-bottom: 1rem; }
 		.arcade-heading h1 { font-size: 2.5rem; }
 		.arcade-heading > p:last-child { margin-top: 0.5rem; }
+		.arcade-heading > .arcade-heading__note { margin-top: 0.25rem; }
 		.game-grid {
 			display: grid !important;
 			grid-template-columns: repeat(2, 1fr) !important;
@@ -484,12 +603,38 @@ import WordSearchGame from "../components/content/WordSearchGame.astro";
 		}
 
 		.game-card__lock { font-size: 0.75rem !important; }
-		.game-card__lock b,
-		.game-card__lock > span { font-size: 0.75rem !important; }
-		.game-modal { padding: 0.5rem; }
-		.game-modal__panel { width: 100%; max-height: 95vh; padding: 0.75rem 0.4rem; border-radius: 0.5rem; }
+		.game-card__lock b { font-size: 0.75rem !important; }
+		.game-modal { padding: env(safe-area-inset-top) 0.25rem env(safe-area-inset-bottom); }
+		.game-modal__panel { width: 100%; max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding: 0.4rem; border-radius: 0.5rem; }
+		.game-modal__panel--word-search { height: auto; }
+		.game-modal__panel--descent { height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+		.game-modal__topbar { gap: 0.5rem; margin-bottom: 0.35rem; }
+		.game-modal__close, .game-modal__help { width: 44px; height: 44px; }
 		.game-ambient-bg { display: none; }
 	}
+	@media (min-width: 769px) {
+		.game-modal__panel--word-search { height: min(95dvh, 58rem); }
+	}
+	:global(html[data-theme="light"]) :global(body.arcade-shell) {
+		background: #ead9b8;
+	}
+	:global(html[data-theme="light"]) :global(body.arcade-shell .site-header[data-dark-hero="true"]:not(.is-scrolled)) {
+		background: linear-gradient(180deg, rgb(250 240 220 / 98%), rgb(250 240 220 / 82%) 68%, transparent);
+	}
+	:global(html[data-theme="light"]) :global(body.arcade-shell .site-header[data-dark-hero="true"]:not(.is-scrolled) .site-name) {
+		color: #342416;
+		text-shadow: 0 1px 2px rgb(255 250 238 / 90%);
+	}
+	:global(html[data-theme="light"]) :global(main.site-main.arcade-page) { --arcade-ivory: #352716; }
+	:global(html[data-theme="light"]) :global(main.site-main.arcade-page)::before { opacity: 0.04; }
+	:global(html[data-theme="light"]) :global(main.site-main.arcade-page)::after {
+		background: radial-gradient(ellipse at center, rgb(250 240 220 / 76%), rgb(240 220 180 / 68%)), url("/images/scenes/arcade-bg.jpg") center / cover;
+		filter: saturate(1.2) blur(10px);
+	}
+	:global(html[data-theme="light"]) :global(main.site-main.arcade-page .arcade-heading__eyebrow) { color: #302314; text-shadow: 0 1px 1px rgb(255 248 231 / 90%); }
+	:global(html[data-theme="light"]) :global(main.site-main.arcade-page .arcade-heading h1) { color: #2b2115; text-shadow: 0 1px 2px rgb(255 248 231 / 90%); }
+	:global(html[data-theme="light"]) :global(main.site-main.arcade-page .arcade-heading > p:last-child),
+	:global(html[data-theme="light"]) :global(main.site-main.arcade-page .arcade-heading > .arcade-heading__note) { color: #302314; text-shadow: 0 1px 1px rgb(255 248 231 / 90%); }
 	:global(html.reduce-motion-active) .game-card { animation: none; }
 	@media (prefers-reduced-motion: reduce) {
 		.game-card { animation: none; }

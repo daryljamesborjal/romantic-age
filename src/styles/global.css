@@ -219,7 +219,7 @@ body.arcade-shell {
 	display: flex;
 	min-height: 100vh;
 	flex-direction: column;
-	background: linear-gradient(rgb(8 7 7 / 78%), rgb(11 8 7 / 88%)), url("/images/scenes/arcade-bg.jpg") center / cover fixed;
+	background: #100e0c;
 }
 
 body.arcade-shell > .site-main.arcade-page {
@@ -343,9 +343,18 @@ html[data-theme="light"] .site-header .site-name {
 	text-shadow: none;
 }
 
+html .site-header[data-dark-hero="true"]:not(.is-scrolled) {
+	background: linear-gradient(180deg, rgb(8 7 6 / 72%), rgb(8 7 6 / 34%) 68%, transparent);
+}
+
+.site-header[data-dark-hero="true"]:not(.is-scrolled) .site-name {
+	color: #f2ead8;
+	text-shadow: 0 1px 4px rgb(0 0 0 / 72%);
+}
+
 html[data-theme="light"] .site-header[data-dark-hero="true"]:not(.is-scrolled) .site-name {
-	color: #fff;
-	text-shadow: 0 1px 3px rgb(0 0 0 / 42%);
+	color: #f2ead8;
+	text-shadow: 0 1px 4px rgb(0 0 0 / 72%);
 }
 
 .site-nav {

@@ -13,7 +13,7 @@ interface Props {
 const { title = "Romantic Age | Great Books Project", mainClass = "", description = "Explore the Romantic Age through Edgar Allan Poe's 'Annabel Lee' and 'The Cask of Amontillado', and William Wordsworth's 'I Wandered Lonely as a Cloud'. A Great Books project." } = Astro.props;
 const pagePath = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const showBookArrival = ["/annabel-lee", "/cask-of-amontillado", "/daffodils"].includes(pagePath);
-const headerOverDarkHero = ["/", "/romantic-age"].includes(pagePath);
+const headerOverDarkHero = ["/", "/romantic-age", "/arcade", "/annabel-lee", "/cask-of-amontillado", "/daffodils"].includes(pagePath);
 ---
 
 <!doctype html>
@@ -80,6 +80,7 @@ const headerOverDarkHero = ["/", "/romantic-age"].includes(pagePath);
 					<p class="site-drawer__group-title">Main</p>
 					<a class="site-drawer__link" href="/" aria-current={pagePath === "/" ? "page" : undefined}>Home</a>
 					<a class="site-drawer__link" href="/romantic-age" aria-current={pagePath === "/romantic-age" ? "page" : undefined}>The Age</a>
+					<a class="site-drawer__link" href="/arcade" aria-current={pagePath === "/arcade" ? "page" : undefined}>The Arcade</a>
 					<a class="site-drawer__link" href="/about" aria-current={pagePath === "/about" ? "page" : undefined}>About</a>
 				</div>
 				<div class="site-drawer__group">
