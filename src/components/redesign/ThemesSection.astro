@@ -1,0 +1,175 @@
+---
+interface ThemeItem {
+	label?: string;
+	text: string;
+}
+
+interface Props {
+	workId: string;
+	items: ThemeItem[];
+	motif?: { label?: string; text: string };
+}
+
+const { workId, items = [], motif } = Astro.props;
+const keywordsByWork: Record<string, string[]> = {
+	"daffodils": ["NATURE", "MEMORY", "SOLITUDE", "HARMONY"],
+	"annabel-lee": ["LOVE", "GRIEF", "INJUSTICE", "DEVOTION", "SEPARATION"],
+	"cask-of-amontillado": ["REVENGE", "PRIDE", "DECEPTION", "DARKNESS", "WINE"],
+};
+const keywords = keywordsByWork[workId] || [];
+const renderInline = (text = "") => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<em>$1</em>");
+const motifLabel = motif?.label || "";
+const motifWord = motifLabel.toLowerCase().includes("key recurring motif")
+	? motifLabel.split(/[—–-]/).pop()?.trim() || "MOTIF"
+	: motifLabel.replace(/\s+as\s+motif/i, "").trim() || "MOTIF";
+---
+
+<div class={`rd-themes rd-themes--${workId}`} data-themes>
+	<div class="rd-themes__feature">
+		<div class="rd-themes__frame" aria-hidden="true">
+			<div class="rd-themes__keyword-list">
+				{items.map((_, index) => <span class={`rd-themes__keyword${(keywords[index] || "THEME").length >= 9 ? " rd-themes__keyword--long" : ""}`} data-theme-keyword={index}>{(keywords[index] || "THEME").split("").map((letter) => <span>{letter}</span>)}</span>)}
+			</div>
+			<svg class="rd-themes__art" viewBox="0 0 180 140" fill="none" aria-hidden="true">
+				{workId === "daffodils" && <g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 137c10-38 16-70 15-105M59 138c-4-39-2-75 8-119M95 139c7-36 12-72 8-111M128 139c-4-35-1-68 10-97"/><path d="M39 89c-22-12-29-4-28 13 14 4 24 1 28-13ZM62 74c22-17 31-10 31 7-14 8-24 6-31-7ZM99 98c-20-16-29-8-28 9 13 7 23 4 28-9ZM137 75c-20-17-29-9-27 8 14 7 24 3 27-8Z"/><g fill="currentColor"><circle cx="39" cy="26" r="8"/><circle cx="67" cy="17" r="8"/><circle cx="104" cy="28" r="8"/><circle cx="138" cy="40" r="8"/></g><g fill="var(--bg-color, #fff)"><circle cx="39" cy="26" r="3"/><circle cx="67" cy="17" r="3"/><circle cx="104" cy="28" r="3"/><circle cx="138" cy="40" r="3"/></g></g>}
+				{workId === "annabel-lee" && <g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M119 25a44 44 0 1 0 36 68 44 44 0 0 1-36-68Z"/><path d="m48 35 3 9 9 3-9 3-3 9-3-9-9-3 9-3 3-9ZM82 14l2 6 6 2-6 2-2 6-2-6-6-2 6-2 2-6ZM35 73l2 6 6 2-6 2-2 6-2-6-6-2 6-2 2-6Z"/></g>}
+				{workId === "cask-of-amontillado" && <g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M61 18h58l-7 49c-2 14-11 22-22 22S70 81 68 67l-7-49Z"/><path d="M68 40h44M90 89v24M74 115h32M68 126h45"/><path d="M42 34h9M129 57h10M49 84h8M129 100h8"/></g>}
+			</svg>
+		</div>
+		<div class="rd-themes__story">
+			<div class="rd-themes__panels">
+				{items.map((item, index) => <article class="rd-themes__panel" data-theme-panel={index} role="tabpanel" id={`theme-panel-${workId}-${index}`} aria-labelledby={`theme-tab-${workId}-${index}`}>
+					<h3>{item.label}</h3>
+					<p class="rd-themes__built"><span class="rd-themes__eyebrow">Built from</span><span set:html={renderInline(item.text)} /></p>
+				</article>)}
+			</div>
+			<div class="rd-themes__controls" data-theme-controls hidden>
+				<div class="rd-themes__tabs" role="tablist" aria-label="Themes">
+					{items.map((_, index) => <button type="button" role="tab" id={`theme-tab-${workId}-${index}`} aria-controls={`theme-panel-${workId}-${index}`} aria-selected={index === 0 ? "true" : "false"} tabindex={index === 0 ? 0 : -1} data-theme-tab={index}>{String(index + 1).padStart(2, "0")}</button>)}
+				</div>
+				<div class="rd-themes__arrows">
+					<button type="button" data-theme-prev aria-label="Previous theme"><span aria-hidden="true">←</span></button>
+					<button type="button" data-theme-next aria-label="Next theme"><span aria-hidden="true">→</span></button>
+				</div>
+			</div>
+		</div>
+	</div>
+	{motif && <aside class={`rd-themes__motif${workId === "daffodils" ? " rd-themes__motif--sway" : ""}`}>
+		<span class="rd-themes__motif-word" aria-hidden="true">{motifWord}</span>
+		<p><span class="rd-themes__eyebrow">Recurring motif</span><span set:html={renderInline(motif.text)} /></p>
+	</aside>}
+</div>
+
+<style is:global>
+	.work-content .rd-themes { width: min(calc(100% - 2rem), 71.875rem); margin-inline: auto; padding-bottom: 5rem; color: var(--rd-ink); }
+	.work-content #themes { scroll-margin-top: 10rem; }
+	.work-content .rd-themes__feature { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: start; gap: clamp(1.5rem, 4vw, 3rem); }
+	.work-content .rd-themes__frame { position: relative; display: grid; aspect-ratio: 16 / 10; min-width: 0; overflow: hidden; padding: .5rem; background: linear-gradient(140deg, var(--rd-accent), var(--rd-accent-2)); }
+	.work-content .rd-themes__keyword-list { container-type: inline-size; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 1rem; overflow: hidden; background: var(--bg-color); }
+	.work-content .rd-themes__keyword { display: none; max-width: 100%; color: var(--rd-ink); font: 600 clamp(2rem, 14cqi, 6rem)/1 var(--rd-font-display); letter-spacing: .015em; white-space: nowrap; }
+	.work-content .rd-themes__keyword--long { font-size: clamp(2rem, 10cqi, 6rem); }
+	.work-content .rd-themes__keyword-list > .rd-themes__keyword span { display: inline; }
+	.work-content .rd-themes__art { position: absolute; z-index: 2; left: 1rem; bottom: 1rem; width: min(22%, 10rem); max-height: 38%; height: auto; color: var(--rd-accent-2); filter: drop-shadow(0 .4rem .4rem color-mix(in srgb, var(--bg-color), transparent 25%)); }
+	.work-content .rd-themes__story { min-width: 0; }
+	.work-content .rd-themes__panels { min-height: 0; }
+	.work-content .rd-themes__panel { padding-block: .15rem 1rem; border-bottom: 1px solid var(--rd-line); }
+	.work-content .rd-themes__panel + .rd-themes__panel { margin-top: 1.25rem; }
+	.work-content .rd-themes__panel h3 { max-width: 18ch; margin: 0 0 1.4rem; color: var(--rd-ink); font: 600 var(--rd-fs-h3)/1.05 var(--rd-font-display); text-wrap: balance; }
+	.work-content .rd-themes__built { display: grid; gap: .55rem; max-width: var(--rd-measure); margin: 0; color: var(--rd-ink); font: 400 var(--rd-fs-body)/1.7 var(--rd-font-body); }
+	.work-content .rd-themes__eyebrow { display: block; color: var(--rd-accent); font: 700 var(--rd-fs-eyebrow)/1.5 var(--rd-font-ui); letter-spacing: .2em; text-transform: uppercase; }
+	.work-content .rd-themes__controls { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.3rem; }
+	.work-content .rd-themes__controls[hidden] { display: none; }
+	.work-content .rd-themes__tabs, .work-content .rd-themes__arrows { display: flex; align-items: center; gap: .5rem; }
+	.work-content .rd-themes__controls button { min-width: 2.75rem; min-height: 2.75rem; padding: .4rem .6rem; border: 1px solid var(--rd-line); border-radius: 0; background: transparent; color: var(--rd-ink); font: 600 .8rem/1 var(--rd-font-ui); cursor: pointer; }
+	.work-content .rd-themes__controls button[aria-selected="true"] { border-color: var(--rd-accent); color: var(--rd-accent); }
+	.work-content .rd-themes__controls button:focus-visible { outline: 3px solid var(--rd-accent); outline-offset: 3px; }
+	.work-content .rd-themes.is-enhanced .rd-themes__panel { display: none; min-height: 0; opacity: 0; transition: opacity 220ms ease; }
+	.work-content .rd-themes.is-enhanced .rd-themes__panel.is-active { display: block; opacity: 1; animation: rd-theme-fade 220ms ease both; }
+	.work-content .rd-themes.is-enhanced .rd-themes__panel + .rd-themes__panel { margin-top: 0; }
+	.work-content .rd-themes.is-enhanced .rd-themes__keyword { display: none; }
+	.work-content .rd-themes.is-enhanced .rd-themes__keyword.is-active { display: block; }
+	.work-content .rd-themes.is-enhanced .rd-themes__keyword.is-active span { animation: rd-theme-letter-in 360ms ease both; animation-delay: calc(var(--letter-index) * 45ms); }
+	.work-content .rd-themes__motif { position: relative; isolation: isolate; display: grid; min-height: 11rem; align-items: center; margin-top: clamp(3rem, 7vw, 6rem); padding: 2rem clamp(1rem, 5vw, 4rem); overflow: hidden; border-top: 1px solid var(--rd-line); border-bottom: 1px solid var(--rd-line); }
+	.work-content .rd-themes__motif-word { position: absolute; z-index: -1; left: 50%; top: 50%; width: 100%; overflow: hidden; transform: translate(-50%, -50%); color: var(--rd-accent); opacity: .10; font: 600 clamp(4rem, 17vw, 14rem)/.8 var(--rd-font-display); letter-spacing: .02em; text-align: center; text-transform: uppercase; white-space: nowrap; }
+	.work-content .rd-themes__motif p { max-width: 56rem; margin: 0 auto; color: var(--rd-ink); font: italic 500 clamp(1.25rem, 2.7vw, 2rem)/1.4 var(--rd-font-display); text-align: center; text-wrap: balance; }
+	.work-content .rd-themes__motif .rd-themes__eyebrow { margin-bottom: .55rem; font-style: normal; }
+	.work-content .rd-themes__motif--sway .rd-themes__motif-word { animation: rd-theme-sway 7s ease-in-out infinite alternate; }
+	@keyframes rd-theme-letter-in { from { opacity: 0; transform: translateY(.65em); } to { opacity: 1; transform: translateY(0); } }
+	@keyframes rd-theme-fade { from { opacity: 0; } to { opacity: 1; } }
+	@keyframes rd-theme-sway { from { transform: translate(-50%, -50%) rotate(-2deg); } to { transform: translate(-50%, -50%) rotate(2deg); } }
+	@media (max-width: 899px) {
+		.work-content .rd-themes { width: min(calc(100% - 2rem), 71.875rem); }
+		.work-content #themes-title + .work-section__body { margin-top: 1.5rem; }
+		.work-content .rd-themes__feature { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+		.work-content .rd-themes__frame { aspect-ratio: 4 / 3; }
+		.work-content .rd-themes__keyword { font-size: clamp(2rem, 14cqi, 6rem); }
+		.work-content .rd-themes__keyword--long { font-size: clamp(2rem, 10cqi, 6rem); }
+		.work-content .rd-themes__art { width: min(22%, 8rem); left: 1rem; bottom: 1rem; }
+		.work-content .rd-themes__panels, .work-content .rd-themes.is-enhanced .rd-themes__panel { min-height: 0; }
+		.work-content .rd-themes__panel h3 { font-size: clamp(2rem, 9vw, 3rem); }
+		.work-content .rd-themes__controls { flex-wrap: nowrap; gap: .5rem; }
+		.work-content .rd-themes__tabs { min-width: 0; flex: 1 1 auto; flex-wrap: nowrap; gap: .5rem; overflow-x: auto; scrollbar-width: none; }
+		.work-content .rd-themes__tabs::-webkit-scrollbar { display: none; }
+		.work-content .rd-themes__arrows { flex: 0 0 auto; gap: .5rem; margin-left: auto; }
+		.work-content .rd-themes__controls button { box-sizing: border-box; min-width: 2.5rem; width: 2.5rem; min-height: 2.5rem; height: 2.5rem; flex: 0 0 2.5rem; padding: .25rem; }
+		.work-content .rd-themes__motif { min-height: 10rem; padding-inline: .5rem; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.work-content .rd-themes *, .work-content .rd-themes *::before, .work-content .rd-themes *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+	}
+	html.reduce-motion-active .work-content .rd-themes *, html.reduce-motion-active .work-content .rd-themes *::before, html.reduce-motion-active .work-content .rd-themes *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+</style>
+
+<script>
+	const initThemeSections = () => {
+		document.querySelectorAll<HTMLElement>("[data-themes]").forEach((section) => {
+			if (section.dataset.themesInitialized === "true") return;
+			const tabs = Array.from(section.querySelectorAll<HTMLButtonElement>("[data-theme-tab]"));
+			const panels = Array.from(section.querySelectorAll<HTMLElement>("[data-theme-panel]"));
+			const keywords = Array.from(section.querySelectorAll<HTMLElement>("[data-theme-keyword]"));
+			const controls = section.querySelector<HTMLElement>("[data-theme-controls]");
+			if (!tabs.length || !controls) return;
+			section.dataset.themesInitialized = "true";
+			controls.hidden = false;
+			section.classList.add("is-enhanced");
+			let active = 0;
+			const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("reduce-motion-active");
+			const show = (index: number) => {
+				active = (index + tabs.length) % tabs.length;
+				tabs.forEach((tab, i) => {
+					const selected = i === active;
+					tab.setAttribute("aria-selected", String(selected));
+					tab.tabIndex = selected ? 0 : -1;
+					panels[i].classList.toggle("is-active", selected);
+					panels[i].hidden = !selected;
+					panels[i].inert = !selected;
+					keywords[i].classList.toggle("is-active", selected);
+					keywords[i].querySelectorAll("span").forEach((letter, letterIndex) => {
+						(letter as HTMLElement).style.setProperty("--letter-index", String(reduceMotion() ? 0 : letterIndex));
+					});
+				});
+			};
+			panels.forEach((panel) => { panel.hidden = true; panel.inert = true; });
+			tabs.forEach((tab, index) => tab.addEventListener("click", () => show(index)));
+			section.querySelector("[data-theme-prev]")?.addEventListener("click", () => show(active - 1));
+			section.querySelector("[data-theme-next]")?.addEventListener("click", () => show(active + 1));
+			section.querySelector("[role='tablist']")?.addEventListener("keydown", (event) => {
+				const key = (event as KeyboardEvent).key;
+				if (key !== "ArrowLeft" && key !== "ArrowRight" && key !== "Home" && key !== "End") return;
+				event.preventDefault();
+				const next = key === "Home" ? 0 : key === "End" ? tabs.length - 1 : active + (key === "ArrowRight" ? 1 : -1);
+				show(next);
+				tabs[active].focus();
+			});
+			let touchX = 0;
+			section.addEventListener("touchstart", (event) => { touchX = (event as TouchEvent).changedTouches[0]?.clientX || 0; }, { passive: true });
+			section.addEventListener("touchend", (event) => {
+				const endX = (event as TouchEvent).changedTouches[0]?.clientX || touchX;
+				if (Math.abs(endX - touchX) > 45) show(active + (endX < touchX ? 1 : -1));
+			}, { passive: true });
+			show(0);
+		});
+	};
+	initThemeSections();
+	document.addEventListener("astro:page-load", initThemeSections);
+</script>

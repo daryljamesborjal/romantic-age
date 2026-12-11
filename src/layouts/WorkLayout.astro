@@ -6,6 +6,8 @@ import AuthorSection from "../components/redesign/AuthorSection.astro";
 import SectionChips from "../components/shared/SectionChips.astro";
 import SectionDivider from "../components/redesign/SectionDivider.astro";
 import ContextSection from "../components/redesign/ContextSection.astro";
+import ImageCollage from "../components/redesign/ImageCollage.astro";
+import ThemesSection from "../components/redesign/ThemesSection.astro";
 
 interface Props {
 	work: any;
@@ -60,14 +62,7 @@ const artworkPrefix = work.id === "annabel-lee" ? "annabel" : work.id === "cask-
 		)}
 	</section>
 
-	<div class="work-gallery-strip" aria-label={`${work.title} gallery`}>
-		{[1, 2, 3].map((artIndex) => <img
-			src={`/images/paintings/${artworkPrefix}-art-${artIndex}.jpg`}
-			alt={`${work.title}, painting ${artIndex}`}
-			loading="lazy"
-			decoding="async"
-		/>)}
-	</div>
+	<ImageCollage title={work.title} prefix={artworkPrefix} />
 
 	<article class="work-sections" aria-label={`${work.title} study sections`}>
 		<AuthorSection work={work} portraitPath={authorImage} bio={authorBio} timeline={work.authorTimeline || []} />
@@ -91,10 +86,7 @@ const artworkPrefix = work.id === "annabel-lee" ? "annabel" : work.id === "cask-
 						<div class="work-summary__characters">{section.summaryItems.filter((item: any) => item.type === "character").map((item: any) => <article class="work-character"><span class="work-character__monogram" aria-hidden="true">{item.label.trim().charAt(0)}</span><div><h3>{item.label}</h3><p set:html={renderInline(item.text)} /></div></article>)}</div>
 						{section.summaryItems.filter((item: any) => item.type === "setting").map((item: any) => <p class="work-summary__setting"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></svg><span set:html={renderInline(item.text)} /></p>)}
 						{section.summaryItems.filter((item: any) => item.type === "plot").map((item: any) => <blockquote class="work-summary__plot-box"><span set:html={renderInline(item.text)} /></blockquote>)}
-					</div> : isThemes ? <div class="work-theme-content">
-						<div class="work-theme-grid">{section.body.flatMap((block: any) => block.type === "list" ? block.items.map((item: any) => { const label = cardLabelParts(item.label); return <article class="work-theme-tile"><h3><span>{label.title}</span>{label.explanations.map((part) => <span class="cask-card-title__explanation">{part}</span>)}</h3><p><span>Built from</span> <span set:html={renderInline(item.text)} /></p></article>; }) : [])}</div>
-						{section.body.filter((block: any) => block.type === "paragraph").map((block: any) => <p class="work-highlight-note">{block.label && <strong>{block.label}: </strong>}<span set:html={renderInline(block.text)} /></p>)}
-					</div> : isSymbols ? <div class="work-symbol-grid">{section.body.flatMap((block: any) => block.type === "list" ? block.items.map((item: any) => <article class="work-symbol"><svg class="work-symbol__icon" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+						</div> : isThemes ? <ThemesSection workId={work.id} items={section.body.flatMap((block: any) => block.type === "list" ? block.items : [])} motif={section.body.find((block: any) => block.type === "paragraph") || (section.id === "themes" && work.id === "cask-of-amontillado" ? section.body.flatMap((block: any) => block.type === "list" ? block.items : []).find((item: any) => item.label?.toLowerCase().includes("motif")) : undefined)} /> : isSymbols ? <div class="work-symbol-grid">{section.body.flatMap((block: any) => block.type === "list" ? block.items.map((item: any) => <article class="work-symbol"><svg class="work-symbol__icon" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 							{item.icon === "waves" && <><path d="M4 17c5-5 9 5 14 0s9 5 14 0 8 5 12 0"/><path d="M4 27c5-5 9 5 14 0s9 5 14 0 8 5 12 0"/><path d="M4 37c5-5 9 5 14 0s9 5 14 0 8 5 12 0"/></>}
 							{item.icon === "wind" && <><path d="M5 16h25c7 0 7-9 1-9-3 0-4 2-4 4"/><path d="M5 24h34c7 0 7 10 0 10-3 0-4-2-4-4"/><path d="M5 32h16"/></>}
 							{item.icon === "wings" && <><path d="M24 39C17 30 8 22 6 10c8 3 14 8 18 16 4-8 10-13 18-16-2 12-11 20-18 29Z"/><path d="M24 26v13M12 17l10 12M36 17 26 29"/></>}
