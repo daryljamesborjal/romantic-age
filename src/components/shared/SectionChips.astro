@@ -16,6 +16,17 @@ const { items, ariaLabel = "On this page" } = Astro.props;
 	<div class="section-chips__scroller">
 		{items.filter((item) => item.label.trim() && item.label.trim() !== "|" && item.id.trim()).map((item, index) => <a href={`#${item.id}`} aria-current={index === 0 ? "true" : undefined}>{item.label.trim()}</a>)}
 	</div>
+	<div class="section-chips__progress" aria-hidden="true"><span></span></div>
+	<div class="rd-contents-sheet" data-contents-sheet hidden>
+		<button class="rd-contents-sheet__backdrop" type="button" data-contents-close aria-label="Close contents"></button>
+		<section class="rd-contents-sheet__panel" role="dialog" aria-modal="true" aria-labelledby="rd-contents-title" tabindex="-1">
+			<div class="rd-contents-sheet__heading">
+				<h2 id="rd-contents-title">Contents</h2>
+				<button class="rd-contents-sheet__close" type="button" data-contents-close aria-label="Close contents">×</button>
+			</div>
+			<nav class="rd-contents-sheet__links" aria-label="Sections in this work"></nav>
+		</section>
+	</div>
 </nav>
 
 <script>
@@ -23,6 +34,7 @@ const { items, ariaLabel = "On this page" } = Astro.props;
 	const reduceMotion = () => root.classList.contains("reduce-motion-active") || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 	const siteHeader = document.querySelector<HTMLElement>(".site-header");
 	const navs = Array.from(document.querySelectorAll<HTMLElement>("[data-section-chips]"));
+	const workMain = document.querySelector<HTMLElement>(".site-main.daffodils-theme, .site-main.annabel-lee-theme, .site-main.cask-theme");
 	let hasUserScrolledPage = window.scrollY > 0;
 	window.addEventListener("scroll", () => {
 		if (window.scrollY > 0) hasUserScrolledPage = true;
@@ -43,6 +55,23 @@ const { items, ariaLabel = "On this page" } = Astro.props;
 		if (!scroller || !links.length) continue;
 		let activeLink = links.find((link) => link.getAttribute("aria-current") === "true") || links[0];
 		scroller.scrollLeft = 0;
+		const progressValue = nav.querySelector<HTMLElement>(".section-chips__progress span");
+		const syncProgress = () => {
+			const pageHeight = document.documentElement.scrollHeight - window.innerHeight;
+			const progress = pageHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / pageHeight)) : 0;
+			if (progressValue) progressValue.style.transform = `scaleX(${progress})`;
+		};
+		window.addEventListener("scroll", syncProgress, { passive: true });
+		window.addEventListener("resize", syncProgress, { passive: true });
+		syncProgress();
+
+		function navigateTo(link: HTMLAnchorElement) {
+			const target = document.querySelector<HTMLElement>(link.hash);
+			if (!target) return false;
+			target.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
+			history.replaceState(null, "", link.hash);
+			return true;
+		}
 
 		function syncFades() {
 			const maxScroll = scroller.scrollWidth - scroller.clientWidth;
@@ -66,12 +95,77 @@ const { items, ariaLabel = "On this page" } = Astro.props;
 		}
 
 		links.forEach((link) => link.addEventListener("click", (event) => {
-			const target = document.querySelector<HTMLElement>(link.hash);
-			if (!target) return;
+			if (!document.querySelector<HTMLElement>(link.hash)) return;
 			event.preventDefault();
-			target.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
-			history.replaceState(null, "", link.hash);
+			navigateTo(link);
 		}));
+
+		if (workMain) {
+			const fabStack = document.querySelector<HTMLElement>(".rd-fab-stack");
+			const sheet = nav.querySelector<HTMLElement>("[data-contents-sheet]");
+			const dialog = sheet?.querySelector<HTMLElement>("[role='dialog']");
+			const sheetLinks = sheet?.querySelector<HTMLElement>(".rd-contents-sheet__links");
+			if (fabStack && sheet && dialog && sheetLinks) {
+				fabStack.removeAttribute("aria-hidden");
+				const workTokens = getComputedStyle(nav);
+				sheet.style.setProperty("--rd-accent", workTokens.getPropertyValue("--rd-accent").trim());
+				sheet.style.setProperty("--bg-color", workTokens.getPropertyValue("--work-paper").trim());
+				sheet.style.setProperty("--text-color", workTokens.getPropertyValue("--work-text").trim());
+				sheet.style.setProperty("--border-color", workTokens.getPropertyValue("--work-border").trim());
+				document.body.append(sheet);
+				const trigger = document.createElement("button");
+				trigger.className = "rd-contents-trigger";
+				trigger.type = "button";
+				trigger.textContent = "Contents";
+				trigger.setAttribute("aria-expanded", "false");
+				trigger.setAttribute("aria-controls", "rd-contents-panel");
+				dialog.id = "rd-contents-panel";
+				fabStack.insertBefore(trigger, fabStack.firstChild);
+				for (const [index, link] of links.entries()) {
+					const labelById: Record<string, string> = {
+						text: "The Text", author: workMain.classList.contains("cask-theme") ? "The Author" : "The Poet",
+						context: "The World", summary: "The Story", analysis: "Close Reading",
+						themes: "Big Ideas", symbols: "Signs", conventions: "Craft", resonance: "Echoes", references: "Sources",
+					};
+					const row = document.createElement("a");
+					row.href = link.hash;
+					row.className = "rd-contents-sheet__link";
+					row.innerHTML = `<span class="rd-contents-sheet__number">${String(index + 1).padStart(2, "0")}</span><span>${labelById[link.hash.slice(1)] || link.textContent?.trim() || "Section"}</span>`;
+					sheetLinks.append(row);
+				}
+				const closeButtons = Array.from(sheet.querySelectorAll<HTMLButtonElement>("[data-contents-close]"));
+				const closeSheet = () => {
+					if (sheet.hidden) return;
+					sheet.hidden = true;
+					trigger.setAttribute("aria-expanded", "false");
+					fabStack.removeAttribute("aria-hidden");
+					document.body.style.removeProperty("overflow");
+					trigger.focus();
+				};
+				const openSheet = () => {
+					sheet.hidden = false;
+					trigger.setAttribute("aria-expanded", "true");
+					fabStack.setAttribute("aria-hidden", "true");
+					document.body.style.overflow = "hidden";
+					sheetLinks.querySelector<HTMLElement>("a")?.focus();
+				};
+				trigger.addEventListener("click", openSheet);
+				closeButtons.forEach((button) => button.addEventListener("click", closeSheet));
+				sheetLinks.querySelectorAll<HTMLAnchorElement>("a").forEach((menuLink, index) => menuLink.addEventListener("click", (event) => {
+					event.preventDefault();
+					if (navigateTo(links[index])) closeSheet();
+				}));
+				sheet.addEventListener("keydown", (event) => {
+					if (event.key === "Escape") { event.preventDefault(); closeSheet(); return; }
+					if (event.key !== "Tab") return;
+					const focusables = Array.from(dialog.querySelectorAll<HTMLElement>("a[href], button:not([disabled])"));
+					const first = focusables[0];
+					const last = focusables[focusables.length - 1];
+					if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+					else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+				});
+			}
+		}
 
 		const targets = links.map((link) => {
 			const section = document.querySelector<HTMLElement>(link.hash);

@@ -210,7 +210,8 @@ html[data-theme="light"] .sr-paper {
 	.sr-poem {
 		width: auto;
 		max-width: 100%;
-		font-size: 0.98rem;
+		font-size: 1rem;
+		line-height: 1.75;
 		text-wrap: balance;
 	}
 
