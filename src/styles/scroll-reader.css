@@ -231,3 +231,8 @@ html[data-theme="light"] .sr-paper {
 		transition: none;
 	}
 }
+
+html.reduce-motion-active .sr-reveal,
+html.reduce-motion-active .sr-btn {
+	transition: none !important;
+}

@@ -2624,6 +2624,100 @@ html[data-theme="light"] .cask-hero__author {
 	text-shadow: 0 1px 1px rgb(255 255 255 / 55%);
 }
 
+.rd-fab-stack {
+	--rd-accent: var(--color-accent);
+	position: fixed;
+	right: calc(1rem + env(safe-area-inset-right, 0px));
+	bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+	z-index: 900;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	visibility: hidden;
+	opacity: 0;
+	transform: translateY(0.65rem);
+	transition: opacity 220ms ease, transform 220ms ease, visibility 0s linear 220ms;
+	pointer-events: none;
+}
+
+.rd-fab-stack.is-visible {
+	visibility: visible;
+	opacity: 1;
+	transform: translateY(0);
+	transition: opacity 220ms ease, transform 220ms ease, visibility 0s;
+	pointer-events: auto;
+}
+
+.site-main.daffodils-theme ~ .rd-fab-stack { --rd-accent: var(--daff-green); }
+.site-main.annabel-lee-theme ~ .rd-fab-stack { --rd-accent: var(--al-silver); }
+.site-main.cask-theme ~ .rd-fab-stack { --rd-accent: var(--cask-gold); }
+
+.rd-back-to-top {
+	position: relative;
+	display: grid;
+	width: 48px;
+	height: 48px;
+	place-items: center;
+	padding: 0;
+	border: 1px solid color-mix(in srgb, var(--rd-accent) 44%, var(--border-color));
+	border-radius: 50%;
+	background: color-mix(in srgb, var(--bg-color) 90%, transparent);
+	box-shadow: 0 0.4rem 1.4rem rgb(0 0 0 / 22%);
+	color: var(--rd-accent);
+	cursor: pointer;
+	backdrop-filter: blur(12px);
+	-webkit-backdrop-filter: blur(12px);
+}
+
+.rd-back-to-top:hover {
+	background: color-mix(in srgb, var(--rd-accent) 12%, var(--bg-color));
+}
+
+.rd-back-to-top:focus-visible {
+	outline: 3px solid var(--rd-accent);
+	outline-offset: 4px;
+}
+
+.rd-back-to-top__progress {
+	position: absolute;
+	inset: 0;
+	width: 48px;
+	height: 48px;
+	overflow: visible;
+	transform: rotate(-90deg);
+	pointer-events: none;
+}
+
+.rd-back-to-top__track,
+.rd-back-to-top__value {
+	fill: none;
+	stroke: currentColor;
+	stroke-linecap: round;
+}
+
+.rd-back-to-top__track { stroke-width: 1; opacity: 0.24; }
+.rd-back-to-top__value { stroke-width: 1.75; stroke-dasharray: 131.947; stroke-dashoffset: 131.947; }
+
+.rd-back-to-top__arrow {
+	width: 18px;
+	height: 18px;
+	fill: none;
+	stroke: currentColor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 1.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.rd-fab-stack { transition: none; }
+}
+
+html.reduce-motion-active .rd-fab-stack { transition: none; }
+
+@media print {
+	.rd-fab-stack { display: none !important; }
+}
+
 @media (max-width: 48rem) {
 	:root .annabel-hero,
 	:root .cask-hero,

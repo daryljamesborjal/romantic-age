@@ -104,7 +104,7 @@ const showBookArrival = ["/annabel-lee", "/cask-of-amontillado", "/daffodils"].i
 			</button>
 		</aside>
 
-		<main id="main-content" class:list={["site-main", mainClass]}>
+		<main id="main-content" class:list={["site-main", mainClass]} tabindex="-1">
 			<slot />
 		</main>
 
@@ -122,6 +122,18 @@ const showBookArrival = ["/annabel-lee", "/cask-of-amontillado", "/daffodils"].i
 				</button>
 			</div>
 		</footer>
+
+		<div class="rd-fab-stack" aria-hidden="true">
+			<button class="rd-back-to-top" id="back-to-top" type="button" aria-label="Back to top" tabindex="-1">
+				<svg class="rd-back-to-top__progress" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+					<circle class="rd-back-to-top__track" cx="24" cy="24" r="21" />
+					<circle class="rd-back-to-top__value" cx="24" cy="24" r="21" />
+				</svg>
+				<svg class="rd-back-to-top__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+					<path d="M12 19V5m-6 6 6-6 6 6" />
+				</svg>
+			</button>
+		</div>
 
 		<script>
 			const arrivalWash = document.querySelector<HTMLElement>("#book-arrival-wash");
@@ -239,6 +251,81 @@ const showBookArrival = ["/annabel-lee", "/cask-of-amontillado", "/daffodils"].i
 				},
 				{ passive: true },
 			);
+
+		// Keep the floating return control in sync with page progress and overlays.
+		const fabStack = document.querySelector<HTMLElement>(".rd-fab-stack");
+		const backToTop = document.querySelector<HTMLButtonElement>("#back-to-top");
+		const mainContent = document.querySelector<HTMLElement>("#main-content");
+		const siteDrawer = document.querySelector<HTMLElement>("#site-drawer");
+		const gameModal = document.querySelector<HTMLElement>("#game-modal");
+		const footerMotionToggle = document.querySelector<HTMLElement>("#motion-toggle");
+		const progressCircle = document.querySelector<SVGCircleElement>(".rd-back-to-top__value");
+		const progressCircumference = 2 * Math.PI * 21;
+		let fabUpdateQueued = false;
+
+		const updateFabState = () => {
+			if (!fabStack || !backToTop) return;
+			const scrollableDistance = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+			const progress = scrollableDistance > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollableDistance)) : 0;
+			if (progressCircle) progressCircle.style.strokeDashoffset = String(progressCircumference * (1 - progress));
+
+			const fabBounds = fabStack.getBoundingClientRect();
+			const footerBounds = footerMotionToggle?.getBoundingClientRect();
+			const overlapsMotionToggle = Boolean(footerBounds &&
+				fabBounds.left < footerBounds.right + 8 && fabBounds.right > footerBounds.left - 8 &&
+				fabBounds.top < footerBounds.bottom + 8 && fabBounds.bottom > footerBounds.top - 8);
+			const menuIsOpen = siteDrawer?.classList.contains("is-open") || siteDrawer?.getAttribute("aria-hidden") === "false";
+			const gameIsOpen = document.body.classList.contains("game-modal-open") ||
+				document.body.classList.contains("is-playing-game") || gameModal?.classList.contains("is-open");
+			const shouldShow = window.scrollY > window.innerHeight * 1.5 && !menuIsOpen && !gameIsOpen && !overlapsMotionToggle;
+
+			fabStack.classList.toggle("is-visible", shouldShow);
+			fabStack.setAttribute("aria-hidden", String(!shouldShow));
+			backToTop.tabIndex = shouldShow ? 0 : -1;
+		};
+
+		const scheduleFabUpdate = () => {
+			if (fabUpdateQueued) return;
+			fabUpdateQueued = true;
+			window.requestAnimationFrame(() => {
+				fabUpdateQueued = false;
+				updateFabState();
+			});
+		};
+
+		window.addEventListener("scroll", scheduleFabUpdate, { passive: true });
+		window.addEventListener("resize", scheduleFabUpdate, { passive: true });
+		window.addEventListener("load", scheduleFabUpdate, { once: true });
+		const fabStateObserver = new MutationObserver(scheduleFabUpdate);
+		fabStateObserver.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+		if (siteDrawer) fabStateObserver.observe(siteDrawer, { attributes: true, attributeFilter: ["class", "aria-hidden"] });
+		if (gameModal) fabStateObserver.observe(gameModal, { attributes: true, attributeFilter: ["class"] });
+		updateFabState();
+
+		const prefersReducedMotion = () => reducedMotionQuery.matches || motionRoot.classList.contains("reduce-motion-active");
+		const waitForPageScroll = () => new Promise<void>((resolve) => {
+			let idleTimer = 0;
+			let maxTimer = 0;
+			const finish = () => {
+				window.clearTimeout(idleTimer);
+				window.clearTimeout(maxTimer);
+				window.removeEventListener("scroll", onScroll);
+				resolve();
+			};
+			const onScroll = () => {
+				window.clearTimeout(idleTimer);
+				idleTimer = window.setTimeout(finish, 120);
+			};
+			window.addEventListener("scroll", onScroll, { passive: true });
+			idleTimer = window.setTimeout(finish, 160);
+			maxTimer = window.setTimeout(finish, 2200);
+		});
+
+		backToTop?.addEventListener("click", async () => {
+			window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+			if (!prefersReducedMotion()) await waitForPageScroll();
+			mainContent?.focus({ preventScroll: true });
+		});
 
 			// Pause decorative scenes while they are off-screen: their looping animations
 			// otherwise keep the main thread busy on every frame while the visitor reads.

@@ -52,14 +52,104 @@ const firstPara = paragraphs[0] ?? "";
 		const reveal = reader.querySelector<HTMLElement>(".sr-reveal");
 		if (!button || !reveal) return;
 
-		button.addEventListener("click", () => {
+		let isCollapsing = false;
+		const isReducedMotion = () =>
+			window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+			document.documentElement.classList.contains("reduce-motion-active");
+
+		const scrollTo = (top: number, behavior: ScrollBehavior) => {
+			window.scrollTo({ top: Math.max(0, top), behavior });
+		};
+
+		const waitForScrollSettle = () => new Promise<void>((resolve) => {
+			let idleTimer = 0;
+			let maxTimer = 0;
+			const finish = () => {
+				window.clearTimeout(idleTimer);
+				window.clearTimeout(maxTimer);
+				window.removeEventListener("scroll", onScroll);
+				resolve();
+			};
+			const onScroll = () => {
+				window.clearTimeout(idleTimer);
+				idleTimer = window.setTimeout(finish, 120);
+			};
+			window.addEventListener("scroll", onScroll, { passive: true });
+			idleTimer = window.setTimeout(finish, 160);
+			maxTimer = window.setTimeout(finish, 2200);
+		});
+
+		const stickyTopInset = () => {
+			const headerHeight = document.querySelector<HTMLElement>(".site-header")?.getBoundingClientRect().height ?? 0;
+			const chipsHeight = document.querySelector<HTMLElement>("[data-section-chips]")?.getBoundingClientRect().height ?? 0;
+			return headerHeight + chipsHeight + 12;
+		};
+
+		const updateExpandedState = (expanded: boolean) => {
+			reader.classList.toggle("is-open", expanded);
+			button.setAttribute("aria-expanded", String(expanded));
+			button.setAttribute("aria-label", `${expanded ? "Roll up" : "Unroll full"} ${reader.dataset.kind ?? "text"}`);
+			reveal.setAttribute("aria-hidden", String(!expanded));
+			reveal.toggleAttribute("inert", !expanded);
+		};
+
+		const scrollEndIntoView = async () => {
+			const behavior: ScrollBehavior = isReducedMotion() ? "auto" : "smooth";
+			const endY = reveal.getBoundingClientRect().bottom + window.scrollY;
+			const visibleTop = stickyTopInset();
+			const middleOfViewport = visibleTop + (window.innerHeight - visibleTop) * 0.52;
+			scrollTo(endY - middleOfViewport, behavior);
+			if (behavior === "smooth") await waitForScrollSettle();
+		};
+
+		const scrollCollapsedReaderIntoView = async () => {
+			const behavior: ScrollBehavior = isReducedMotion() ? "auto" : "smooth";
+			const readerTop = reader.getBoundingClientRect().top + window.scrollY;
+			scrollTo(readerTop - stickyTopInset(), behavior);
+			if (behavior === "smooth") await waitForScrollSettle();
+		};
+
+		const waitForCollapse = () => new Promise<void>((resolve) => {
+			let timeout = 0;
+			const finish = () => {
+				window.clearTimeout(timeout);
+				reveal.removeEventListener("transitionend", onTransitionEnd);
+				resolve();
+			};
+			const onTransitionEnd = (event: TransitionEvent) => {
+				if (event.target === reveal && event.propertyName === "grid-template-rows") finish();
+			};
+			reveal.addEventListener("transitionend", onTransitionEnd);
+			timeout = window.setTimeout(finish, 500);
+		});
+
+		button.addEventListener("click", async () => {
+			if (isCollapsing) return;
 			const isOpen = button.getAttribute("aria-expanded") === "true";
-			const nextOpen = !isOpen;
-			reader.classList.toggle("is-open", nextOpen);
-			button.setAttribute("aria-expanded", String(nextOpen));
-			button.setAttribute("aria-label", `${nextOpen ? "Roll up" : "Unroll full"} ${reader.dataset.kind ?? "text"}`);
-			reveal.setAttribute("aria-hidden", String(!nextOpen));
-			reveal.toggleAttribute("inert", !nextOpen);
+			if (!isOpen) {
+				updateExpandedState(true);
+				return;
+			}
+
+			isCollapsing = true;
+			button.disabled = true;
+			button.setAttribute("aria-busy", "true");
+
+			if (isReducedMotion()) {
+				updateExpandedState(false);
+				await scrollCollapsedReaderIntoView();
+			} else {
+				await scrollEndIntoView();
+				const collapseFinished = isReducedMotion() ? null : waitForCollapse();
+				updateExpandedState(false);
+				if (collapseFinished && !isReducedMotion()) await collapseFinished;
+				await scrollCollapsedReaderIntoView();
+			}
+
+			button.disabled = false;
+			button.removeAttribute("aria-busy");
+			button.focus({ preventScroll: true });
+			isCollapsing = false;
 		});
 	});
 </script>
