@@ -1,6 +1,7 @@
 ---
 // Shared page shell. Individual routes provide a document title and page content.
 import "../styles/global.css";
+import "../styles/redesign/tokens.css";
 import ThemeToggle from "../components/shared/ThemeToggle.astro";
 
 interface Props {
@@ -25,6 +26,9 @@ const showBookArrival = ["/annabel-lee", "/cask-of-amontillado", "/daffodils"].i
 		<meta property="og:title" content="Romantic Age - Literature Project" />
 		<meta property="og:description" content="An interactive exploration of Romantic Age literature." />
 		<meta property="og:type" content="website" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Lora:ital,wght@0,400;0,600;1,400&family=Manrope:wght@500;700&display=swap" rel="stylesheet" />
 		<title>{title}</title>
 		<!-- Apply the saved or system theme before the page paints to avoid a flash. -->
 		<script is:inline>

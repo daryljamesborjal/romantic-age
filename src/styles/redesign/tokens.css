@@ -1,0 +1,215 @@
+:root {
+	--rd-font-display: "Cormorant Garamond", Georgia, serif;
+	--rd-font-body: "Lora", Georgia, serif;
+	--rd-font-ui: "Manrope", system-ui, sans-serif;
+	--rd-fs-eyebrow: .75rem;
+	--rd-fs-body: clamp(1rem, .95rem + .3vw, 1.125rem);
+	--rd-fs-lead: clamp(1.15rem, 1rem + .6vw, 1.4rem);
+	--rd-fs-h3: clamp(1.4rem, 1.1rem + 1vw, 2rem);
+	--rd-fs-h2: clamp(2.4rem, 1.6rem + 3.5vw, 4.5rem);
+	--rd-fs-giant: clamp(6rem, 3rem + 14vw, 16rem);
+	--rd-measure: 62ch;
+}
+
+.daffodils-theme .work-content {
+	--rd-accent: var(--work-accent);
+	--rd-accent-2: var(--daff-flower);
+	--rd-ink: var(--work-text);
+	--rd-muted: var(--work-muted);
+	--rd-line: var(--work-border);
+	--rd-bg: var(--daff-background);
+	--rd-bg-2: var(--work-paper);
+}
+
+.annabel-lee-theme .work-content {
+	--rd-accent: var(--work-accent);
+	--rd-accent-2: var(--al-silver);
+	--rd-ink: var(--work-text);
+	--rd-muted: var(--work-muted);
+	--rd-line: var(--work-border);
+	--rd-bg: var(--al-background);
+	--rd-bg-2: var(--al-panel-alt);
+}
+
+.cask-theme .work-content {
+	--rd-font-display: "Cinzel", Georgia, serif;
+	--rd-accent: var(--work-accent);
+	--rd-accent-2: var(--cask-gold);
+	--rd-ink: var(--work-text);
+	--rd-muted: var(--work-muted);
+	--rd-line: var(--work-border);
+	--rd-bg: var(--cask-background);
+	--rd-bg-2: var(--cask-panel-alt);
+}
+
+/* The new type system is limited to the three shared work pages. */
+.work-content {
+	font-family: var(--rd-font-body);
+}
+
+.work-content p,
+.work-content li,
+.work-content blockquote,
+.work-content .timeline-text {
+	max-width: var(--rd-measure);
+	font-family: var(--rd-font-body);
+	font-size: var(--rd-fs-body);
+	line-height: 1.7;
+}
+
+.work-content .work-section h2,
+.work-content .editorial-author-text h2 {
+	font-family: var(--rd-font-display);
+	font-size: var(--rd-fs-h2);
+	font-weight: 600;
+	line-height: 1.05;
+	text-wrap: balance;
+}
+
+.work-content .work-section__eyebrow,
+.work-content .editorial-eyebrow,
+.work-content .work-item-label,
+.work-content figcaption,
+.work-content .work-sources summary,
+.work-content .sr-kicker,
+.work-content .sr-head-label,
+.work-content .sr-section-label,
+.work-content .sr-btn,
+.work-content .section-chips,
+.work-content .timeline-year {
+	font-family: var(--rd-font-ui);
+}
+
+.work-content .work-section__eyebrow,
+.work-content .editorial-eyebrow,
+.work-content .work-item-label {
+	display: block;
+	margin: 0 0 1rem;
+	color: var(--rd-accent);
+	font-size: var(--rd-fs-eyebrow);
+	font-weight: 700;
+	letter-spacing: .25em;
+	line-height: 1.5;
+	text-transform: uppercase;
+}
+
+.work-content .work-item-label {
+	margin: 0 0 .3rem;
+}
+
+.work-content .work-section__body,
+.work-content .work-section__body p,
+.work-content .editorial-author-text > p:not(.editorial-eyebrow),
+.work-content .work-conclusion,
+.work-content .work-sources ul,
+.work-content .work-summary__plot-box {
+	font-family: var(--rd-font-body);
+	font-size: var(--rd-fs-body);
+	line-height: 1.7;
+}
+
+.work-content .editorial-author-text .editorial-lead {
+	font-family: var(--rd-font-body);
+	font-size: var(--rd-fs-lead);
+}
+
+.work-content .work-section h3,
+.work-content .work-glance__item h3,
+.work-content .work-character h3,
+.work-content .work-symbol h3,
+.work-content .work-theme-tile h3,
+.work-content .work-conventions__group h3 {
+	font-family: var(--rd-font-display);
+	font-size: var(--rd-fs-h3);
+	font-weight: 600;
+}
+
+.work-content .work-glance__item p,
+.work-content .work-character p,
+.work-content .work-symbol p,
+.work-content .work-theme-tile p,
+.work-content .work-conventions li,
+.work-content .work-conventions__group p {
+	font-family: var(--rd-font-body);
+	font-size: var(--rd-fs-body);
+	line-height: 1.7;
+}
+
+.work-content .editorial-author-name {
+	margin: 0 0 1.25rem;
+}
+
+.work-content .editorial-author-text h2 {
+	margin-bottom: .35rem;
+}
+
+.work-content .work-section h2 {
+	margin-bottom: .35rem;
+}
+
+.work-content .work-section__body > ul > li,
+.work-content .work-section__body > ol > li {
+	max-width: var(--rd-measure);
+}
+
+.work-content .sr-title {
+	font-family: var(--rd-font-display);
+	font-size: var(--rd-fs-h3);
+	font-weight: 600;
+}
+
+.work-content .sr-head-label {
+	margin: .35rem 0 .65rem;
+	color: var(--rd-accent);
+	font-size: var(--rd-fs-eyebrow);
+	font-weight: 700;
+	letter-spacing: .18em;
+	text-transform: uppercase;
+}
+
+.work-content .sr-poem,
+.work-content .sr-prose p {
+	font-family: var(--rd-font-body);
+}
+
+.work-content .sr-btn,
+.work-content .work-sources summary {
+	font-weight: 700;
+}
+
+.annabel-lee-theme .annabel-hero h1,
+.daffodils-theme .daffodils-hero h1 {
+	font-family: var(--rd-font-display);
+	font-size: clamp(3rem, 6.2vw, 5.5rem);
+}
+
+.cask-theme .cask-hero h1 {
+	font-family: var(--rd-font-display);
+	font-size: clamp(2.8rem, 5.8vw, 5rem);
+}
+
+.annabel-lee-theme .annabel-hero__content,
+.cask-theme .cask-hero__content,
+.daffodils-theme .daffodils-hero__content {
+	width: min(calc(100% - 2rem), 76rem);
+}
+
+.annabel-lee-theme .annabel-hero__eyebrow,
+.cask-theme .cask-hero__eyebrow,
+.daffodils-theme .daffodils-hero__eyebrow {
+	font-family: var(--rd-font-ui);
+}
+
+.work-content .section-chips a,
+.work-content .section-chips button,
+.work-content .next-work a,
+.work-content .next-work__link {
+	font-family: var(--rd-font-ui);
+}
+
+@media (max-width: 767px) {
+	.work-content .work-section h2,
+	.work-content .editorial-author-text h2 {
+		font-size: clamp(2.2rem, 10vw, 3.2rem);
+	}
+}

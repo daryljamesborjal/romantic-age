@@ -34,6 +34,6 @@ const inlineHtml = (value: string = "") => value
 	}
 
 	return ordered
-		? <ol>{(block.items || []).map((item) => <li>{item.label ? <><strong>{item.label}:</strong> </> : null}<span set:html={inlineHtml(item.text)} /></li>)}</ol>
-		: <ul>{(block.items || []).map((item) => <li>{item.label ? <><strong>{item.label}:</strong> </> : null}<span set:html={inlineHtml(item.text)} /></li>)}</ul>;
+		? <ol>{(block.items || []).map((item) => <li>{item.label ? <span class="work-item-label">{item.label}</span> : null}<span set:html={inlineHtml(item.text)} /></li>)}</ol>
+		: <ul>{(block.items || []).map((item) => <li>{item.label ? <span class="work-item-label">{item.label}</span> : null}<span set:html={inlineHtml(item.text)} /></li>)}</ul>;
 })}

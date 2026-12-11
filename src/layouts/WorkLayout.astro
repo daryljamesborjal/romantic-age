@@ -15,10 +15,22 @@ const isPoem = Array.isArray(work.text[0]);
 const chips = [
 	{ label: isPoem ? "Poem" : "Story", id: "text" },
 	...sections.map((section: any) => ({
-		label: section.chipLabel || (section.id === "resonance" ? "Today" : section.id === "references" ? "Sources" : section.heading),
+		label: section.heading,
 		id: section.id,
 	})),
 ];
+const sectionTitles: Record<string, { displayHeading: string; eyebrow: string }> = {
+	text: { displayHeading: "01 · The Text", eyebrow: work.title },
+	author: { displayHeading: work.id === "cask-of-amontillado" ? "02 · The Author" : "02 · The Poet", eyebrow: work.author },
+	context: { displayHeading: "03 · The World", eyebrow: "Time & Era" },
+	summary: { displayHeading: "04 · The Story", eyebrow: "Summary" },
+	analysis: { displayHeading: "05 · Close Reading", eyebrow: "Analysis" },
+	themes: { displayHeading: "06 · Big Ideas", eyebrow: "Themes" },
+	symbols: { displayHeading: "07 · Signs", eyebrow: "Symbols" },
+	conventions: { displayHeading: "08 · Craft", eyebrow: "Conventions" },
+	resonance: { displayHeading: "09 · Echoes", eyebrow: "Today" },
+	references: { displayHeading: "10 · Sources", eyebrow: "Conclusion" },
+};
 const catalogIndex = works.findIndex((item) => item.id === work.id);
 const nextWork = catalogIndex < 0 ? null : works[(catalogIndex + 1) % works.length];
 const nextTheme = work.id === "annabel-lee" ? "gothic-sea" : work.id === "cask-of-amontillado" ? "gothic-catacombs" : "daffodils";
@@ -40,9 +52,9 @@ const artworkPrefix = work.id === "annabel-lee" ? "annabel" : work.id === "cask-
 
 	<section id="text" data-work-section aria-label={`${work.title} text`}>
 		{isPoem ? (
-			<ScrollReader title={work.title} author={work.author} year={work.year} kind="poem" stanzas={work.text} />
+			<ScrollReader title={work.title} author={work.author} year={work.year} kind="poem" stanzas={work.text} displayHeading={sectionTitles.text.displayHeading} eyebrow={sectionTitles.text.eyebrow} />
 		) : (
-			<ScrollReader title={work.title} author={work.author} year={work.year} kind="story" paragraphs={work.text} />
+			<ScrollReader title={work.title} author={work.author} year={work.year} kind="story" paragraphs={work.text} displayHeading={sectionTitles.text.displayHeading} eyebrow={sectionTitles.text.eyebrow} />
 		)}
 	</section>
 
@@ -65,8 +77,8 @@ const artworkPrefix = work.id === "annabel-lee" ? "annabel" : work.id === "cask-
 					<figcaption>{work.author}, {work.year}</figcaption>
 				</figure>
 				<div class="editorial-author-text">
-					<p class="editorial-eyebrow">01 · The Poet</p>
-					<h2 id="editorial-author-title">{work.author}</h2>
+				<h2 id="editorial-author-title" aria-label={authorSection?.heading || work.author}>{sectionTitles.author.displayHeading}</h2>
+				<p class="editorial-eyebrow editorial-author-name">{sectionTitles.author.eyebrow}</p>
 					<p class="editorial-lead" set:html={renderInline(authorLead)} />
 					{authorRest && <p set:html={renderInline(authorRest)} />}
 				</div>
@@ -88,7 +100,8 @@ const artworkPrefix = work.id === "annabel-lee" ? "annabel" : work.id === "cask-
 			const isSymbols = section.id === "symbols";
 			const body = isConventions ? section.body.filter((block: any) => block.type !== "list") : section.body;
 			return <section id={section.id} class="work-section" data-work-section aria-labelledby={`${section.id}-title`}>
-				<h2 id={`${section.id}-title`}>{section.heading}</h2>
+				<h2 id={`${section.id}-title`} aria-label={section.heading}>{sectionTitles[section.id]?.displayHeading || section.heading}</h2>
+				<p class="work-section__eyebrow">{sectionTitles[section.id]?.eyebrow}</p>
 				<div class="work-section__body">
 					{isContext && <div class="work-glance" aria-label="At a glance">{work.contextGlance.map((item: any) => <article class={item.label === "Movement" ? "work-glance__item work-glance__item--movement" : "work-glance__item"}><h3>{item.label}</h3><p set:html={renderInline(item.value)} /></article>)}</div>}
 					{isSummary ? <div class="work-summary">
@@ -123,7 +136,8 @@ const artworkPrefix = work.id === "annabel-lee" ? "annabel" : work.id === "cask-
 			</section>;
 		})}
 		{sourceSection && <section id="references" class="work-section work-section--sources" data-work-section aria-labelledby="references-title">
-			<h2 id="references-title">{sourceSection.heading}</h2>
+			<h2 id="references-title" aria-label={sourceSection.heading}>{sectionTitles.references.displayHeading}</h2>
+			<p class="work-section__eyebrow">{sectionTitles.references.eyebrow}</p>
 			{conclusion && <p class="work-conclusion" set:html={renderInline(conclusion)} />}
 			<details class="work-sources">
 				<summary>Show sources</summary>

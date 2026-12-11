@@ -1,7 +1,7 @@
 ---
 import "../../styles/scroll-reader.css";
 
-const { title, author, year, kind = "poem", stanzas = [], paragraphs = [] } = Astro.props;
+const { title, author, year, kind = "poem", stanzas = [], paragraphs = [], displayHeading = "The Text", eyebrow = title } = Astro.props;
 const uid = Math.random().toString(36).slice(2, 8);
 const label = kind === "story" ? "story" : "poem";
 const firstPara = paragraphs[0] ?? "";
@@ -16,8 +16,8 @@ const firstPara = paragraphs[0] ?? "";
 		<article class="sr-paper">
 			<header class="sr-head">
 				<p class="sr-kicker">{kind === "story" ? "A story by" : "A poem by"} {author}</p>
-				<p class="sr-head-label">— The Text —</p>
-				<h3 class="sr-title">{title}</h3>
+				<h3 class="sr-title" id={`sr-title-${uid}`} aria-label="The Text">{displayHeading}</h3>
+				<p class="sr-head-label">{eyebrow}</p>
 				<p class="sr-meta"><span>{year}</span><span class="sr-meta__dot" aria-hidden="true"></span><span>{kind === "story" ? "Story" : "Poem"}</span></p>
 			</header>
 			<div class="sr-reveal" id={`sr-body-${uid}`} aria-hidden="true" inert>
