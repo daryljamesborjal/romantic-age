@@ -22,10 +22,17 @@ const chips = [
 const catalogIndex = works.findIndex((item) => item.id === work.id);
 const nextWork = catalogIndex < 0 ? null : works[(catalogIndex + 1) % works.length];
 const nextTheme = work.id === "annabel-lee" ? "gothic-sea" : work.id === "cask-of-amontillado" ? "gothic-catacombs" : "daffodils";
+const authorSection = sections.find((section: any) => section.id === "author");
+const authorBio = work.authorBio || authorSection?.body.map((block: any) => block.text).filter(Boolean).join(" ") || "";
+const authorLastName = work.authorLastName || work.author.trim().split(/\s+/).at(-1) || work.author;
+const authorLead = authorBio.match(/^.*?[.!?](?=\s|$)/)?.[0] || authorBio;
+const authorRest = authorBio.slice(authorLead.length).trim();
+const authorImage = work.id === "daffodils" ? "/images/content/wordsworth.jpg" : "/images/content/poe.jpg";
 const sourceSection = sections.find((section: any) => section.id === "references");
 const conclusion = sourceSection?.body.find((block: any) => block.label === "Conclusion")?.text || "";
 const sourceList = sourceSection?.body.find((block: any) => block.type === "references")?.items || [];
 const renderInline = (text = "") => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<em>$1</em>");
+const artworkPrefix = work.id === "annabel-lee" ? "annabel" : work.id === "cask-of-amontillado" ? "cask" : "daffodils";
 ---
 
 <div class={`work-content work-content--${work.id}`}>
@@ -39,11 +46,42 @@ const renderInline = (text = "") => text.replaceAll("&", "&amp;").replaceAll("<"
 		)}
 	</section>
 
+	<div class="work-gallery-strip" aria-label={`${work.title} gallery`}>
+		{[1, 2, 3].map((artIndex) => <img
+			src={`/images/paintings/${artworkPrefix}-art-${artIndex}.jpg`}
+			alt={`${work.title}, painting ${artIndex}`}
+			loading="lazy"
+			decoding="async"
+		/>)}
+	</div>
+
 	<article class="work-sections" aria-label={`${work.title} study sections`}>
-		{sections.filter((section: any) => section.id !== "references").map((section: any) => {
+		<section class="editorial-author-section" id="author" data-work-section aria-labelledby="editorial-author-title">
+			<span class="editorial-ghost-text" aria-hidden="true">{authorLastName.toUpperCase()}</span>
+			<div class="editorial-author-grid">
+				<figure class="editorial-portrait">
+					<div class="editorial-portrait__frame" aria-hidden="true"></div>
+					<img src={authorImage} alt={`Portrait of ${work.author}`} loading="lazy" decoding="async" />
+					<figcaption>{work.author}, {work.year}</figcaption>
+				</figure>
+				<div class="editorial-author-text">
+					<p class="editorial-eyebrow">01 · The Poet</p>
+					<h2 id="editorial-author-title">{work.author}</h2>
+					<p class="editorial-lead" set:html={renderInline(authorLead)} />
+					{authorRest && <p set:html={renderInline(authorRest)} />}
+				</div>
+			</div>
+			<ol class="editorial-timeline" aria-label={`${work.author} timeline`}>
+				{work.authorTimeline.map((item: any) => <li class={String(item.year) === String(work.year) ? "is-work-year" : ""}>
+					<span class="timeline-year">{item.year}</span>
+					<span class="timeline-text" set:html={renderInline(item.text)} />
+				</li>)}
+			</ol>
+		</section>
+
+		{sections.filter((section: any) => section.id !== "author" && section.id !== "references").map((section: any) => {
 			const isConventions = section.id === "conventions";
 			const isAnalysis = section.id === "analysis";
-			const isAuthor = section.id === "author";
 			const isContext = section.id === "context";
 			const isSummary = section.id === "summary";
 			const isThemes = section.id === "themes";
@@ -52,15 +90,15 @@ const renderInline = (text = "") => text.replaceAll("&", "&amp;").replaceAll("<"
 			return <section id={section.id} class="work-section" data-work-section aria-labelledby={`${section.id}-title`}>
 				<h2 id={`${section.id}-title`}>{section.heading}</h2>
 				<div class="work-section__body">
-					{isContext && <div class="work-glance" aria-label="At a glance">{work.contextGlance.map((item: any) => <article class="work-glance__item"><h3>{item.label}</h3><p set:html={renderInline(item.value)} /></article>)}</div>}
+					{isContext && <div class="work-glance" aria-label="At a glance">{work.contextGlance.map((item: any) => <article class={item.label === "Movement" ? "work-glance__item work-glance__item--movement" : "work-glance__item"}><h3>{item.label}</h3><p set:html={renderInline(item.value)} /></article>)}</div>}
 					{isSummary ? <div class="work-summary">
 						<div class="work-summary__characters">{section.summaryItems.filter((item: any) => item.type === "character").map((item: any) => <article class="work-character"><span class="work-character__monogram" aria-hidden="true">{item.label.trim().charAt(0)}</span><div><h3>{item.label}</h3><p set:html={renderInline(item.text)} /></div></article>)}</div>
 						{section.summaryItems.filter((item: any) => item.type === "setting").map((item: any) => <p class="work-summary__setting"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></svg><span set:html={renderInline(item.text)} /></p>)}
-						{section.summaryItems.filter((item: any) => item.type === "plot").map((item: any) => <p class="work-summary__plot" set:html={renderInline(item.text)} />)}
+						{section.summaryItems.filter((item: any) => item.type === "plot").map((item: any) => <blockquote class="work-summary__plot-box"><span set:html={renderInline(item.text)} /></blockquote>)}
 					</div> : isThemes ? <div class="work-theme-content">
 						<div class="work-theme-grid">{section.body.flatMap((block: any) => block.type === "list" ? block.items.map((item: any) => <article class="work-theme-tile"><h3>{item.label}</h3><p><span>Built from</span> <span set:html={renderInline(item.text)} /></p></article>) : [])}</div>
 						{section.body.filter((block: any) => block.type === "paragraph").map((block: any) => <p class="work-highlight-note">{block.label && <strong>{block.label}: </strong>}<span set:html={renderInline(block.text)} /></p>)}
-						</div> : isSymbols ? <div class="work-symbol-grid">{section.body.flatMap((block: any) => block.type === "list" ? block.items.map((item: any) => <article class="work-symbol"><svg class="work-symbol__icon" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+					</div> : isSymbols ? <div class="work-symbol-grid">{section.body.flatMap((block: any) => block.type === "list" ? block.items.map((item: any) => <article class="work-symbol"><svg class="work-symbol__icon" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 							{item.icon === "waves" && <><path d="M4 17c5-5 9 5 14 0s9 5 14 0 8 5 12 0"/><path d="M4 27c5-5 9 5 14 0s9 5 14 0 8 5 12 0"/><path d="M4 37c5-5 9 5 14 0s9 5 14 0 8 5 12 0"/></>}
 							{item.icon === "wind" && <><path d="M5 16h25c7 0 7-9 1-9-3 0-4 2-4 4"/><path d="M5 24h34c7 0 7 10 0 10-3 0-4-2-4-4"/><path d="M5 32h16"/></>}
 							{item.icon === "wings" && <><path d="M24 39C17 30 8 22 6 10c8 3 14 8 18 16 4-8 10-13 18-16-2 12-11 20-18 29Z"/><path d="M24 26v13M12 17l10 12M36 17 26 29"/></>}
@@ -76,11 +114,7 @@ const renderInline = (text = "") => text.replaceAll("&", "&amp;").replaceAll("<"
 							{item.icon === "star" && <path d="m24 5 5.8 12 13.2 1.9-9.5 9.2L35.7 41 24 34.7 12.3 41l2.2-12.9L5 18.9 18.2 17Z"/>}
 							{item.icon === "eye" && <><path d="M4 24s7-12 20-12 20 12 20 12-7 12-20 12S4 24 4 24Z"/><circle cx="24" cy="24" r="6"/><circle cx="24" cy="24" r="2"/></>}
 							{item.icon === "couch" && <><path d="M8 27v-7a5 5 0 0 1 10 0v4h12v-4a5 5 0 0 1 10 0v7M7 26h34v13H7ZM12 39v4M36 39v4"/></>}
-						</svg><div><h3>{item.label}</h3><p set:html={renderInline(item.text)} /></div></article>) : [])}</div> : isAuthor ? <div class="work-author-layout">
-						<img class="lore-image" src={work.id === "daffodils" ? "/images/content/wordsworth.jpg" : "/images/content/poe.jpg"} alt={`Portrait of ${work.author}`} loading="lazy" decoding="async" />
-						<div class="work-author-copy"><ContentBody blocks={body} ordered={isAnalysis} /></div>
-					</div> : <ContentBody blocks={body} ordered={isAnalysis} />}
-					{isAuthor && <ol class="work-author-timeline" aria-label={`${work.author} timeline`}>{work.authorTimeline.map((item: any) => <li class={String(item.year) === String(work.year) ? "is-work-year" : ""}><strong>{item.year}</strong><span set:html={renderInline(item.text)} /></li>)}</ol>}
+					</svg><div><h3>{item.label}</h3><p set:html={renderInline(item.text)} /></div></article>) : [])}</div> : <ContentBody blocks={body} ordered={isAnalysis} />}
 					{isConventions && <div class="work-conventions">
 						<section class="work-conventions__group"><h3>Genre conventions</h3><ul>{section.conventionItems.filter((item: any) => item.type === "genre").map((item: any) => <li>{item.label && <strong>{item.label}: </strong>}<span set:html={renderInline(item.text)} /></li>)}</ul></section>
 						<section class="work-conventions__group"><h3>Drama conventions (professor's list)</h3>{section.dramaNote ? <p set:html={renderInline(section.dramaNote)} /> : <ul>{section.conventionItems.filter((item: any) => item.type === "drama").map((item: any) => <li>{item.label && <strong>{item.label}: </strong>}<span set:html={renderInline(item.text)} /></li>)}</ul>}</section>
