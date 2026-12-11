@@ -1,11 +1,10 @@
 ---
 import ContentBody from "../components/content/ContentBody.astro";
 import ScrollReader from "../components/content/ScrollReader.astro";
-import NextWork from "../components/shared/NextWork.astro";
+import WorkShelf from "../components/redesign/WorkShelf.astro";
 import SectionChips from "../components/shared/SectionChips.astro";
 import SectionDivider from "../components/redesign/SectionDivider.astro";
 import ContextSection from "../components/redesign/ContextSection.astro";
-import { works } from "../data/works.js";
 
 interface Props {
 	work: any;
@@ -33,9 +32,6 @@ const sectionTitles: Record<string, { displayHeading: string; eyebrow: string }>
 	resonance: { displayHeading: "Echoes", eyebrow: "09 · TODAY" },
 	references: { displayHeading: "Sources", eyebrow: "10 · CONCLUSION" },
 };
-const catalogIndex = works.findIndex((item) => item.id === work.id);
-const nextWork = catalogIndex < 0 ? null : works[(catalogIndex + 1) % works.length];
-const nextTheme = work.id === "annabel-lee" ? "gothic-sea" : work.id === "cask-of-amontillado" ? "gothic-catacombs" : "daffodils";
 const authorSection = sections.find((section: any) => section.id === "author");
 const authorBio = work.authorBio || authorSection?.body.map((block: any) => block.text).filter(Boolean).join(" ") || "";
 const authorLastName = work.authorLastName || work.author.trim().split(/\s+/).at(-1) || work.author;
@@ -156,7 +152,7 @@ const artworkPrefix = work.id === "annabel-lee" ? "annabel" : work.id === "cask-
 			</details>
 		</section>}
 	</article>
-	{nextWork && <NextWork title={nextWork.title} link={nextWork.href} theme={nextTheme} />}
+	<WorkShelf currentWorkId={work.id} />
 </div>
 
 

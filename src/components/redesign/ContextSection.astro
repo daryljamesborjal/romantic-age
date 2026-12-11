@@ -47,7 +47,7 @@ const flourishCount = workId === "daffodils" ? 5 : workId === "annabel-lee" ? 6 
 	</div>
 
 	<div class="rd-context-lenses">
-		<h3 class="rd-context-lenses__title">Three lenses</h3>
+		<h3 class="rd-context-lenses__title">Through different lenses</h3>
 		<div class="rd-context-lenses__grid">
 			{lenses.map((lens, index) => {
 				const excerpt = firstSentence(lens.text);
@@ -72,10 +72,10 @@ const flourishCount = workId === "daffodils" ? 5 : workId === "annabel-lee" ? 6 
 <style is:global>
 	.work-content .rd-context-section { width: min(calc(100% - 2rem), 71.875rem); margin-inline: auto; color: var(--rd-ink); }
 	.work-content #context { scroll-margin-top: 10rem; }
-	.work-content .rd-context-top { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; gap: clamp(2rem, 5vw, 5rem); }
+	.work-content .rd-context-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: start; gap: clamp(3rem, 5vw, 5rem); }
 	.work-content .rd-context-identity { position: relative; isolation: isolate; min-width: 0; padding-top: .1rem; }
 	.work-content .rd-context-eyebrow { position: relative; z-index: 1; margin: 0 0 .35rem; color: var(--rd-accent); font: 700 var(--rd-fs-eyebrow)/1.5 var(--rd-font-ui); letter-spacing: .25em; text-transform: uppercase; }
-	.work-content .rd-context-year { position: relative; z-index: 1; display: block; width: max-content; max-width: 100%; color: transparent; font: 600 var(--rd-fs-giant)/.88 var(--rd-font-display); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.04em; -webkit-text-stroke: 1.5px var(--rd-accent); }
+	.work-content .rd-context-year { position: relative; z-index: 1; display: block; width: max-content; max-width: 100%; color: transparent; font: 600 clamp(3rem, 8vw, 7rem)/.88 var(--rd-font-display); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.04em; -webkit-text-stroke: 1.5px var(--rd-accent); }
 	.work-content .rd-context-identity h2 { position: relative; z-index: 1; margin: .55rem 0 0; color: var(--rd-ink); font: 600 clamp(2rem, 3.5vw, 3.25rem)/1.05 var(--rd-font-display); letter-spacing: -.025em; text-wrap: balance; }
 	.work-content .rd-context-ledger { margin: .25rem 0 0; border-top: 1px solid var(--rd-line); }
 	.work-content .rd-context-ledger__row { display: grid; grid-template-columns: minmax(8rem, .78fr) minmax(0, 1.5fr); align-items: start; gap: 1.25rem; padding: 1.15rem 0; border-bottom: 1px solid var(--rd-line); }
@@ -83,12 +83,17 @@ const flourishCount = workId === "daffodils" ? 5 : workId === "annabel-lee" ? 6 
 	.work-content .rd-context-ledger dd { min-width: 0; margin: 0; color: var(--rd-ink); font: 400 var(--rd-fs-body)/1.55 var(--rd-font-body); overflow-wrap: anywhere; }
 	.work-content .rd-context-ledger dd p { max-width: none; margin: 0; color: inherit; font: inherit; }
 	.work-content .rd-context-lenses { margin-top: clamp(3rem, 6vw, 5rem); }
-	.work-content .rd-context-lenses__title { margin: 0 0 1.3rem; color: var(--rd-ink); font: 600 var(--rd-fs-h3)/1.15 var(--rd-font-display); }
-	.work-content .rd-context-lenses__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(1rem, 2.5vw, 2rem); row-gap: 1.75rem; }
+	.work-content .rd-context-lenses__title { margin: 0 0 1.3rem; color: var(--rd-accent); font: 700 var(--rd-fs-eyebrow)/1.5 var(--rd-font-ui); letter-spacing: .3em; text-transform: uppercase; }
+	.work-content .rd-context-lenses__grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: clamp(.5rem, 1.25vw, 1rem); row-gap: 1.75rem; }
 	.work-content .rd-context-lens { position: relative; min-width: 0; padding: .2rem clamp(.75rem, 2vw, 1.5rem) 0 0; }
+	.work-content .rd-context-lens { grid-column: span 2; }
 	.work-content .rd-context-lens:not(:nth-child(3n)) { border-right: 1px solid var(--rd-line); }
 	.work-content .rd-context-lens:nth-child(n + 4) { padding-top: 1.5rem; border-top: 1px solid var(--rd-line); }
-	.work-content .rd-context-lens__number { display: block; margin-bottom: .35rem; color: transparent; font: 600 clamp(2.5rem, 4vw, 4rem)/.95 var(--rd-font-display); font-variant-numeric: lining-nums tabular-nums; -webkit-text-stroke: 1px var(--rd-accent); }
+	.work-content .rd-context-lens:last-child { border-right: 0; }
+	.work-content .rd-context-lens:nth-child(3n + 1):last-child { grid-column: 2 / span 4; }
+	.work-content .rd-context-lens:nth-last-child(2):nth-child(3n + 1) { grid-column: 2 / span 2; }
+	.work-content .rd-context-lens:nth-last-child(2):nth-child(3n + 1) + .rd-context-lens { grid-column: 4 / span 2; }
+	.work-content .rd-context-lens__number { display: block; margin-bottom: .35rem; color: var(--rd-accent); font: 600 3rem/.95 var(--rd-font-display); font-variant-numeric: lining-nums tabular-nums; -webkit-text-stroke: 0; }
 	.work-content .rd-context-lens__label { margin: 0 0 .55rem; color: var(--rd-accent); font: 700 var(--rd-fs-eyebrow)/1.5 var(--rd-font-ui); letter-spacing: .2em; text-transform: uppercase; overflow-wrap: anywhere; }
 	.work-content .rd-context-lens__excerpt p,
 	.work-content .rd-context-lens__reveal-inner p { max-width: var(--rd-measure); margin: 0; color: var(--rd-ink); font: 400 var(--rd-fs-body)/1.7 var(--rd-font-body); }
@@ -122,7 +127,11 @@ const flourishCount = workId === "daffodils" ? 5 : workId === "annabel-lee" ? 6 
 		.work-content .rd-context-lenses__grid { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
 		.work-content .rd-context-lens,
 		.work-content .rd-context-lens:not(:nth-child(3n)),
-		.work-content .rd-context-lens:nth-child(n + 4) { padding: 1.35rem 0; border: 0; border-bottom: 1px solid var(--rd-line); }
+		.work-content .rd-context-lens:nth-child(n + 4),
+		.work-content .rd-context-lens:last-child,
+		.work-content .rd-context-lens:nth-child(3n + 1):last-child,
+		.work-content .rd-context-lens:nth-last-child(2):nth-child(3n + 1),
+		.work-content .rd-context-lens:nth-last-child(2):nth-child(3n + 1) + .rd-context-lens { grid-column: 1; padding: 1.35rem 0; border: 0; border-bottom: 1px solid var(--rd-line); }
 		.work-content .rd-context-lens:first-child { padding-top: .2rem; }
 		.work-content .rd-context-lens__number { font-size: 3rem; }
 		.work-content .rd-context-year-art { inset-inline: 0; height: 13rem; }
