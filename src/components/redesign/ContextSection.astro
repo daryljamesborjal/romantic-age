@@ -1,0 +1,159 @@
+---
+import ContentBody from "../content/ContentBody.astro";
+
+interface Props {
+	workId: string;
+	year: string | number;
+	contextGlance: Array<{ label: string; value: string; [key: string]: unknown }>;
+	blocks: Array<{ type?: string; label?: string; text?: string; items?: Array<{ label?: string; text: string; [key: string]: unknown }>; [key: string]: unknown }>;
+	headingId: string;
+	originalHeading: string;
+}
+
+const { workId, year, contextGlance = [], blocks = [], headingId, originalHeading } = Astro.props;
+const lenses = blocks.flatMap((block) => {
+	if (block.type === "list") return (block.items || []).map((item) => ({ label: item.label || "Poetic purpose", text: item.text || "" }));
+	if (block.type === "paragraph" && block.text) return [{ label: block.label || "Poetic purpose", text: block.text }];
+	if (block.text) return [{ label: block.label || "Context note", text: block.text }];
+	return (block.items || []).map((item) => ({ label: item.label || "Context note", text: item.text || "" }));
+}).filter((item) => item.text);
+
+const romanNumerals = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+const firstSentence = (text: string) => text.match(/^.*?[.!?](?:[\"'”’)]*)(?=\s|$)/s)?.[0] || text;
+const flourishCount = workId === "daffodils" ? 5 : workId === "annabel-lee" ? 6 : 7;
+---
+
+<div class="rd-context-section" data-context-section>
+	<div class="rd-context-top">
+		<div class="rd-context-identity">
+			<p class="rd-context-eyebrow">03 · The World</p>
+			<div class={`rd-context-year-art rd-context-year-art--${workId}`} aria-hidden="true">
+				{Array.from({ length: flourishCount }, () => <span class="rd-context-year-art__particle">
+					{workId === "daffodils" ? <svg viewBox="0 0 24 24"><path d="M12 2C8 7 8 13 12 18c4-5 4-11 0-16Z" /></svg> : null}
+					{workId === "annabel-lee" ? <svg viewBox="0 0 24 24"><path d="m12 1 2.4 7.3L22 11l-7.6 2.7L12 21l-2.4-7.3L2 11l7.6-2.7L12 1Z" /></svg> : null}
+					{workId === "cask-of-amontillado" ? <span class="rd-context-year-art__mote"></span> : null}
+				</span>)}
+			</div>
+			<span class="rd-context-year" role="img" aria-label={`Year ${year}`}>{year}</span>
+			<h2 id={headingId} aria-label={originalHeading}>Time &amp; Era</h2>
+		</div>
+
+		<dl class="rd-context-ledger">
+			{contextGlance.map((fact) => <div class="rd-context-ledger__row">
+				<dt>{fact.label}</dt>
+				<dd><ContentBody blocks={[{ type: "paragraph", text: fact.value }]} /></dd>
+			</div>)}
+		</dl>
+	</div>
+
+	<div class="rd-context-lenses">
+		<h3 class="rd-context-lenses__title">Three lenses</h3>
+		<div class="rd-context-lenses__grid">
+			{lenses.map((lens, index) => {
+				const excerpt = firstSentence(lens.text);
+				const continuation = lens.text.slice(excerpt.length).trimStart();
+				const revealId = `context-lens-more-${workId}-${index + 1}`;
+				return <article class="rd-context-lens" data-context-lens>
+					<span class="rd-context-lens__number" aria-hidden="true">{romanNumerals[index] || index + 1}</span>
+					<h4 class="rd-context-lens__label">{lens.label}</h4>
+					<div class="rd-context-lens__excerpt"><ContentBody blocks={[{ type: "paragraph", text: excerpt }]} /></div>
+					{continuation && <>
+						<div class="rd-context-lens__reveal" id={revealId} aria-hidden="true" inert>
+							<div class="rd-context-lens__reveal-inner"><ContentBody blocks={[{ type: "paragraph", text: continuation }]} /></div>
+						</div>
+						<button class="rd-context-lens__toggle" type="button" aria-expanded="false" aria-controls={revealId}>Read more</button>
+					</>}
+				</article>;
+			})}
+		</div>
+	</div>
+</div>
+
+<style is:global>
+	.work-content .rd-context-section { width: min(calc(100% - 2rem), 71.875rem); margin-inline: auto; color: var(--rd-ink); }
+	.work-content #context { scroll-margin-top: 10rem; }
+	.work-content .rd-context-top { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; gap: clamp(2rem, 5vw, 5rem); }
+	.work-content .rd-context-identity { position: relative; isolation: isolate; min-width: 0; padding-top: .1rem; }
+	.work-content .rd-context-eyebrow { position: relative; z-index: 1; margin: 0 0 .35rem; color: var(--rd-accent); font: 700 var(--rd-fs-eyebrow)/1.5 var(--rd-font-ui); letter-spacing: .25em; text-transform: uppercase; }
+	.work-content .rd-context-year { position: relative; z-index: 1; display: block; width: max-content; max-width: 100%; color: transparent; font: 600 var(--rd-fs-giant)/.88 var(--rd-font-display); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.04em; -webkit-text-stroke: 1.5px var(--rd-accent); }
+	.work-content .rd-context-identity h2 { position: relative; z-index: 1; margin: .55rem 0 0; color: var(--rd-ink); font: 600 clamp(2rem, 3.5vw, 3.25rem)/1.05 var(--rd-font-display); letter-spacing: -.025em; text-wrap: balance; }
+	.work-content .rd-context-ledger { margin: .25rem 0 0; border-top: 1px solid var(--rd-line); }
+	.work-content .rd-context-ledger__row { display: grid; grid-template-columns: minmax(8rem, .78fr) minmax(0, 1.5fr); align-items: start; gap: 1.25rem; padding: 1.15rem 0; border-bottom: 1px solid var(--rd-line); }
+	.work-content .rd-context-ledger dt { color: var(--rd-accent); font: 700 var(--rd-fs-eyebrow)/1.5 var(--rd-font-ui); letter-spacing: .14em; text-transform: uppercase; }
+	.work-content .rd-context-ledger dd { min-width: 0; margin: 0; color: var(--rd-ink); font: 400 var(--rd-fs-body)/1.55 var(--rd-font-body); overflow-wrap: anywhere; }
+	.work-content .rd-context-ledger dd p { max-width: none; margin: 0; color: inherit; font: inherit; }
+	.work-content .rd-context-lenses { margin-top: clamp(3rem, 6vw, 5rem); }
+	.work-content .rd-context-lenses__title { margin: 0 0 1.3rem; color: var(--rd-ink); font: 600 var(--rd-fs-h3)/1.15 var(--rd-font-display); }
+	.work-content .rd-context-lenses__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(1rem, 2.5vw, 2rem); row-gap: 1.75rem; }
+	.work-content .rd-context-lens { position: relative; min-width: 0; padding: .2rem clamp(.75rem, 2vw, 1.5rem) 0 0; }
+	.work-content .rd-context-lens:not(:nth-child(3n)) { border-right: 1px solid var(--rd-line); }
+	.work-content .rd-context-lens:nth-child(n + 4) { padding-top: 1.5rem; border-top: 1px solid var(--rd-line); }
+	.work-content .rd-context-lens__number { display: block; margin-bottom: .35rem; color: transparent; font: 600 clamp(2.5rem, 4vw, 4rem)/.95 var(--rd-font-display); font-variant-numeric: lining-nums tabular-nums; -webkit-text-stroke: 1px var(--rd-accent); }
+	.work-content .rd-context-lens__label { margin: 0 0 .55rem; color: var(--rd-accent); font: 700 var(--rd-fs-eyebrow)/1.5 var(--rd-font-ui); letter-spacing: .2em; text-transform: uppercase; overflow-wrap: anywhere; }
+	.work-content .rd-context-lens__excerpt p,
+	.work-content .rd-context-lens__reveal-inner p { max-width: var(--rd-measure); margin: 0; color: var(--rd-ink); font: 400 var(--rd-fs-body)/1.7 var(--rd-font-body); }
+	.work-content .rd-context-lens__reveal { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 320ms ease, opacity 220ms ease; }
+	.work-content .rd-context-lens__reveal-inner { min-height: 0; overflow: hidden; }
+	.work-content .rd-context-lens.is-expanded .rd-context-lens__reveal { grid-template-rows: 1fr; opacity: 1; }
+	.work-content .rd-context-lens__reveal-inner p { padding-top: .7rem; }
+	.work-content .rd-context-lens__toggle { margin-top: .8rem; padding: .2rem 0; border: 0; border-bottom: 1px solid var(--rd-line); border-radius: 0; background: transparent; color: var(--rd-accent); font: 700 var(--rd-fs-eyebrow)/1.5 var(--rd-font-ui); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+	.work-content .rd-context-lens__toggle:hover { border-color: var(--rd-accent); }
+	.work-content .rd-context-lens__toggle:focus-visible { outline: 3px solid var(--rd-accent); outline-offset: 3px; }
+	.work-content .rd-context-year-art { position: absolute; z-index: -1; inset: 1.25rem -1rem auto -1rem; height: min(25rem, 70vw); overflow: hidden; color: var(--rd-accent); opacity: .12; pointer-events: none; }
+	.work-content .rd-context-year-art__particle { position: absolute; top: 18%; left: 10%; display: block; width: clamp(1rem, 2vw, 2rem); aspect-ratio: 1; animation: rd-context-drift 9s ease-in-out infinite alternate; }
+	.work-content .rd-context-year-art__particle:nth-child(2) { top: 58%; left: 20%; animation-delay: -3s; }
+	.work-content .rd-context-year-art__particle:nth-child(3) { top: 35%; left: 48%; animation-delay: -6s; }
+	.work-content .rd-context-year-art__particle:nth-child(4) { top: 12%; left: 76%; animation-delay: -2s; }
+	.work-content .rd-context-year-art__particle:nth-child(5) { top: 75%; left: 69%; animation-delay: -5s; }
+	.work-content .rd-context-year-art__particle:nth-child(6) { top: 67%; left: 42%; animation-delay: -1s; }
+	.work-content .rd-context-year-art__particle:nth-child(7) { top: 28%; left: 88%; animation-delay: -4s; }
+	.work-content .rd-context-year-art__particle svg { display: block; width: 100%; height: 100%; fill: currentColor; stroke: currentColor; }
+	.work-content .rd-context-year-art--annabel-lee .rd-context-year-art__particle { width: clamp(.65rem, 1.2vw, 1.1rem); animation-name: rd-context-twinkle; animation-duration: 3s; }
+	.work-content .rd-context-year-art--cask-of-amontillado .rd-context-year-art__particle { width: auto; height: auto; }
+	.work-content .rd-context-year-art__mote { display: block; width: 3px; aspect-ratio: 1; border-radius: 50%; background: currentColor; }
+	@keyframes rd-context-drift { from { transform: translate3d(-.5rem, 1rem, 0) rotate(-18deg); } to { transform: translate3d(1rem, -1rem, 0) rotate(28deg); } }
+	@keyframes rd-context-twinkle { 0%, 100% { opacity: .35; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.15); } }
+	@media (max-width: 767px) {
+		.work-content .rd-context-section { width: min(calc(100% - 2rem), 71.875rem); }
+		.work-content .rd-context-top { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+		.work-content .rd-context-identity h2 { font-size: clamp(2rem, 9vw, 3rem); }
+		.work-content .rd-context-ledger__row { grid-template-columns: minmax(6.5rem, .8fr) minmax(0, 1.4fr); gap: .9rem; padding-block: 1rem; }
+		.work-content .rd-context-lenses { margin-top: 3rem; }
+		.work-content .rd-context-lenses__grid { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+		.work-content .rd-context-lens,
+		.work-content .rd-context-lens:not(:nth-child(3n)),
+		.work-content .rd-context-lens:nth-child(n + 4) { padding: 1.35rem 0; border: 0; border-bottom: 1px solid var(--rd-line); }
+		.work-content .rd-context-lens:first-child { padding-top: .2rem; }
+		.work-content .rd-context-lens__number { font-size: 3rem; }
+		.work-content .rd-context-year-art { inset-inline: 0; height: 13rem; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.work-content .rd-context-year-art { display: none; }
+		.work-content .rd-context-lens__reveal { transition: none; }
+	}
+	html.reduce-motion-active .work-content .rd-context-year-art { display: none; }
+	html.reduce-motion-active .work-content .rd-context-lens__reveal { transition: none; }
+</style>
+
+<script>
+	const initializeContextToggles = () => {
+		document.querySelectorAll<HTMLElement>("[data-context-lens]").forEach((lens) => {
+			if (lens.dataset.toggleInitialized === "true") return;
+			lens.dataset.toggleInitialized = "true";
+			const button = lens.querySelector<HTMLButtonElement>(".rd-context-lens__toggle");
+			const reveal = lens.querySelector<HTMLElement>(".rd-context-lens__reveal");
+			if (!button || !reveal) return;
+			button.addEventListener("click", () => {
+				const expanded = button.getAttribute("aria-expanded") !== "true";
+				button.setAttribute("aria-expanded", String(expanded));
+				button.textContent = expanded ? "Read less" : "Read more";
+				reveal.setAttribute("aria-hidden", String(!expanded));
+				reveal.inert = !expanded;
+				lens.classList.toggle("is-expanded", expanded);
+			});
+		});
+	};
+
+	initializeContextToggles();
+	document.addEventListener("astro:page-load", initializeContextToggles);
+</script>

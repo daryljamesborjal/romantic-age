@@ -4,6 +4,7 @@ import ScrollReader from "../components/content/ScrollReader.astro";
 import NextWork from "../components/shared/NextWork.astro";
 import SectionChips from "../components/shared/SectionChips.astro";
 import SectionDivider from "../components/redesign/SectionDivider.astro";
+import ContextSection from "../components/redesign/ContextSection.astro";
 import { works } from "../data/works.js";
 
 interface Props {
@@ -107,10 +108,12 @@ const artworkPrefix = work.id === "annabel-lee" ? "annabel" : work.id === "cask-
 			const isSymbols = section.id === "symbols";
 			const body = isConventions ? section.body.filter((block: any) => block.type !== "list") : section.body;
 			return <><section id={section.id} class="work-section" data-work-section aria-labelledby={`${section.id}-title`}>
-				<p class="work-section__eyebrow">{sectionTitles[section.id]?.eyebrow}</p>
-				<h2 id={`${section.id}-title`} aria-label={section.heading}>{sectionTitles[section.id]?.displayHeading || section.heading}</h2>
+				{!isContext && <>
+					<p class="work-section__eyebrow">{sectionTitles[section.id]?.eyebrow}</p>
+					<h2 id={`${section.id}-title`} aria-label={section.heading}>{sectionTitles[section.id]?.displayHeading || section.heading}</h2>
+				</>}
 				<div class="work-section__body">
-					{isContext && <div class="work-glance" aria-label="At a glance">{work.contextGlance.map((item: any) => <article class={item.label === "Movement" ? "work-glance__item work-glance__item--movement" : "work-glance__item"}><h3>{item.label}</h3><p set:html={renderInline(item.value)} /></article>)}</div>}
+					{isContext ? <ContextSection workId={work.id} year={work.year} contextGlance={work.contextGlance || []} blocks={section.body} headingId={`${section.id}-title`} originalHeading={section.heading} /> : <>
 					{isSummary ? <div class="work-summary">
 						<div class="work-summary__characters">{section.summaryItems.filter((item: any) => item.type === "character").map((item: any) => <article class="work-character"><span class="work-character__monogram" aria-hidden="true">{item.label.trim().charAt(0)}</span><div><h3>{item.label}</h3><p set:html={renderInline(item.text)} /></div></article>)}</div>
 						{section.summaryItems.filter((item: any) => item.type === "setting").map((item: any) => <p class="work-summary__setting"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></svg><span set:html={renderInline(item.text)} /></p>)}
@@ -139,6 +142,7 @@ const artworkPrefix = work.id === "annabel-lee" ? "annabel" : work.id === "cask-
 						<section class="work-conventions__group"><h3>Genre conventions</h3><ul>{section.conventionItems.filter((item: any) => item.type === "genre").map((item: any) => <li>{item.label && <strong>{item.label}: </strong>}<span set:html={renderInline(item.text)} /></li>)}</ul></section>
 						<section class="work-conventions__group"><h3>Drama conventions (professor's list)</h3>{section.dramaNote ? <p set:html={renderInline(section.dramaNote)} /> : <ul>{section.conventionItems.filter((item: any) => item.type === "drama").map((item: any) => <li>{item.label && <strong>{item.label}: </strong>}<span set:html={renderInline(item.text)} /></li>)}</ul>}</section>
 					</div>}
+					</>}
 				</div>
 			</section><SectionDivider workId={work.id} /></>;
 		})}

@@ -115,7 +115,6 @@
 }
 
 .work-content .work-section h3,
-.work-content .work-glance__item h3,
 .work-content .work-character h3,
 .work-content .work-symbol h3,
 .work-content .work-theme-tile h3,
@@ -146,7 +145,6 @@
 	line-height: 1.3;
 }
 
-.work-content .work-glance__item p,
 .work-content .work-character p,
 .work-content .work-symbol p,
 .work-content .work-theme-tile p,
