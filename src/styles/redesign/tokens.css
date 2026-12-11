@@ -64,6 +64,7 @@
 	font-weight: 600;
 	line-height: 1.05;
 	text-wrap: balance;
+	font-variant-numeric: lining-nums tabular-nums;
 }
 
 .work-content .work-section__eyebrow,
@@ -88,7 +89,7 @@
 	color: var(--rd-accent);
 	font-size: var(--rd-fs-eyebrow);
 	font-weight: 700;
-	letter-spacing: .25em;
+	letter-spacing: .3em;
 	line-height: 1.5;
 	text-transform: uppercase;
 }
@@ -122,6 +123,27 @@
 	font-family: var(--rd-font-display);
 	font-size: var(--rd-fs-h3);
 	font-weight: 600;
+}
+
+.cask-theme .work-content h3,
+.cask-theme .work-content h4,
+.cask-theme .work-content .timeline-year {
+	font-family: "Cormorant Garamond", Georgia, serif;
+	font-size: clamp(1.25rem, 1rem + .6vw, 1.6rem);
+	font-weight: 600;
+	line-height: 1.25;
+	letter-spacing: normal;
+	text-transform: none;
+}
+
+.cask-theme .work-content .cask-card-title__explanation {
+	display: block;
+	margin-top: .15em;
+	color: color-mix(in srgb, var(--rd-muted) 35%, var(--card-ink));
+	font-size: .78em;
+	font-style: italic;
+	font-weight: 500;
+	line-height: 1.3;
 }
 
 .work-content .work-glance__item p,
@@ -163,8 +185,21 @@
 	color: var(--rd-accent);
 	font-size: var(--rd-fs-eyebrow);
 	font-weight: 700;
-	letter-spacing: .18em;
+	letter-spacing: .3em;
 	text-transform: uppercase;
+	text-align: center;
+	font-variant-numeric: lining-nums tabular-nums;
+}
+
+.work-content .sr-head,
+.work-content .sr-head-label,
+.work-content .sr-title {
+	width: 100%;
+	text-align: center;
+}
+
+.work-content .sr-title {
+	font-variant-numeric: lining-nums tabular-nums;
 }
 
 .work-content .sr-poem,

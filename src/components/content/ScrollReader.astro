@@ -15,9 +15,8 @@ const firstPara = paragraphs[0] ?? "";
 		</button>
 		<article class="sr-paper">
 			<header class="sr-head">
-				<p class="sr-kicker">{kind === "story" ? "A story by" : "A poem by"} {author}</p>
-				<h3 class="sr-title" id={`sr-title-${uid}`} aria-label="The Text">{displayHeading}</h3>
 				<p class="sr-head-label">{eyebrow}</p>
+				<h3 class="sr-title" id={`sr-title-${uid}`}>{displayHeading}</h3>
 				<p class="sr-meta"><span>{year}</span><span class="sr-meta__dot" aria-hidden="true"></span><span>{kind === "story" ? "Story" : "Poem"}</span></p>
 			</header>
 			<div class="sr-reveal" id={`sr-body-${uid}`} aria-hidden="true" inert>
