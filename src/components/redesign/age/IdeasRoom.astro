@@ -7,7 +7,14 @@ const { items } = Astro.props;
 const escapeHtml = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 const renderInline = (text: string) => escapeHtml(text).replace(/\*([^*]+)\*/g, "<em>$1</em>");
 const variants = ["cassetta", "empire", "cassetta", "empire", "cassetta", "ebonized"] as const;
-const heights = ["300px", "340px", "260px", "360px", "280px", "250px"];
+const heights = [
+	"clamp(150px, 17vw, 230px)",
+	"clamp(190px, 21vw, 290px)",
+	"clamp(140px, 15vw, 210px)",
+	"clamp(200px, 22vw, 300px)",
+	"clamp(140px, 15.5vw, 215px)",
+	"clamp(130px, 14vw, 200px)",
+];
 const iconPaths: Record<string, string> = {
 	heart: "M24 40S6 29 6 17a9 9 0 0 1 17-4 9 9 0 0 1 17 4c0 12-16 23-16 23Z",
 	feather: "M39 8C20 7 11 18 12 34c8-10 15-17 27-23ZM9 39c8-12 16-19 30-31M15 31l-1-8m8 2-1-9m3 16 9-1M8 40h11",
