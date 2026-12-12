@@ -14,7 +14,7 @@ interface Props { items: TimelineItem[]; }
 const { items } = Astro.props;
 const escapeHtml = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 const renderInline = (text: string) => escapeHtml(text).replace(/\*([^*]+)\*/g, "<em>$1</em>");
-const variants = ["gilt", "black", "thin"] as const;
+const variants = ["cassetta", "empire", "ebonized", "cassetta", "empire", "empire", "ebonized"] as const;
 ---
 
 <div class="rd-timeline-room">
@@ -30,12 +30,14 @@ const variants = ["gilt", "black", "thin"] as const;
 		{items.map((event, index) => (
 			<li class="rd-timeline-bay" data-timeline-bay>
 				<span class="rd-timeline-year" aria-hidden="true">{event.year}</span>
-				<Frame variant={variants[index % variants.length]} src={event.image} alt={`${event.year}: ${event.title.replaceAll("*", "")}`} focus={event.focus} natural={Boolean(event.image)} matting="clamp(5px, 0.8vw, 10px)" loading={index === 0 ? "eager" : "lazy"} decoding="async">
-					<span class="rd-timeline-fallback-year">{event.year}</span>
-				</Frame>
-				<Placard title={event.title.replaceAll("*", "")} eyebrow={event.year}>
-					<p set:html={renderInline(event.text)} />
-				</Placard>
+				<div class="rd-timeline-display">
+					<Frame variant={variants[index % variants.length]} src={event.image} alt={`${event.year}: ${event.title.replaceAll("*", "")}`} focus={event.focus} natural={Boolean(event.image)} matting="clamp(5px, 0.8vw, 10px)" loading={index === 0 ? "eager" : "lazy"} decoding="async">
+						<span class="rd-timeline-fallback-year">{event.year}</span>
+					</Frame>
+					<Placard title={event.title.replaceAll("*", "")} eyebrow={event.year}>
+						<p set:html={renderInline(event.text)} />
+					</Placard>
+				</div>
 			</li>
 		))}
 	</ol>
@@ -67,6 +69,12 @@ const variants = ["gilt", "black", "thin"] as const;
 			const value = max > 0 ? Math.round(strip.scrollLeft / max * 100) : 0;
 			progress?.setAttribute("aria-valuenow", String(value));
 			if (progressFill) progressFill.style.transform = `scaleX(${value / 100})`;
+			const atStart = strip.scrollLeft < 8;
+			const atEnd = max <= 8 || strip.scrollLeft >= max - 8;
+			strip.classList.toggle("is-at-start", atStart);
+			strip.classList.toggle("is-at-end", atEnd);
+			room.classList.toggle("is-at-start", atStart);
+			room.classList.toggle("is-at-end", atEnd);
 		};
 		room.querySelectorAll<HTMLButtonElement>("[data-timeline-direction]").forEach((button) => button.addEventListener("click", () => {
 			const current = bays.reduce((best, bay) => Math.abs(bay.offsetLeft - strip.scrollLeft) < Math.abs(best.offsetLeft - strip.scrollLeft) ? bay : best, bays[0]);

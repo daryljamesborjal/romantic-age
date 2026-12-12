@@ -13,7 +13,7 @@ interface Voice {
 }
 interface Props { voices: Voice[]; }
 const { voices } = Astro.props;
-const frames = ["gilt", "black", "oval", "gilt", "black", "oval", "thin", "black"] as const;
+const frames = ["cassetta", "cassetta", "rococo", "empire", "cassetta", "rococo", "empire", "ebonized"] as const;
 const aspects = ["4/5", "3/4", "3/4", "4/5", "4/5", "3/4", "4/5", "3/4"];
 const initialsFor = (voice: Voice) => voice.initials || voice.name.split(/\s+/).filter(Boolean).map((part) => part[0]).slice(0, 2).join("").toUpperCase();
 const escapeHtml = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");

@@ -1,35 +1,61 @@
 ---
 import { ageImageSizes } from "../../../data/age-image-sizes.js";
+import FrameCorner from "./FrameCorner.astro";
 
-interface Props { variant?: "gilt"|"black"|"thin"|"oval"; src?: string; alt?: string; focus?: string; aspect?: string; natural?: boolean; matting?: string; caption?: string; loading?: "eager"|"lazy"; decoding?: "async"|"sync"|"auto"; }
+interface Props { variant?: "cassetta"|"empire"|"rococo"|"ebonized"|"thin"|"gilt"|"black"|"oval"; src?: string; alt?: string; focus?: string; aspect?: string; natural?: boolean; matting?: string; caption?: string; loading?: "eager"|"lazy"; decoding?: "async"|"sync"|"auto"; }
 const { variant="gilt", src, alt="", focus="50% 50%", aspect="4/5", natural=false, matting, caption, loading="lazy", decoding="async" } = Astro.props;
+const canonical = ({ gilt:"cassetta", black:"ebonized", oval:"rococo" } as const)[variant as "gilt"|"black"|"oval"] || variant;
 const naturalSize = src ? ageImageSizes[src] : undefined;
 const frameAspect = natural ? (naturalSize ? `${naturalSize.w}/${naturalSize.h}` : "4/3") : aspect;
-const frameStyle = `--rd-frame-aspect:${frameAspect};--rd-frame-focus:${focus}${matting ? `;--rd-frame-matting:${matting}` : ""}`;
+const imageWidth = naturalSize?.w ?? 4;
+const imageHeight = naturalSize?.h ?? 3;
+const identity = `${src || alt || caption || "fallback"}-${canonical}`;
+let hash = 2166136261;
+for (let index = 0; index < identity.length; index++) hash = Math.imul(hash ^ identity.charCodeAt(index), 16777619);
+const gradientId = `rd-frame-gilt-${(hash >>> 0).toString(36)}`;
+const frameStyle = `--rd-frame-aspect:${frameAspect};--rd-frame-focus:${focus}${matting ? `;--rd-frame-mat:${matting}` : ""}`;
+const corners = ["top-left", "top-right", "bottom-right", "bottom-left"] as const;
 ---
-<figure class:list={["rd-age-frame", `rd-age-frame--${variant}`, natural && "rd-age-frame--natural"]} style={frameStyle}>
+<figure class:list={["rd-age-frame", `rd-age-frame--${canonical}`, `rd-age-frame--legacy-${variant}`, natural && "rd-age-frame--natural", !src && "is-fallback"]} style={frameStyle}>
 	<div class="rd-age-frame__mat">
 		<div class="rd-age-frame__image">
-			{src && <img src={src} alt={alt} loading={loading} decoding={decoding} onerror="this.hidden=true;this.closest('.rd-age-frame').classList.add('is-fallback')" />}
-			<div class="rd-age-frame__fallback" aria-hidden={alt ? "false" : "true"}><slot>{caption && <span>{caption}</span>}</slot></div>
+			{src && <img src={src} alt={alt} width={imageWidth} height={imageHeight} loading={loading} decoding={decoding} onerror="this.hidden=true;this.closest('.rd-age-frame').classList.add('is-fallback')" />}
+			<div class="rd-age-frame__fallback"><slot>{caption && <span>{caption}</span>}</slot></div>
 		</div>
 	</div>
+	{canonical === "empire" && corners.map((position, index) => <FrameCorner gradientId={gradientId} position={position} defineGradient={index === 0} />)}
+	{canonical === "rococo" && (["top", "right", "bottom", "left"] as const).map((position, index) => <FrameCorner gradientId={gradientId} position={position} kind="scroll" defineGradient={index === 0} />)}
 	{caption && <figcaption>{caption}</figcaption>}
 </figure>
 <style>
-	.rd-age-frame { width:100%; margin:0; padding:clamp(8px,1.2vw,18px); aspect-ratio:var(--rd-frame-aspect,4/5); background:linear-gradient(135deg,#fff0a8,#9a7028 14%,#f4d77b 25%,#76501b 46%,#eac968 65%,#82591e 82%,#f2db91); box-shadow:0 14px 32px rgb(0 0 0 / 28%),inset 0 1px 2px rgb(255 255 255 / 85%),inset 0 -2px 4px rgb(0 0 0 / 48%); }
-	.rd-age-frame--black { background:linear-gradient(135deg,#282521,#08090b 30%,#332c22); box-shadow:0 12px 28px rgb(0 0 0 / 30%),inset 0 0 0 1px #b89b59; }
-	.rd-age-frame--thin { padding:5px; background:linear-gradient(135deg,#e4d8b5,#79653d); box-shadow:0 12px 28px rgb(0 0 0 / 28%); }
-	.rd-age-frame--oval { border-radius:50%; background:linear-gradient(135deg,#fff0a8,#9a7028 14%,#f4d77b 25%,#76501b 46%,#eac968 65%,#82591e 82%,#f2db91); }
-	.rd-age-frame__mat { width:100%; height:100%; padding:clamp(8px,1.2vw,18px); background:var(--age-paper); box-shadow:inset 0 0 0 1px rgb(0 0 0 / 16%); }
-	.rd-age-frame__image { position:relative; width:100%; height:100%; overflow:hidden; background:radial-gradient(ellipse at 35% 20%,rgb(255 255 255 / 18%),transparent 55%),repeating-linear-gradient(135deg,transparent 0 5px,rgb(0 0 0 / 3%) 6px 7px),linear-gradient(145deg,#8e7960,#d5c8aa 48%,#665744); }
-	.rd-age-frame__image img { width:100%; height:100%; object-fit:cover; object-position:var(--rd-frame-focus,50% 50%); }
-	.rd-age-frame--oval .rd-age-frame__mat,.rd-age-frame--oval .rd-age-frame__image { border-radius:50%; }
-	.rd-age-frame--natural { padding:0; background:transparent; box-shadow:0 12px 28px rgb(0 0 0 / 28%); }
-	.rd-age-frame--natural .rd-age-frame__mat { padding:0; background:transparent; box-shadow:inset 0 0 0 var(--rd-frame-matting,0px) var(--age-paper),inset 0 0 0 calc(var(--rd-frame-matting,0px) + 1px) rgb(0 0 0 / 30%); }
-	.rd-age-frame--natural .rd-age-frame__image { background:var(--age-paper); }
-	.rd-age-frame--natural .rd-age-frame__image img { object-fit:cover; }
-	.rd-age-frame__fallback { position:absolute; inset:0; display:grid; place-items:center; color:var(--age-gilt); font:600 1.1rem var(--rd-font-display,Georgia,serif); text-align:center; }
-	.rd-age-frame__image img:not([hidden]) ~ .rd-age-frame__fallback { display:none; }
-	.rd-age-frame figcaption { margin-top:.55rem; color:var(--age-muted); font: .85rem/1.4 var(--rd-font-body,Georgia,serif); }
+	.rd-age-frame { --rd-frame-moulding:clamp(12px,1.8vw,26px); --rd-frame-liner:var(--rd-frame-mat,clamp(4px,.7vw,10px)); position:relative; display:inline-block; width:max-content; max-width:100%; flex:none; box-sizing:border-box; margin:0; padding:var(--rd-frame-moulding); overflow:visible; isolation:isolate; vertical-align:top; background:linear-gradient(135deg,var(--age-gilt-1),var(--age-gilt-2) 36%,var(--age-gilt-3) 62%,var(--age-gilt-1)); box-shadow:0 9px 12px rgb(0 0 0 / 22%),0 1px 2px rgb(0 0 0 / 24%); }
+	.rd-age-frame::before { position:absolute; z-index:0; inset:0; border:1px solid var(--age-gilt-3); background:radial-gradient(ellipse at 30% 15%,rgb(255 255 255 / 12%),transparent 58%),repeating-linear-gradient(90deg,rgb(255 255 255 / 7%) 0 1px,rgb(0 0 0 / 5%) 1px 3px,transparent 3px 7px),linear-gradient(135deg,var(--age-gilt-1) 0%,var(--age-gilt-2) 34%,var(--age-gilt-3) 59%,var(--age-gilt-1) 100%); box-shadow:inset 0 0 0 1px var(--age-gilt-1),inset 0 0 0 3px rgb(38 24 8 / 56%),inset 0 0 0 5px var(--age-gilt-2),inset 0 0 0 7px rgb(255 242 193 / 74%),inset 0 0 0 9px rgb(54 34 10 / 55%); content:""; pointer-events:none; }
+	.rd-age-frame::after { position:absolute; z-index:0; inset:0; background:linear-gradient(112deg,transparent 0 42%,rgb(255 255 238 / 26%) 49%,transparent 56%); background-size:220% 100%; background-position:140% 0; animation:rd-frame-sheen 8s ease-in-out infinite; content:""; pointer-events:none; }
+	.rd-age-frame__mat { position:relative; z-index:1; display:block; width:max-content; max-width:100%; box-sizing:border-box; padding:var(--rd-frame-liner); background:var(--age-paper); }
+	.rd-age-frame__image { position:relative; display:block; width:max-content; max-width:100%; overflow:hidden; background:var(--age-paper); box-shadow:inset 0 0 0 1px rgb(0 0 0 / 24%),inset 0 2px 8px rgb(0 0 0 / 22%); }
+	.rd-age-frame__image img { position:relative; display:block; width:100%; height:auto; object-fit:cover; object-position:var(--rd-frame-focus,50% 50%); }
+	.rd-age-frame__image img[hidden] { display:none!important; }
+	.rd-age-frame--natural .rd-age-frame__image img { width:auto; height:var(--frame-img-h); max-width:100%; aspect-ratio:var(--rd-frame-aspect,4/3); }
+	.rd-age-frame--natural .rd-age-frame__image { aspect-ratio:unset; }
+	.rd-age-frame__fallback { position:absolute; z-index:2; inset:0; display:none; place-items:center; overflow:hidden; padding:var(--rd-frame-liner); background:var(--age-paper); }
+	.rd-age-frame.is-fallback .rd-age-frame__fallback { display:grid; }
+	.rd-age-frame--natural.is-fallback .rd-age-frame__image { width:min(240px,100%); min-width:180px; aspect-ratio:4/3; }
+	.rd-age-frame:not(.rd-age-frame--natural) { display:block; width:100%; }
+	.rd-age-frame:not(.rd-age-frame--natural) .rd-age-frame__mat { width:100%; }
+	.rd-age-frame:not(.rd-age-frame--natural) .rd-age-frame__image { width:100%; aspect-ratio:var(--rd-frame-aspect,4/5); }
+	.rd-age-frame:not(.rd-age-frame--natural) .rd-age-frame__image img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+	.rd-age-frame--cassetta::before { background:radial-gradient(ellipse at 30% 15%,rgb(255 255 255 / 16%),transparent 58%),repeating-linear-gradient(90deg,rgb(255 255 255 / 10%) 0 1px,rgb(0 0 0 / 7%) 1px 3px,transparent 3px 8px),linear-gradient(135deg,var(--age-gilt-1) 0%,var(--age-gilt-2) 30%,var(--age-gilt-3) 52%,var(--age-gilt-1) 70%,var(--age-gilt-2) 100%); box-shadow:inset 0 0 0 1px var(--age-gilt-1),inset 0 0 0 3px rgb(40 25 7 / 72%),inset 0 0 0 5px var(--age-gilt-2),inset 0 0 0 7px rgb(255 242 193 / 74%),inset 0 0 0 9px rgb(54 34 10 / 55%); }
+	.rd-age-frame--empire::before { background:radial-gradient(ellipse at 40% 16%,rgb(255 255 255 / 13%),transparent 60%),repeating-linear-gradient(90deg,rgb(255 255 255 / 8%) 0 1px,transparent 1px 9px),linear-gradient(135deg,var(--age-gilt-1),var(--age-gilt-2) 38%,var(--age-gilt-3) 61%,var(--age-gilt-1)); box-shadow:inset 0 0 0 1px var(--age-gilt-1),inset 0 0 0 3px rgb(40 25 7 / 60%),inset 0 0 0 5px var(--age-gilt-2),inset 0 0 0 8px rgb(53 33 10 / 50%); }
+	.rd-age-frame--rococo { border-radius:50%; }
+	.rd-age-frame--rococo::before { border:0; border-radius:50%; background:conic-gradient(from 25deg,var(--age-gilt-1),var(--age-gilt-2) 18%,var(--age-gilt-3) 35%,var(--age-gilt-1) 51%,var(--age-gilt-2) 68%,var(--age-gilt-3) 82%,var(--age-gilt-1)); box-shadow:inset 0 0 0 2px rgb(50 30 7 / 72%),inset 0 0 0 4px var(--age-gilt-1),inset 0 0 0 6px var(--age-paper),inset 0 0 0 8px var(--age-gilt-3),inset 0 0 0 9px var(--age-gilt-1); }
+	.rd-age-frame--rococo::after,.rd-age-frame--rococo .rd-age-frame__mat,.rd-age-frame--rococo .rd-age-frame__image { border-radius:50%; }
+	.rd-age-frame--ebonized::before { border-color:var(--age-gilt-2); background:linear-gradient(135deg,#302820 0%,var(--age-ebony) 32%,#211a14 64%,var(--age-ebony)); box-shadow:inset 0 0 0 1px var(--age-gilt-2),inset 0 0 0 3px rgb(0 0 0 / 84%),inset 0 0 0 5px var(--age-gilt-3),inset 0 0 0 7px rgb(0 0 0 / 90%); }
+	.rd-age-frame--ebonized::after,.rd-age-frame--thin::after { display:none; }
+	.rd-age-frame--thin { --rd-frame-moulding:clamp(3px,.45vw,6px); --rd-frame-liner:2px; }
+	.rd-age-frame--thin::before { background:linear-gradient(135deg,var(--age-gilt-1),var(--age-gilt-3) 48%,var(--age-gilt-2)); box-shadow:inset 0 0 0 1px rgb(50 30 7 / 72%); }
+	.rd-age-frame figcaption { display:block; margin-top:.55rem; color:var(--age-muted); font:.85rem/1.4 var(--rd-font-body,Georgia,serif); }
+	@keyframes rd-frame-sheen { 0%,15% { background-position:140% 0; opacity:0; } 35% { opacity:.25; } 58%,100% { background-position:-140% 0; opacity:0; } }
+	@media(max-width:639px) { .rd-age-frame:not(.rd-age-frame--thin) { --rd-frame-moulding:clamp(6px,2vw,9px); --rd-frame-liner:clamp(3px,.8vw,5px); } .rd-age-frame--natural .rd-age-frame__image img { width:auto; height:auto; max-width:var(--frame-img-max-w,100%); max-height:34vh; } }
+	@media(prefers-reduced-motion:reduce) { .rd-age-frame::after { animation:none!important; opacity:0!important; } }
+	html.reduce-motion-active .rd-age-frame::after { animation:none!important; opacity:0!important; }
 </style>

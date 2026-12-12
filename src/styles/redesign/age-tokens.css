@@ -8,6 +8,10 @@
 	--age-accent:#60451e;
 	--age-gold:var(--age-accent);
 	--age-gilt:var(--age-accent);
+	--age-gilt-1:#f4d98c;
+	--age-gilt-2:#b88530;
+	--age-gilt-3:#684414;
+	--age-ebony:#100f10;
 	--age-wall-taupe:#c7b79d;
 	--age-wall-navy:#34465b;
 	--age-wall-plum:#594456;
@@ -25,8 +29,8 @@
 	--age-wall-vignette:rgb(0 0 0 / 12%);
 	--age-wall-baseboard:rgb(0 0 0 / 24%);
 }
-html[data-theme="light"] .age-page { --age-ink:#2a2118; --age-title:#302418; --age-muted:#4e4032; --age-accent:#60451e; --age-rule:rgb(48 36 24 / 38%); --age-wall-taupe:#c7b79d; }
-html[data-theme="dark"] .age-page { --age-ink:#f3ead8; --age-title:#f3ead8; --age-muted:#d0c9bb; --age-accent:#f0d489; --age-rule:rgb(243 234 216 / 38%); --age-wall-taupe:#2b231c; }
+html[data-theme="light"] .age-page { --age-ink:#2a2118; --age-title:#302418; --age-muted:#4e4032; --age-accent:#60451e; --age-rule:rgb(48 36 24 / 38%); --age-wall-taupe:#c7b79d; --age-gilt-1:#fff0b5; --age-gilt-2:#bd8d3b; --age-gilt-3:#684414; --age-ebony:#100f10; }
+html[data-theme="dark"] .age-page { --age-ink:#f3ead8; --age-title:#f3ead8; --age-muted:#d0c9bb; --age-accent:#f0d489; --age-rule:rgb(243 234 216 / 38%); --age-wall-taupe:#2b231c; --age-gilt-1:#ffe8a0; --age-gilt-2:#d1a64f; --age-gilt-3:#82561c; --age-ebony:#090a0d; }
 
 html[data-theme="light"] .age-page .rd-wall--taupe {
 	--age-wall-color:#c7b79d;

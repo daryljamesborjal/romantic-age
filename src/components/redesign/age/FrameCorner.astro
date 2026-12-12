@@ -1,0 +1,35 @@
+---
+interface Props {
+	gradientId: string;
+	position: "top-left" | "top-right" | "bottom-right" | "bottom-left" | "top" | "right" | "bottom" | "left";
+	kind?: "palmette" | "scroll";
+	defineGradient?: boolean;
+}
+const { gradientId, position, kind = "palmette", defineGradient = false } = Astro.props;
+---
+<svg class={`rd-frame-corner rd-frame-corner--${position}`} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+	{defineGradient && <defs><linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="var(--age-gilt-1)" /><stop offset="48%" stop-color="var(--age-gilt-2)" /><stop offset="74%" stop-color="var(--age-gilt-3)" /><stop offset="100%" stop-color="var(--age-gilt-1)" /></linearGradient></defs>}
+	{kind === "palmette" ? (
+		<g fill={`url(#${gradientId})`} stroke="var(--age-gilt-3)" stroke-width=".45" stroke-linejoin="round">
+			<path d="M21 29C13 27 9 20 14 13c6 2 9 7 10 14 1-7 4-12 10-14 5 7 1 14-7 16 6-2 12 0 15 6-7 5-14 2-18-4 4 7 3 13 0 18-7-4-8-11-4-18-4 7-11 9-18 5 2-7 8-10 15-8-8-1-13-6-13-13 8-1 13 4 15 12Z" />
+			<circle cx="24" cy="30" r="2.5" />
+		</g>
+	) : (
+		<g fill="none" stroke={`url(#${gradientId})`} stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+			<path d="M9 37c2-8 8-13 17-15 8-2 13-7 13-14-6-1-11 2-12 8-1 5 3 8 7 7" />
+			<path d="M13 38c2-4 5-7 9-9M34 9c-2 1-4 3-5 5" />
+			<circle cx="37" cy="9" r="2.1" fill={`url(#${gradientId})`} stroke="none" />
+		</g>
+	)}
+</svg>
+<style>
+	.rd-frame-corner { position:absolute; z-index:4; width:var(--rd-frame-ornament-size,clamp(22px,3.4vw,44px)); height:var(--rd-frame-ornament-size,clamp(22px,3.4vw,44px)); overflow:visible; pointer-events:none; }
+	.rd-frame-corner--top-left { top:0; left:0; transform:translate(-43%,-43%); }
+	.rd-frame-corner--top-right { top:0; right:0; transform:translate(43%,-43%) rotate(90deg); }
+	.rd-frame-corner--bottom-right { right:0; bottom:0; transform:translate(43%,43%) rotate(180deg); }
+	.rd-frame-corner--bottom-left { bottom:0; left:0; transform:translate(-43%,43%) rotate(270deg); }
+	.rd-frame-corner--top { top:0; left:50%; transform:translate(-50%,-43%); }
+	.rd-frame-corner--right { top:50%; right:0; transform:translate(43%,-50%) rotate(90deg); }
+	.rd-frame-corner--bottom { bottom:0; left:50%; transform:translate(-50%,43%) rotate(180deg); }
+	.rd-frame-corner--left { top:50%; left:0; transform:translate(-43%,-50%) rotate(270deg); }
+</style>
