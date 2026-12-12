@@ -85,8 +85,75 @@ const iconPaths: Record<string, string> = {
 		let savedOverflow = "";
 		let transitioning = false;
 		let pendingIndex: number | null = null;
+		let revealTimers: number[] = [];
+		let motionTimers: number[] = [];
 		const prefersReducedMotion = () => document.documentElement.classList.contains("reduce-motion-active") || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 		const dotNodes = buttons.map(() => { const dot = document.createElement("span"); dot.className = "rd-idea-dialog__dot"; dots.append(dot); return dot; });
+		const summaryBlock = dialog.querySelector<HTMLElement>(".rd-idea-dialog__summary")!;
+		const textBlock = dialog.querySelector<HTMLElement>(".rd-idea-dialog__text")!;
+		const titleRow = dialog.querySelector<HTMLElement>(".rd-idea-dialog__title-row")!;
+		const revealContainers = () => [summaryBlock, ...Array.from(textBlock.querySelectorAll<HTMLElement>("p"))];
+		const clearRevealTimers = () => { revealTimers.forEach((timer) => window.clearTimeout(timer)); revealTimers = []; };
+		const scheduleMotion = (callback: () => void, delay: number) => {
+			const timer = window.setTimeout(() => { motionTimers = motionTimers.filter((entry) => entry !== timer); callback(); }, delay);
+			motionTimers.push(timer);
+		};
+		const cancelMotionTimers = () => { motionTimers.forEach((timer) => window.clearTimeout(timer)); motionTimers = []; };
+		const unwrapWords = (container: HTMLElement) => {
+			container.querySelectorAll<HTMLElement>(".rd-idea-ink-word").forEach((word) => word.replaceWith(document.createTextNode(word.textContent || "")));
+			container.classList.remove("has-ink-reveal");
+		};
+		const cancelInkReveal = () => { clearRevealTimers(); revealContainers().forEach(unwrapWords); };
+		const prepareWords = (container: HTMLElement, step: number, offset: number) => {
+			const fullText = container.textContent || "";
+			container.setAttribute("aria-label", fullText);
+			const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+			const textNodes: Text[] = [];
+			while (walker.nextNode()) textNodes.push(walker.currentNode as Text);
+			let wordIndex = offset;
+			for (const textNode of textNodes) {
+				const pieces = (textNode.nodeValue || "").split(/(\s+)/).filter(Boolean);
+				const fragment = document.createDocumentFragment();
+				for (const piece of pieces) {
+					if (/^\s+$/.test(piece)) {
+						fragment.append(document.createTextNode(" "));
+						continue;
+					}
+					const word = document.createElement("span");
+					word.className = "rd-idea-ink-word";
+					word.setAttribute("aria-hidden", "true");
+					word.style.setProperty("--ink-delay", `${wordIndex * step}ms`);
+					word.textContent = piece;
+					fragment.append(word);
+					wordIndex += 1;
+				}
+				textNode.replaceWith(fragment);
+			}
+			return wordIndex - offset;
+		};
+		const startInkReveal = () => {
+			cancelInkReveal();
+			if (prefersReducedMotion()) { requestAnimationFrame(updateTextOverflow); return; }
+			const detailParagraphs = Array.from(textBlock.querySelectorAll<HTMLElement>("p"));
+			const detailWordCount = detailParagraphs.reduce((total, paragraph) => total + (paragraph.textContent || "").trim().split(/\s+/).filter(Boolean).length, 0);
+			const summaryWordCount = (summaryBlock.textContent || "").trim().split(/\s+/).filter(Boolean).length;
+			const detailStep = Math.min(34, Math.max(12, 1200 / Math.max(1, detailWordCount)));
+			const summaryStep = Math.min(34, Math.max(12, 500 / Math.max(1, summaryWordCount)));
+			let detailOffset = 0;
+			for (const paragraph of detailParagraphs) detailOffset += prepareWords(paragraph, detailStep, detailOffset);
+			prepareWords(summaryBlock, summaryStep, 0);
+			const reveal = (container: HTMLElement, totalMs: number) => {
+				container.classList.add("has-ink-reveal");
+				revealTimers.push(window.setTimeout(() => container.classList.remove("has-ink-reveal"), totalMs));
+			};
+			const detailDuration = detailParagraphs.length ? 320 + Math.max(0, detailWordCount - 1) * detailStep + 40 : 0;
+			revealContainers().filter((container) => container !== summaryBlock).forEach((paragraph) => reveal(paragraph, detailDuration));
+			revealTimers.push(window.setTimeout(() => reveal(summaryBlock, 320 + Math.max(0, summaryWordCount - 1) * summaryStep + 40), 260));
+			requestAnimationFrame(updateTextOverflow);
+		};
+		function updateTextOverflow() {
+			textBlock.classList.toggle("is-overflowing", textBlock.scrollHeight > textBlock.clientHeight + 1);
+		}
 		const render = (index: number) => {
 			currentIndex = (index + buttons.length) % buttons.length;
 			const trigger = buttons[currentIndex];
@@ -99,13 +166,16 @@ const iconPaths: Record<string, string> = {
 			const title = placard.querySelector<HTMLElement>("h3")!.textContent || "";
 			const summary = placard.querySelector<HTMLElement>(".rd-idea__summary")!.innerHTML;
 			const text = panel.querySelector<HTMLElement>(".rd-idea-panel__text")!.innerHTML;
-			const textBlock = dialog.querySelector<HTMLElement>(".rd-idea-dialog__text")!;
 			const iconSlot = dialog.querySelector<HTMLElement>(".rd-idea-dialog__icon")!;
 			iconSlot.replaceChildren(icon);
+			summaryBlock.removeAttribute("aria-label");
 			dialog.querySelector<HTMLElement>(".rd-idea-dialog__eyebrow")!.textContent = `No. ${String(currentIndex + 1).padStart(2, "0")} of ${String(buttons.length).padStart(2, "0")}`;
 			dialog.querySelector<HTMLElement>("#rd-idea-dialog-title")!.textContent = title;
+			titleRow.classList.toggle("is-long-title", title.length > 24);
 			dialog.querySelector<HTMLElement>(".rd-idea-dialog__summary")!.innerHTML = summary;
 			textBlock.innerHTML = text;
+			textBlock.removeAttribute("aria-label");
+			textBlock.querySelectorAll("p").forEach((paragraph) => paragraph.removeAttribute("aria-label"));
 			textBlock.scrollTop = 0;
 			dotNodes.forEach((dot, dotIndex) => dot.classList.toggle("is-current", dotIndex === currentIndex));
 		};
@@ -115,17 +185,19 @@ const iconPaths: Record<string, string> = {
 		};
 		const fill = (index: number, animate = true) => {
 			const nextIndex = (index + buttons.length) % buttons.length;
+			cancelInkReveal();
 			if (transitioning) { pendingIndex = nextIndex; return; }
 			if (!animate || prefersReducedMotion()) { clearContentMotion(); render(nextIndex); return; }
 			transitioning = true;
 			contentNodes.forEach((node) => node.classList.add("is-leaving"));
 			imageSlot.classList.add("is-leaving");
-			window.setTimeout(() => {
+			scheduleMotion(() => {
 				clearContentMotion();
 				render(nextIndex);
+				startInkReveal();
 				contentNodes.forEach((node) => node.classList.add("is-entering"));
 				imageSlot.classList.add("is-entering");
-				window.setTimeout(() => {
+				scheduleMotion(() => {
 					clearContentMotion();
 					transitioning = false;
 					if (pendingIndex !== null) {
@@ -138,6 +210,11 @@ const iconPaths: Record<string, string> = {
 		};
 		const close = () => {
 			if (!dialog.open) return;
+			cancelMotionTimers();
+			transitioning = false;
+			pendingIndex = null;
+			cancelInkReveal();
+			clearContentMotion();
 			if (prefersReducedMotion()) { dialog.close(); return; }
 			dialog.classList.remove("is-opening");
 			dialog.classList.add("is-closing");
@@ -145,6 +222,7 @@ const iconPaths: Record<string, string> = {
 		};
 		root.classList.add("has-js");
 		buttons.forEach((button, index) => button.addEventListener("click", () => {
+			cancelMotionTimers();
 			opener = button;
 			buttons.forEach((item) => item.setAttribute("aria-expanded", "false"));
 			button.setAttribute("aria-expanded", "true");
@@ -160,9 +238,10 @@ const iconPaths: Record<string, string> = {
 			dialog.showModal();
 			if (motionAllowed) {
 				transitioning = true;
+				startInkReveal();
 				contentNodes.forEach((node) => node.classList.add("is-entering"));
 				imageSlot.classList.add("is-entering");
-				window.setTimeout(() => {
+				scheduleMotion(() => {
 					dialog.classList.remove("is-opening");
 					clearContentMotion();
 					transitioning = false;
@@ -172,7 +251,7 @@ const iconPaths: Record<string, string> = {
 						fill(queuedIndex, true);
 					}
 				}, 520);
-			}
+			} else startInkReveal();
 			closeButton.focus();
 		}));
 		closeButton.addEventListener("click", close);
@@ -186,6 +265,7 @@ const iconPaths: Record<string, string> = {
 		dialog.addEventListener("click", (event) => { if (event.target === dialog) close(); });
 		dialog.addEventListener("close", () => {
 			dialog.classList.remove("is-opening", "is-closing");
+			cancelInkReveal();
 			clearContentMotion();
 			transitioning = false;
 			pendingIndex = null;
@@ -193,5 +273,6 @@ const iconPaths: Record<string, string> = {
 			document.documentElement.style.overflow = savedOverflow;
 			opener?.focus();
 		});
+		window.addEventListener("resize", updateTextOverflow);
 	}
 </script>
