@@ -181,3 +181,28 @@ The music toggle's appearance is styled in `ThemeToggle.astro` and shared drawer
 - The landing library is isolated to `/` plus its `Room` and `Book3D` components, though it shares BaseLayout and global CSS.
 - The Age and About use BaseLayout/global CSS but keep most page styles inline in their route files.
 - There are no external font imports or `@font-face` declarations to preserve.
+
+## THE AGE PAGE
+
+The /romantic-age route is in src/pages/romantic-age.astro, rendered directly by BaseLayout.astro. The page imports SectionChips.astro and content from src/data/romantic-age.js. Its main element carries romantic-age-shell age-page; page styles live in src/styles/redesign/age.css and are rooted under .age-page. The hero background is /images/scenes/age-hero.jpg.
+
+### Section order and data mapping
+
+1. at-a-glance ? romanticAge.atAGlance (label, value).
+2. overview ? romanticAge.overview paragraphs.
+3. timeline ? romanticAge.timeline entries (year, title, text; optional image, focus).
+4. ideas ? romanticAge.coreIdeas (term, icon, summary, text; optional image, focus).
+5. britain-america ? romanticAge.britishVsAmerican.british, .american, and .shared.
+6. voices ? romanticAge.keyVoices (name, initials, years, country, text; optional portrait, focus).
+7. why-it-matters ? romanticAge.whyItMatters paragraphs.
+8. sources ? romanticAge.references.
+
+The hero title, kicker, subtitle and read-time label are page markup; the subtitle and read-time value come from romanticAge.subtitle and romanticAge.readTime. Section chips link to overview, timeline, ideas, britain-america, voices, why-it-matters, and sources.
+
+### Page scripts and style tokens
+
+The page script contains: (1) IntersectionObserver reveal and reduced-motion handling for section reveals; (2) responsive timeline selection, showing an inline event detail on phones and a shared detail panel on wider screens; (3) expandable core-idea accordion; (4) keyboard-operable Britain/America tabs on phones, with both panels shown as regions on wider screens; and (5) the native sources <details> toggle, which updates its summary label and aria-expanded. SectionChips.astro separately owns the section navigation and scroll spy.
+
+The page stylesheet defines --age-paper, --age-ink, --age-muted, --age-gold, and --age-rule on .age-page, with light/dark overrides. It also consumes global --bg-color and --section-chips-top.
+
+Age artwork is under public/images/age/{timeline,ideas,portraits}. src/data/age-credits.js has one blank metadata record for each mapped artwork path.
