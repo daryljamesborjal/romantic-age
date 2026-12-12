@@ -2919,3 +2919,12 @@ html.reduce-motion-active .rd-fab-stack { transition: none; }
     background-attachment: scroll !important;
   }
 }
+
+
+
+@media (max-width: 768px) {
+  .rd-image-collage__figure {
+    --rd-parallax-y: 0px !important;
+    will-change: auto !important;
+  }
+}
