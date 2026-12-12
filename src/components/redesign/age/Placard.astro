@@ -1,0 +1,15 @@
+---
+interface Props { title: string; eyebrow?: string; number?: string; }
+const { title, eyebrow, number } = Astro.props;
+---
+<aside class="rd-age-placard">
+	{number && <span class="rd-age-placard__number">No. {number}</span>}
+	{eyebrow && <p class="rd-age-placard__eyebrow">{eyebrow}</p>}
+	<h3>{title}</h3><div class="rd-age-placard__text"><slot /></div>
+</aside>
+<style>
+	.rd-age-placard { width:min(100%,34rem); padding:1rem 1.2rem; background:var(--age-paper); color:var(--age-ink); box-shadow:0 5px 16px rgb(0 0 0 / 15%); }
+	.rd-age-placard__number,.rd-age-placard__eyebrow { margin:0 0 .4rem; color:var(--age-gilt); font:700 .7rem/1.4 var(--rd-font-ui,system-ui,sans-serif); letter-spacing:.12em; text-transform:uppercase; }
+	.rd-age-placard h3 { max-width:28ch; margin:0 0 .45rem; font:600 1.35rem/1.15 var(--rd-font-display,Georgia,serif); }
+	.rd-age-placard__text { max-width:28ch; font: .9rem/1.5 var(--rd-font-body,Georgia,serif); }
+</style>

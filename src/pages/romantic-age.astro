@@ -1,8 +1,10 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { romanticAge } from "../data/romantic-age.js";
-import SectionChips from "../components/shared/SectionChips.astro";
+import FloorPlanNav from "../components/redesign/age/FloorPlanNav.astro";
+import Wall from "../components/redesign/age/Wall.astro";
 import "../styles/redesign/age.css";
+import "../styles/redesign/age-tokens.css";
 
 const initialsFor = (name: string) => {
 	const words = name.split(/\s+/).filter(Boolean);
@@ -13,15 +15,6 @@ const renderInline = (text: string) => escapeHtml(text)
 	.replace(/\*([^*]+)\*/g, "<em>$1</em>")
 	.replace(/https?:\/\/[^\s<]+/g, (url) => `<a href="${url}" target="_blank" rel="noopener">${url}</a>`);
 const firstTimelineEntry = romanticAge.timeline[0];
-const ageChips = [
-	{ label: "Overview", id: "overview" },
-	{ label: "Timeline", id: "timeline" },
-	{ label: "Ideas", id: "ideas" },
-	{ label: "Britain & America", id: "britain-america" },
-	{ label: "Voices", id: "voices" },
-	{ label: "Why it matters", id: "why-it-matters" },
-	{ label: "Sources", id: "sources" },
-];
 ---
 
 <BaseLayout title="What Was the Romantic Age? | Romantic Age" mainClass="romantic-age-shell age-page" description={romanticAge.subtitle}>
@@ -35,20 +28,20 @@ const ageChips = [
 				</div>
 		</header>
 
-		<SectionChips items={ageChips} />
+		<FloorPlanNav />
 
 		<div class="romantic-age-content">
 
-			<section id="at-a-glance" class="age-glance" aria-label="At a glance">
-				{romanticAge.atAGlance.map((fact) => <div class="age-glance__fact"><h2>{fact.label}</h2><p set:html={renderInline(fact.value)} /></div>)}
-			</section>
-
-			<section id="overview" class="romantic-age-section" data-age-section aria-labelledby="overview-title">
+			<Wall id="overview" tone="taupe" label="Entrance" number="00">
+			<section class="romantic-age-section" data-age-section aria-labelledby="overview-title">
 				<h2 id="overview-title">Overview</h2>
+				<div class="age-glance" aria-label="At a glance">{romanticAge.atAGlance.map((fact) => <div class="age-glance__fact"><h3>{fact.label}</h3><p set:html={renderInline(fact.value)} /></div>)}</div>
 				<div class="age-prose">{romanticAge.overview.map((paragraph) => <p set:html={renderInline(paragraph)} />)}</div>
 			</section>
+			</Wall>
 
-			<section id="timeline" class="romantic-age-section" data-age-section aria-labelledby="timeline-title">
+			<Wall id="timeline" tone="navy" label="Timeline" number="I">
+			<section class="romantic-age-section" data-age-section aria-labelledby="timeline-title">
 				<h2 id="timeline-title">Timeline</h2>
 				<ol class="age-timeline">
 					{romanticAge.timeline.map((event, index) => (
@@ -63,8 +56,10 @@ const ageChips = [
 				</ol>
 				<div class="age-timeline__detail" id="age-timeline-detail" aria-live="polite"><p set:html={renderInline(firstTimelineEntry.text)} /></div>
 			</section>
+			</Wall>
 
-			<section id="ideas" class="romantic-age-section" data-age-section aria-labelledby="ideas-title">
+			<Wall id="ideas" tone="plum" label="Core ideas" number="II">
+			<section class="romantic-age-section" data-age-section aria-labelledby="ideas-title">
 				<h2 id="ideas-title">Core ideas</h2>
 				<div class="age-ideas">
 					{romanticAge.coreIdeas.map((idea, index) => (
@@ -87,8 +82,10 @@ const ageChips = [
 					))}
 				</div>
 			</section>
+			</Wall>
 
-			<section id="britain-america" class="romantic-age-section" data-age-section aria-labelledby="comparison-title">
+			<Wall id="britain-america" tone="sage" label="Britain & America" number="III">
+			<section class="romantic-age-section" data-age-section aria-labelledby="comparison-title">
 				<h2 id="comparison-title">British and American Romanticism</h2>
 				<div class="age-comparison-tabs" role="tablist" aria-label="Romanticism by region">
 					<button id="age-tab-britain" type="button" role="tab" aria-selected="true" aria-controls="age-panel-britain" tabindex="0">Britain</button>
@@ -104,8 +101,10 @@ const ageChips = [
 				</div>
 				<p class="age-shared"><strong>Shared ground</strong> <span set:html={renderInline(romanticAge.britishVsAmerican.shared)} /></p>
 			</section>
+			</Wall>
 
-			<section id="voices" class="romantic-age-section" data-age-section aria-labelledby="voices-title">
+			<Wall id="voices" tone="navy" label="Key voices" number="IV">
+			<section class="romantic-age-section" data-age-section aria-labelledby="voices-title">
 				<h2 id="voices-title">Key voices</h2>
 				<ul class="age-voices">
 					{romanticAge.keyVoices.map((voice) => (
@@ -116,19 +115,24 @@ const ageChips = [
 					))}
 				</ul>
 			</section>
+			</Wall>
 
-			<section id="why-it-matters" class="romantic-age-section" data-age-section aria-labelledby="why-title">
+			<Wall id="why-it-matters" tone="taupe" label="Why it matters" number="V">
+			<section class="romantic-age-section" data-age-section aria-labelledby="why-title">
 				<h2 id="why-title">Why it still matters</h2>
 				<div class="age-prose">{romanticAge.whyItMatters.map((paragraph) => <p set:html={renderInline(paragraph)} />)}</div>
 			</section>
+			</Wall>
 
-			<section id="sources" class="romantic-age-section age-sources" data-age-section aria-labelledby="sources-title">
+			<Wall id="sources" tone="plum" label="Catalogue" number="">
+			<section class="romantic-age-section age-sources" data-age-section aria-labelledby="sources-title">
 				<h2 id="sources-title">Sources</h2>
 				<details>
 					<summary>Show sources</summary>
 					<ul>{romanticAge.references.map((reference) => <li set:html={renderInline(reference)} />)}</ul>
 				</details>
 			</section>
+			</Wall>
 		</div>
 	</article>
 </BaseLayout>
@@ -260,6 +264,3 @@ const ageChips = [
 		details.addEventListener("toggle", sync);
 	});
 </script>
-
-
-\n

@@ -1,0 +1,26 @@
+---
+interface Props { variant?: "gilt"|"black"|"thin"|"oval"; src?: string; alt?: string; focus?: string; aspect?: string; caption?: string; loading?: "eager"|"lazy"; }
+const { variant="gilt", src, alt="", focus="50% 50%", aspect="4/5", caption, loading="lazy" } = Astro.props;
+---
+<figure class={`rd-age-frame rd-age-frame--${variant}`} style={`--rd-frame-aspect:${aspect};--rd-frame-focus:${focus}`}>
+	<div class="rd-age-frame__mat">
+		<div class="rd-age-frame__image">
+			{src && <img src={src} alt={alt} loading={loading} onerror="this.hidden=true;this.closest('.rd-age-frame').classList.add('is-fallback')" />}
+			<div class="rd-age-frame__fallback" aria-hidden={alt ? "false" : "true"}><slot>{caption && <span>{caption}</span>}</slot></div>
+		</div>
+	</div>
+	{caption && <figcaption>{caption}</figcaption>}
+</figure>
+<style>
+	.rd-age-frame { width:100%; margin:0; padding:clamp(8px,1.2vw,18px); aspect-ratio:var(--rd-frame-aspect,4/5); background:linear-gradient(135deg,#fff0a8,#9a7028 14%,#f4d77b 25%,#76501b 46%,#eac968 65%,#82591e 82%,#f2db91); box-shadow:0 14px 32px rgb(0 0 0 / 28%),inset 0 1px 2px rgb(255 255 255 / 85%),inset 0 -2px 4px rgb(0 0 0 / 48%); }
+	.rd-age-frame--black { background:linear-gradient(135deg,#282521,#08090b 30%,#332c22); box-shadow:0 12px 28px rgb(0 0 0 / 30%),inset 0 0 0 1px #b89b59; }
+	.rd-age-frame--thin { padding:5px; background:linear-gradient(135deg,#e4d8b5,#79653d); box-shadow:0 12px 28px rgb(0 0 0 / 28%); }
+	.rd-age-frame--oval { border-radius:50%; background:linear-gradient(135deg,#fff0a8,#9a7028 14%,#f4d77b 25%,#76501b 46%,#eac968 65%,#82591e 82%,#f2db91); }
+	.rd-age-frame__mat { width:100%; height:100%; padding:clamp(8px,1.2vw,18px); background:var(--age-paper); box-shadow:inset 0 0 0 1px rgb(0 0 0 / 16%); }
+	.rd-age-frame__image { position:relative; width:100%; height:100%; overflow:hidden; background:radial-gradient(ellipse at 35% 20%,rgb(255 255 255 / 18%),transparent 55%),repeating-linear-gradient(135deg,transparent 0 5px,rgb(0 0 0 / 3%) 6px 7px),linear-gradient(145deg,#8e7960,#d5c8aa 48%,#665744); }
+	.rd-age-frame__image img { width:100%; height:100%; object-fit:cover; object-position:var(--rd-frame-focus,50% 50%); }
+	.rd-age-frame--oval .rd-age-frame__mat,.rd-age-frame--oval .rd-age-frame__image { border-radius:50%; }
+	.rd-age-frame__fallback { position:absolute; inset:0; display:grid; place-items:center; color:var(--age-gilt); font:600 1.1rem var(--rd-font-display,Georgia,serif); text-align:center; }
+	.rd-age-frame__image img:not([hidden]) ~ .rd-age-frame__fallback { display:none; }
+	.rd-age-frame figcaption { margin-top:.55rem; color:var(--age-muted); font: .85rem/1.4 var(--rd-font-body,Georgia,serif); }
+</style>

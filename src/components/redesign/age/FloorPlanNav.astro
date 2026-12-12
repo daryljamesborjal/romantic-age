@@ -1,0 +1,62 @@
+---
+const rooms = [
+	{ label: "Entrance", id: "overview" }, { label: "I Timeline", id: "timeline" }, { label: "II Ideas", id: "ideas" },
+	{ label: "III Britain & America", id: "britain-america" }, { label: "IV Voices", id: "voices" },
+	{ label: "V Why it matters", id: "why-it-matters" }, { label: "Catalogue", id: "sources" },
+];
+---
+<nav class="rd-age-nav" data-age-nav aria-label="Exhibition rooms">
+	<div class="rd-age-nav__scroller">{rooms.map((room, index) => <a href={`#${room.id}`} aria-current={index === 0 ? "true" : undefined}>{room.label}</a>)}</div>
+	<div class="rd-age-nav__progress" aria-hidden="true"><span></span></div>
+</nav>
+<script>
+	const root = document.documentElement;
+	const nav = document.querySelector<HTMLElement>("[data-age-nav]");
+	const header = document.querySelector<HTMLElement>(".site-header");
+	if (nav) {
+		const scroller = nav.querySelector<HTMLElement>(".rd-age-nav__scroller");
+		const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>("a[href^='#']"));
+		const progress = nav.querySelector<HTMLElement>(".rd-age-nav__progress span");
+		const prefersReduced = () => root.classList.contains("reduce-motion-active") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+		let active = links[0];
+		let hasScrolled = scrollY > 0;
+		addEventListener("scroll", () => { if (scrollY > 0) hasScrolled = true; }, { passive:true });
+		function stickyOffset() { root.style.setProperty("--age-nav-top", `${header?.classList.contains("header-hidden") ? 0 : header?.offsetHeight || 0}px`); }
+		stickyOffset();
+		if (header) new MutationObserver(stickyOffset).observe(header, {attributes:true,attributeFilter:["class"]});
+		if (header && "ResizeObserver" in window) new ResizeObserver(stickyOffset).observe(header);
+		addEventListener("resize", stickyOffset, {passive:true});
+		function reveal(link: HTMLAnchorElement) {
+			const a=link.getBoundingClientRect(), b=scroller!.getBoundingClientRect();
+			const delta=a.left < b.left ? a.left-b.left : a.right > b.right ? a.right-b.right : 0;
+			if(delta) scroller!.scrollTo({left:scroller!.scrollLeft+delta,behavior:prefersReduced()?"auto":"smooth"});
+		}
+		links.forEach(link => link.addEventListener("click", event => {
+			const target=document.querySelector<HTMLElement>(link.hash); if(!target) return;
+			event.preventDefault(); target.scrollIntoView({behavior:prefersReduced()?"auto":"smooth",block:"start"}); history.replaceState(null,"",link.hash);
+		}));
+		function update() {
+			const max=document.documentElement.scrollHeight-innerHeight;
+			if(progress) progress.style.transform=`scaleX(${max>0?Math.min(1,Math.max(0,scrollY/max)):0})`;
+			if(!hasScrolled) return;
+			const offset=(header?.classList.contains("header-hidden")?0:header?.getBoundingClientRect().height||0)+nav!.getBoundingClientRect().height;
+			const line=offset+Math.max(0,innerHeight-offset)*.35;
+			let next=links[0];
+			for(const link of links){const target=document.querySelector<HTMLElement>(link.hash); if(target && target.getBoundingClientRect().top<=line) next=link; else break;}
+			if(next!==active){active=next; links.forEach(link=>link===next?link.setAttribute("aria-current","true"):link.removeAttribute("aria-current")); reveal(next);}
+		}
+		let frame=0; const schedule=()=>{if(!frame) frame=requestAnimationFrame(()=>{frame=0;update();});};
+		addEventListener("scroll",schedule,{passive:true}); addEventListener("resize",schedule,{passive:true}); requestAnimationFrame(update);
+	}
+</script>
+<style>
+	.rd-age-nav { position:sticky; z-index:10; top:var(--age-nav-top,0px); width:100%; border-bottom:1px solid color-mix(in srgb,var(--age-gilt) 40%,transparent); background:color-mix(in srgb,var(--age-wall-taupe) 94%,transparent); backdrop-filter:blur(12px); }
+	.rd-age-nav__scroller { display:flex; width:min(1200px,100%); min-height:3.5rem; margin-inline:auto; align-items:center; gap:clamp(.8rem,2vw,1.7rem); overflow-x:auto; padding:0 16px; scrollbar-width:none; }
+	.rd-age-nav__scroller::-webkit-scrollbar { display:none; }
+	.rd-age-nav a { flex:0 0 auto; padding:.65rem 0; color:var(--age-ink); font:700 .74rem/1.2 var(--rd-font-ui,system-ui,sans-serif); letter-spacing:.04em; text-decoration:none; }
+	.rd-age-nav a[aria-current="true"] { color:var(--age-gilt); }
+	.rd-age-nav a:focus-visible { outline:2px solid var(--age-gilt); outline-offset:4px; }
+	.rd-age-nav__progress { position:absolute; right:0; bottom:0; left:0; height:2px; background:color-mix(in srgb,var(--age-gilt) 16%,transparent); }
+	.rd-age-nav__progress span { display:block; width:100%; height:100%; background:var(--age-gilt); transform:scaleX(0); transform-origin:left; }
+	@media(max-width:759px){.rd-age-nav__scroller{gap:1.25rem;}.rd-age-nav a{font-size:.7rem;}}
+</style>
