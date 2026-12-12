@@ -1,0 +1,94 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { romanticAge } from "../data/romantic-age.js";
+import { ageCredits, mapCredit } from "../data/age-credits.js";
+import annabelLee from "../data/works/annabel-lee.js";
+import cask from "../data/works/cask-of-amontillado.js";
+import daffodils from "../data/works/daffodils.js";
+import "../styles/redesign/references.css";
+
+const workSources = [
+	{ title: "Annabel Lee", work: annabelLee },
+	{ title: "The Cask of Amontillado", work: cask },
+	{ title: "I Wandered Lonely as a Cloud", work: daffodils },
+];
+const extractReferences = (work: { sections?: Array<{ id?: string; body?: unknown }> }) => {
+	const body = work.sections?.find((section) => section.id === "references")?.body;
+	const blocks = Array.isArray(body) ? body : body ? [body] : [];
+	return blocks.flatMap((block) => {
+		if (!block || typeof block !== "object" || !("type" in block) || block.type !== "references" || !("items" in block) || !Array.isArray(block.items)) return [];
+		return block.items;
+	});
+};
+const worksWithReferences = workSources.map(({ title, work }) => ({ title, references: extractReferences(work) }));
+const escapeHtml = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+const renderText = (text: string) => {
+	let html = escapeHtml(text).replace(/\*([^*]+)\*/g, "<em>$1</em>");
+	html = html.replace(/https?:\/\/[^\s<]+/g, (raw) => {
+		const url = raw.replace(/[.,;:)]+$/, "");
+		const suffix = raw.slice(url.length);
+		const escaped = escapeHtml(url);
+		return `<a href="${escaped}" target="_blank" rel="noopener noreferrer">${escaped}</a>${suffix}`;
+	});
+	return html;
+};
+const hostLabel = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; } };
+const groups = ["timeline", "ideas", "portraits"].map((folder) => ({ folder, entries: ageCredits.filter((credit) => credit.folder === folder) }));
+const groupLabel = (folder: string) => folder[0].toUpperCase() + folder.slice(1);
+---
+
+<BaseLayout title="References and credits" mainClass="ref-page-shell">
+	<article class="ref-page" id="top">
+		<header class="ref-hero" aria-labelledby="references-title">
+			<p class="ref-eyebrow">Back matter</p>
+			<h1 id="references-title">References and credits</h1>
+			<p class="ref-lead">Every source and image used on this site.</p>
+			<a class="ref-back" href="/about">Back to About</a>
+		</header>
+
+		<nav class="ref-contents" aria-label="References page contents">
+			<a href="#the-age">The Age</a>
+			{worksWithReferences.map(({ title }) => <a href={`#${title === "Annabel Lee" ? "annabel-lee" : title === "The Cask of Amontillado" ? "cask-of-amontillado" : "daffodils"}`}>{title}</a>)}
+			<a href="#image-credits">Image credits</a>
+		</nav>
+
+		<section class="ref-section" id="the-age" aria-labelledby="age-references-title">
+			<p class="ref-section__eyebrow">Bibliography</p>
+			<h2 id="age-references-title">The Age</h2>
+			<ol class="ref-bibliography">
+				{romanticAge.references.map((reference) => <li><span set:html={renderText(reference)} /></li>)}
+			</ol>
+		</section>
+
+		<!-- Work sources are read from the data files and may be adjusted later. -->
+		{worksWithReferences.map(({ title, references }) => {
+			const id = title === "Annabel Lee" ? "annabel-lee" : title === "The Cask of Amontillado" ? "cask-of-amontillado" : "daffodils";
+			return <section class="ref-section" id={id} aria-labelledby={`${id}-title`}>
+				<p class="ref-section__eyebrow">Work bibliography</p>
+				<h2 id={`${id}-title`}>{title}</h2>
+				{references.length ? <ol class="ref-bibliography">{references.map((entry) => {
+					const item = typeof entry === "string" ? { text: entry, url: "" } : (entry && typeof entry === "object" ? entry as { text?: string; url?: string } : { text: String(entry), url: "" });
+					const content = item.text ?? "";
+					const url = item.url ?? "";
+					return <li><span set:html={renderText(content)} />{url && !content.includes(url) && <> <a href={url} target="_blank" rel="noopener noreferrer">{hostLabel(url)}</a></>}</li>;
+				})}</ol> : <p class="ref-empty">Sources for this work will be added.</p>}
+			</section>;
+		})}
+
+		<section class="ref-section ref-image-credits" id="image-credits" aria-labelledby="image-credits-title">
+			<p class="ref-section__eyebrow">Visual catalogue</p>
+			<h2 id="image-credits-title">Image credits</h2>
+			{groups.map(({ folder, entries }) => <section class="ref-credit-group" aria-labelledby={`credits-${folder}`}>
+				<h3 id={`credits-${folder}`}>{groupLabel(folder)}</h3>
+				<ul>{entries.map((credit) => <li class="ref-credit">
+					<p class="ref-credit__title">{[credit.title, credit.artist, credit.year].filter(Boolean).join(", ")}</p>
+					<p class="ref-credit__source">Source: <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer">{credit.sourceLabel || hostLabel(credit.sourceUrl)}</a>{credit.verify && import.meta.env.DEV && <span class="ref-verify">(to be confirmed)</span>}</p>
+					{credit.note && <p class="ref-credit__note">{credit.note}</p>}
+				</li>)}</ul>
+			</section>)}
+			<p class="ref-map-credit">{mapCredit.text} <a href={mapCredit.url} target="_blank" rel="noopener noreferrer">{hostLabel(mapCredit.url)}</a></p>
+		</section>
+
+		<p class="ref-colophon"><span aria-hidden="true">◆</span> The Romantic Age, c. 1780 to 1850 <span aria-hidden="true">◆</span></p>
+	</article>
+</BaseLayout>

@@ -35,8 +35,8 @@ const keywords = ["horror", "fantasy fiction", "song lyrics", "nature documentar
 	}
 </script>
 <style>
-	.rd-last-wall { display:grid; justify-items:center; width:100%; }
-	.rd-last-wall__statement { max-width:24ch; margin:0 auto; color:var(--age-title); font:500 clamp(1.7rem,1.1rem + 2.6vw,3.2rem)/1.2 var(--rd-font-display,Cormorant,Georgia,serif); text-align:center; text-wrap:pretty; }
+	.rd-last-wall { display:grid; justify-items:center; width:min(100%,62rem); margin-inline:auto; text-align:center; }
+	.rd-last-wall__statement { max-width:26ch; margin-inline:auto; color:var(--age-title); font:500 clamp(1.7rem,1.1rem + 2.6vw,3.2rem)/1.2 var(--rd-font-display,Cormorant,Georgia,serif); text-align:center; text-wrap:pretty; overflow-wrap:break-word; }
 	.rd-last-wall__statement :global(mark) { position:relative; padding:0; background:transparent; color:var(--age-accent); }
 	.rd-last-wall__statement :global(mark)::after { position:absolute; right:0; bottom:-.07em; left:0; height:1px; background:currentColor; content:""; transform:scaleX(0); transform-origin:left; }
 	.rd-last-wall__statement.is-underlined :global(mark)::after { animation:rd-gilt-draw 780ms cubic-bezier(.2,.7,.2,1) forwards; }
@@ -44,15 +44,15 @@ const keywords = ["horror", "fantasy fiction", "song lyrics", "nature documentar
 	.rd-last-wall__divider { display:flex; width:min(14rem,48%); align-items:center; justify-content:center; gap:.45rem; margin:clamp(1.7rem,4vw,3rem) auto; color:var(--age-accent); }
 	.rd-last-wall__divider::before,.rd-last-wall__divider::after { height:1px; flex:1; background:var(--age-accent); content:""; opacity:.72; }
 	.rd-last-wall__divider span { width:.38rem; height:.38rem; flex:none; background:var(--age-accent); transform:rotate(45deg); }
-	.rd-last-wall__influence { width:100%; }
-	.rd-last-wall__marquee { width:100%; overflow:hidden; }
+	.rd-last-wall__influence { width:100%; min-width:0; }
+	.rd-last-wall__marquee { position:relative; left:50%; width:100vw; margin-left:-50vw; overflow:hidden; }
 	.rd-last-wall__track { display:flex; width:max-content; animation:rd-marquee 38s linear infinite; }
 	.rd-last-wall__marquee:hover .rd-last-wall__track { animation-play-state:paused; }
 	.rd-last-wall__copy { display:flex; flex:none; align-items:center; gap:1rem; padding-right:1rem; color:var(--age-accent); font:600 .9rem/1.4 var(--rd-font-ui,Manrope,system-ui,sans-serif); letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; }
 	.rd-last-wall__keyword { display:inline-flex; align-items:center; gap:1rem; }
 	.rd-last-wall__keyword i { width:.28rem; height:.28rem; flex:none; background:currentColor; transform:rotate(45deg); }
 	@keyframes rd-marquee { to { transform:translateX(-50%); } }
-	.rd-last-wall__body { max-width:60ch; margin:1.15rem auto 0; color:var(--age-ink); font:1.05rem/1.75 Lora,var(--rd-font-body,Georgia,serif); text-align:center; }
+	.rd-last-wall__body { width:min(100%,60ch); max-width:60ch; margin:1.15rem auto 0; color:var(--age-ink); font:1.05rem/1.75 Lora,var(--rd-font-body,Georgia,serif); text-align:center; overflow-wrap:break-word; }
 	@media(max-width:639px) {
 		.rd-last-wall__statement { font-size:clamp(1.5rem,6.4vw,2.1rem); }
 		.rd-last-wall__copy,.rd-last-wall__keyword { gap:.65rem; font-size:.8rem; }
@@ -68,4 +68,5 @@ const keywords = ["horror", "fantasy fiction", "song lyrics", "nature documentar
 	html.reduce-motion-active .rd-last-wall__track { width:100%; flex-wrap:wrap; justify-content:center; animation:none!important; }
 	html.reduce-motion-active .rd-last-wall__copy { width:100%; flex-wrap:wrap; justify-content:center; padding:0; white-space:normal; }
 	html.reduce-motion-active .rd-last-wall__copy + .rd-last-wall__copy { display:none; }
+	html.reduce-motion-active .rd-last-wall__statement :global(mark)::after { animation:none!important; transform:scaleX(1); }
 </style>

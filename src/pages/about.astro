@@ -49,6 +49,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 			<h2 id="image-credits-title">Colophon &amp; Credits</h2>
 			<p>Varghese, S. (n.d.). <em>A room with a table and chairs</em> [Photograph]. Unsplash. <a href="https://unsplash.com/photos/a-room-with-a-table-and-chairs-Nxjq1w642XM">https://unsplash.com/photos/a-room-with-a-table-and-chairs-Nxjq1w642XM</a></p>
 			<p class="illustration-credit">All other illustrations were created for this website.</p>
+			<a class="references-link" href="/references"><span class="references-link__icon" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M24 13.5c-4.5-3.6-10-4.3-16-3.1v23.8c6-1.2 11.5-.5 16 3.1 4.5-3.6 10-4.3 16-3.1V10.4c-6-1.2-11.5-.5-16 3.1ZM24 13.5v23.8M12 16.2c3.2-.3 6.1.2 8.5 1.4M36 16.2c-3.2-.3-6.1.2-8.5 1.4M32.5 8.5v9L30 15.7l-2.5 1.8v-9" /></svg></span><span class="references-link__copy"><span class="references-link__label">References and credits</span><span class="references-link__note">Sources, bibliography and image credits</span></span></a>
 		</section>
 	</div>
 </BaseLayout>
@@ -407,6 +408,14 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
 	.image-credits-section a { color: var(--about-gold-bright); text-underline-offset: 0.18em; }
 	.image-credits-section .illustration-credit { margin-top: 0.45rem; font-style: italic; }
+	.references-link { display: flex; width: fit-content; max-width: 100%; align-items: center; gap: 0.9rem; margin: 1.3rem auto 0; color: var(--about-gold-bright); text-align: left; text-decoration: none; }
+	.references-link__icon { display: grid; width: 48px; height: 48px; flex: 0 0 48px; place-items: center; border: 1px solid var(--about-gold); border-radius: 50%; transition: background-color 180ms ease, transform 180ms ease; }
+	.references-link__icon svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+	.references-link__copy { display: grid; gap: 0.25rem; }
+	.references-link__label { font: 700 0.68rem/1.4 system-ui, sans-serif; letter-spacing: 0.13em; text-transform: uppercase; }
+	.references-link__note { color: var(--about-muted); font: 0.8rem/1.4 Georgia, "Times New Roman", serif; }
+	.references-link:hover .references-link__icon { transform: translateY(-2px); background: color-mix(in srgb, var(--about-gold) 16%, transparent); }
+	.references-link:focus-visible { outline: 2px solid var(--about-gold-bright); outline-offset: 5px; border-radius: 2px; }
 
 	@media (min-width: 768px) and (max-width: 1024px) {
 		.member-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -423,6 +432,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.about-age-link, .lore-card { transition: none; }
+		.about-age-link, .lore-card, .references-link__icon { transition: none; }
 	}
+	html.reduce-motion-active .references-link__icon { transition: none; }
 </style>

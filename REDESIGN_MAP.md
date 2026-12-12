@@ -182,6 +182,10 @@ The music toggle's appearance is styled in `ThemeToggle.astro` and shared drawer
 - The Age and About use BaseLayout/global CSS but keep most page styles inline in their route files.
 - There are no external font imports or `@font-face` declarations to preserve.
 
+## References and credits page
+
+The `/references` route is implemented in `src/pages/references.astro` and uses the shared `BaseLayout` plus page-scoped `src/styles/redesign/references.css`. It presents the Romantic Age bibliography, the references extracted from each work's own data file, and image credits from `src/data/age-credits.js`. Work sources are read from the `references` blocks in `src/data/works/annabel-lee.js`, `src/data/works/cask-of-amontillado.js`, and `src/data/works/daffodils.js`; these source entries may be adjusted later. The Age page's Catalogue wall links to `/references` and no longer lists bibliography or image credits inline.
+
 ## THE AGE PAGE
 
 The /romantic-age route is in src/pages/romantic-age.astro, rendered directly by BaseLayout.astro. The page imports SectionChips.astro and content from src/data/romantic-age.js. Its main element carries romantic-age-shell age-page; page styles live in src/styles/redesign/age.css and are rooted under .age-page. The hero background is /images/scenes/age-hero.jpg.
