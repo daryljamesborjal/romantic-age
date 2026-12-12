@@ -7,14 +7,7 @@ const { items } = Astro.props;
 const escapeHtml = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 const renderInline = (text: string) => escapeHtml(text).replace(/\*([^*]+)\*/g, "<em>$1</em>");
 const variants = ["cassetta", "empire", "cassetta", "empire", "cassetta", "ebonized"] as const;
-const heights = [
-	"clamp(150px, 17vw, 230px)",
-	"clamp(190px, 21vw, 290px)",
-	"clamp(140px, 15vw, 210px)",
-	"clamp(200px, 22vw, 300px)",
-	"clamp(140px, 15.5vw, 215px)",
-	"clamp(130px, 14vw, 200px)",
-];
+const heights = ["clamp(150px, 17vw, 230px)", "clamp(190px, 21vw, 290px)", "clamp(140px, 15vw, 210px)", "clamp(200px, 22vw, 300px)", "clamp(140px, 15.5vw, 215px)", "clamp(130px, 14vw, 200px)"];
 const iconPaths: Record<string, string> = {
 	heart: "M24 40S6 29 6 17a9 9 0 0 1 17-4 9 9 0 0 1 17 4c0 12-16 23-16 23Z",
 	feather: "M39 8C20 7 11 18 12 34c8-10 15-17 27-23ZM9 39c8-12 16-19 30-31M15 31l-1-8m8 2-1-9m3 16 9-1M8 40h11",
@@ -29,7 +22,7 @@ const iconPaths: Record<string, string> = {
 	<div class="rd-ideas-hang">
 		{items.map((idea, index) => (
 			<article class:list={["rd-idea", `rd-idea--${index + 1}`]} style={`--frame-img-h:${heights[index]};`}>
-				<button class="rd-idea__painting" type="button" aria-expanded="false" aria-controls={`rd-idea-panel-${index}`} aria-label={`Open ${idea.term}`}>
+				<button class="rd-idea__painting" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label={`Open ${idea.term}`} data-idea-index={index} data-idea-variant={variants[index]}>
 					<Frame variant={variants[index]} src={idea.image} alt={`${idea.term}: Romantic Age painting`} focus={idea.focus} natural matting="clamp(5px, 0.8vw, 10px)" loading="lazy" decoding="async">
 						<svg class="rd-idea__fallback-icon" viewBox="0 0 48 48" aria-hidden="true"><path d={iconPaths[idea.icon]} /></svg>
 					</Frame>
@@ -47,33 +40,101 @@ const iconPaths: Record<string, string> = {
 				<div class="rd-idea-panel__heading"><svg class="rd-idea__icon" viewBox="0 0 48 48" aria-hidden="true"><path d={iconPaths[idea.icon]} /></svg><h3 id={`rd-idea-panel-title-${index}`}>{idea.term}</h3></div>
 				<p class="rd-idea-panel__summary" set:html={renderInline(idea.summary)} />
 				<p class="rd-idea-panel__text" set:html={renderInline(idea.text)} />
-				<button class="rd-idea-panel__close" type="button">Close</button>
 			</section>
 		))}
 	</div>
+	<dialog class="rd-idea-dialog" aria-label="Core idea wall label">
+		<div class="rd-idea-dialog__layout">
+			<div class="rd-idea-dialog__painting" aria-hidden="true"></div>
+			<section class="rd-idea-dialog__label" aria-labelledby="rd-idea-dialog-title">
+				<button class="rd-idea-dialog__close" type="button" aria-label="Close">×</button>
+				<p class="rd-idea-dialog__eyebrow"></p>
+				<div class="rd-idea-dialog__title-row"><span class="rd-idea-dialog__icon" aria-hidden="true"></span><h2 id="rd-idea-dialog-title"></h2></div>
+				<p class="rd-idea-dialog__summary"></p>
+				<div class="rd-idea-dialog__rule"></div>
+				<div class="rd-idea-dialog__text"></div>
+				<footer class="rd-idea-dialog__footer">
+					<button class="rd-idea-dialog__step" type="button" aria-label="Previous idea">←</button>
+					<div class="rd-idea-dialog__dots" aria-hidden="true"></div>
+					<button class="rd-idea-dialog__step" type="button" aria-label="Next idea">→</button>
+				</footer>
+			</section>
+		</div>
+	</dialog>
 </div>
 
 <script>
 	const root = document.querySelector<HTMLElement>(".rd-ideas-room");
 	if (root) {
-		root.classList.add("has-js");
+		const dialog = root.querySelector<HTMLDialogElement>(".rd-idea-dialog")!;
 		const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>(".rd-idea__painting"));
 		const panels = Array.from(root.querySelectorAll<HTMLElement>(".rd-idea-panel"));
-		const close = () => {
-			buttons.forEach((button) => button.setAttribute("aria-expanded", "false"));
-			panels.forEach((panel) => panel.classList.remove("is-active"));
-			root.classList.remove("has-open-idea");
+		const closeButton = dialog.querySelector<HTMLButtonElement>(".rd-idea-dialog__close")!;
+		const imageSlot = dialog.querySelector<HTMLElement>(".rd-idea-dialog__painting")!;
+		const label = dialog.querySelector<HTMLElement>(".rd-idea-dialog__label")!;
+		const stepButtons = Array.from(dialog.querySelectorAll<HTMLButtonElement>(".rd-idea-dialog__step"));
+		const dots = dialog.querySelector<HTMLElement>(".rd-idea-dialog__dots")!;
+		let currentIndex = 0;
+		let opener: HTMLButtonElement | null = null;
+		let savedOverflow = "";
+		let touchStartY: number | null = null;
+		const prefersReducedMotion = () => document.documentElement.classList.contains("reduce-motion-active") || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		const dotNodes = buttons.map(() => { const dot = document.createElement("span"); dot.className = "rd-idea-dialog__dot"; dots.append(dot); return dot; });
+		const fill = (index: number, animate = false) => {
+			currentIndex = (index + buttons.length) % buttons.length;
+			const trigger = buttons[currentIndex];
+			const painting = trigger.querySelector<HTMLElement>(".rd-age-frame")!.cloneNode(true) as HTMLElement;
+			painting.style.setProperty("--frame-img-h", "min(62vh, 520px)");
+			imageSlot.replaceChildren(painting);
+			const placard = trigger.parentElement!.querySelector<HTMLElement>(".rd-idea__placard")!;
+			const panel = panels[currentIndex];
+			const icon = placard.querySelector<SVGElement>(".rd-idea__icon")!.cloneNode(true);
+			const title = placard.querySelector<HTMLElement>("h3")!.textContent || "";
+			const summary = placard.querySelector<HTMLElement>(".rd-idea__summary")!.innerHTML;
+			const text = panel.querySelector<HTMLElement>(".rd-idea-panel__text")!.innerHTML;
+			const iconSlot = dialog.querySelector<HTMLElement>(".rd-idea-dialog__icon")!;
+			iconSlot.replaceChildren(icon);
+			dialog.querySelector<HTMLElement>(".rd-idea-dialog__eyebrow")!.textContent = `No. ${String(currentIndex + 1).padStart(2, "0")} of ${String(buttons.length).padStart(2, "0")}`;
+			dialog.querySelector<HTMLElement>("#rd-idea-dialog-title")!.textContent = title;
+			dialog.querySelector<HTMLElement>(".rd-idea-dialog__summary")!.innerHTML = summary;
+			dialog.querySelector<HTMLElement>(".rd-idea-dialog__text")!.innerHTML = text;
+			dotNodes.forEach((dot, dotIndex) => dot.classList.toggle("is-current", dotIndex === currentIndex));
+			if (animate && !prefersReducedMotion()) {
+				label.classList.remove("is-switching");
+				void label.offsetWidth;
+				label.classList.add("is-switching");
+				window.setTimeout(() => label.classList.remove("is-switching"), 170);
+			}
 		};
+		const close = () => { if (dialog.open) dialog.close(); };
+		root.classList.add("has-js");
 		buttons.forEach((button, index) => button.addEventListener("click", () => {
-			const wasOpen = button.getAttribute("aria-expanded") === "true";
-			close();
-			if (wasOpen) return;
+			opener = button;
+			buttons.forEach((item) => item.setAttribute("aria-expanded", "false"));
 			button.setAttribute("aria-expanded", "true");
-			panels[index].classList.add("is-active");
-			root.classList.add("has-open-idea");
-			panels[index].scrollIntoView({ behavior: root.ownerDocument.documentElement.classList.contains("reduce-motion-active") || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "nearest" });
+			fill(index);
+			savedOverflow = document.documentElement.style.overflow;
+			document.documentElement.style.overflow = "hidden";
+			dialog.showModal();
+			closeButton.focus();
 		}));
-		root.querySelectorAll<HTMLButtonElement>(".rd-idea-panel__close").forEach((button) => button.addEventListener("click", close));
-		root.addEventListener("keydown", (event) => { if (event.key === "Escape") close(); });
+		closeButton.addEventListener("click", close);
+		stepButtons[0].addEventListener("click", () => fill(currentIndex - 1, true));
+		stepButtons[1].addEventListener("click", () => fill(currentIndex + 1, true));
+		dialog.addEventListener("keydown", (event) => {
+			if (event.key === "ArrowLeft") { event.preventDefault(); fill(currentIndex - 1, true); }
+			if (event.key === "ArrowRight") { event.preventDefault(); fill(currentIndex + 1, true); }
+		});
+		dialog.addEventListener("click", (event) => { if (event.target === dialog) close(); });
+		dialog.addEventListener("close", () => {
+			buttons.forEach((button) => button.setAttribute("aria-expanded", "false"));
+			document.documentElement.style.overflow = savedOverflow;
+			opener?.focus();
+		});
+		dialog.addEventListener("pointerdown", (event) => { if (window.matchMedia("(max-width: 639px)").matches) touchStartY = event.clientY; });
+		dialog.addEventListener("pointerup", (event) => {
+			if (touchStartY !== null && event.clientY - touchStartY > 80) close();
+			touchStartY = null;
+		});
 	}
 </script>
