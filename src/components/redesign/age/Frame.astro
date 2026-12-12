@@ -1,11 +1,11 @@
 ---
-interface Props { variant?: "gilt"|"black"|"thin"|"oval"; src?: string; alt?: string; focus?: string; aspect?: string; caption?: string; loading?: "eager"|"lazy"; }
-const { variant="gilt", src, alt="", focus="50% 50%", aspect="4/5", caption, loading="lazy" } = Astro.props;
+interface Props { variant?: "gilt"|"black"|"thin"|"oval"; src?: string; alt?: string; focus?: string; aspect?: string; caption?: string; loading?: "eager"|"lazy"; decoding?: "async"|"sync"|"auto"; }
+const { variant="gilt", src, alt="", focus="50% 50%", aspect="4/5", caption, loading="lazy", decoding="async" } = Astro.props;
 ---
 <figure class={`rd-age-frame rd-age-frame--${variant}`} style={`--rd-frame-aspect:${aspect};--rd-frame-focus:${focus}`}>
 	<div class="rd-age-frame__mat">
 		<div class="rd-age-frame__image">
-			{src && <img src={src} alt={alt} loading={loading} onerror="this.hidden=true;this.closest('.rd-age-frame').classList.add('is-fallback')" />}
+			{src && <img src={src} alt={alt} loading={loading} decoding={decoding} onerror="this.hidden=true;this.closest('.rd-age-frame').classList.add('is-fallback')" />}
 			<div class="rd-age-frame__fallback" aria-hidden={alt ? "false" : "true"}><slot>{caption && <span>{caption}</span>}</slot></div>
 		</div>
 	</div>

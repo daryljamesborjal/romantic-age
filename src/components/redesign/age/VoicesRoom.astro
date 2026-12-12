@@ -1,0 +1,39 @@
+---
+import Frame from "./Frame.astro";
+import Placard from "./Placard.astro";
+import LifespanChart from "./LifespanChart.astro";
+
+interface Voice {
+	name: string;
+	initials?: string;
+	years: string;
+	country: string;
+	text: string;
+	portrait?: string;
+	focus?: string;
+}
+interface Props { voices: Voice[]; }
+const { voices } = Astro.props;
+const frames = ["gilt", "black", "oval", "gilt", "black", "oval", "thin", "black"] as const;
+const aspects = ["4/5", "3/4", "3/4", "4/5", "4/5", "3/4", "4/5", "3/4"];
+const initialsFor = (voice: Voice) => voice.initials || voice.name.split(/\s+/).filter(Boolean).map((part) => part[0]).slice(0, 2).join("").toUpperCase();
+const escapeHtml = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+const renderInline = (text: string) => escapeHtml(text).replace(/\*([^*]+)\*/g, "<em>$1</em>");
+---
+<div class="voices-room">
+	<div class="voices-room__salon" aria-label="Portraits of the Romantic Age">
+		{voices.map((voice, index) => (
+			<article class={`voices-room__portrait voices-room__portrait--${index + 1}`}>
+				<div class="voices-room__hang" tabindex="0" aria-label={`Portrait of ${voice.name}`}>
+					<Frame variant={frames[index % frames.length]} src={voice.portrait} alt={`Portrait of ${voice.name}`} focus={voice.focus || "50% 50%"} aspect={aspects[index % aspects.length]} loading="lazy" decoding="async">
+						<span class="voices-room__initials">{initialsFor(voice)}</span>
+					</Frame>
+				</div>
+				<Placard title={voice.name} eyebrow={`${voice.years} · ${voice.country}`}>
+					<span set:html={renderInline(voice.text)} />
+				</Placard>
+			</article>
+		))}
+	</div>
+	<LifespanChart voices={voices} />
+</div>

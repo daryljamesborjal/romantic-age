@@ -1,0 +1,45 @@
+---
+interface Voice { name: string; years: string; portrait?: string; focus?: string; }
+interface Props { voices: Voice[]; }
+const { voices } = Astro.props;
+const parseYears = (value: string) => Array.from(value.matchAll(/\b(\d{4})\b/g), (match) => Number(match[1])).slice(0, 2);
+const people = voices.map((voice) => ({ ...voice, parsed: parseYears(voice.years) })).filter((voice) => voice.parsed.length >= 2).map((voice) => ({ ...voice, birth: voice.parsed[0], death: voice.parsed[1] })).sort((a, b) => a.birth - b.birth);
+const minYear = people.length ? Math.floor(Math.min(...people.map((voice) => voice.birth)) / 10) * 10 : 1780;
+const maxYear = people.length ? Math.ceil(Math.max(...people.map((voice) => voice.death)) / 10) * 10 : 1850;
+const span = Math.max(10, maxYear - minYear);
+const ticks = Array.from({ length: Math.floor(span / 20) + 1 }, (_, index) => minYear + index * 20);
+const pct = (year: number) => `${((year - minYear) / span) * 100}%`;
+const label = people.map((voice) => `${voice.name}, ${voice.years}`).join("; ");
+const initialsFor = (name: string) => name.split(/\s+/).filter(Boolean).map((part) => part[0]).slice(0, 2).join("").toUpperCase();
+---
+<div class="lifespan-chart" data-lifespan-chart role="img" aria-label={`Lifespans of Romantic Age writers: ${label}`}>
+	<div class="lifespan-chart__axis" aria-hidden="true">
+		<div class="lifespan-chart__ticks">{ticks.map((year, index) => <span class={`lifespan-chart__tick ${index % 2 === 1 ? "lifespan-chart__tick--mobile-hidden" : ""}`} style={`--tick-position:${pct(year)}`}>{year}</span>)}</div>
+		<span class="lifespan-chart__age-band" style={`--age-band-left:${pct(1789)};--age-band-width:${((1850 - 1789) / span) * 100}%`}><span>The Romantic Age</span></span>
+	</div>
+	<div class="lifespan-chart__rows" aria-hidden="true">
+		{people.map((voice, index) => {
+			const left = ((voice.birth - minYear) / span) * 100;
+			const width = ((voice.death - voice.birth) / span) * 100;
+			return <div class="lifespan-chart__row" style={`--life-left:${left}%;--life-width:${width}%;--life-delay:${index * 60}ms`}>
+				<span class="lifespan-chart__name">{voice.name}</span>
+				<span class="lifespan-chart__bar"></span>
+				<span class="lifespan-chart__thumb">{voice.portrait ? <img src={voice.portrait} alt="" loading="lazy" decoding="async" style={`object-position:${voice.focus || "50% 50%"}`} /> : <span>{initialsFor(voice.name)}</span>}</span>
+			</div>;
+		})}
+	</div>
+</div>
+<script>
+	const root = document.documentElement;
+	const chart = document.querySelector<HTMLElement>("[data-lifespan-chart]");
+	const reduceMotion = () => root.classList.contains("reduce-motion-active") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+	if (chart && "IntersectionObserver" in window && !reduceMotion()) {
+		chart.classList.add("is-pending");
+		const observer = new IntersectionObserver((entries) => {
+			if (!entries.some((entry) => entry.isIntersecting)) return;
+			chart.classList.add("is-visible");
+			observer.disconnect();
+		}, { threshold: 0.15 });
+		observer.observe(chart);
+	}
+</script>
