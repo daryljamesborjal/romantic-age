@@ -1,29 +1,20 @@
 ---
-import Frame from "./Frame.astro";
 import Placard from "./Placard.astro";
+import { britainMap, americaMap } from "../../../data/age-maps.js";
 
 const { content, renderInline } = Astro.props;
-
 const rooms = [
 	{
-		id: "britain",
-		name: "Britain",
-		heading: "British Romanticism",
-		paragraphs: content.british,
-		artworks: [
-			{ title: "Constable, ‘The Hay Wain’", alt: "The Hay Wain by John Constable", src: "/images/age/ideas/nature-hay-wain.jpg", variant: "cassetta", natural: true, kind: "painting" },
-			{ title: "William Wordsworth", alt: "Portrait of William Wordsworth", src: "/images/age/portraits/william_wordsworth.jpg", variant: "ebonized", focus: "50% 25%", aspect: "3/4", kind: "portrait" },
-		],
+		id: "britain", name: "Britain", heading: "British Romanticism", paragraphs: content.british,
+		period: "1789 to 1832", dates: ["French Revolution begins", "Reform Act"], map: britainMap,
+		aria: "Outline map of Great Britain with London, Grasmere and Nether Stowey marked",
+		inscriptions: [["William Blake", "William Wordsworth", "Samuel Taylor Coleridge", "Lord Byron"], ["Percy Bysshe Shelley", "John Keats", "Mary Shelley"]],
 	},
 	{
-		id: "america",
-		name: "America",
-		heading: "American Romanticism",
-		paragraphs: content.american,
-		artworks: [
-			{ title: "Ralph Waldo Emerson", alt: "Portrait of Ralph Waldo Emerson", src: "/images/age/portraits/emerson.jpg", variant: "empire", focus: "50% 25%", aspect: "3/4", kind: "portrait idea--light" },
-			{ title: "Edgar Allan Poe", alt: "Portrait of Edgar Allan Poe", src: "/images/age/portraits/edgar_poe.jpg", variant: "ebonized", focus: "50% 25%", aspect: "3/4", kind: "portrait idea--shadow" },
-		],
+		id: "america", name: "America", heading: "American Romanticism", paragraphs: content.american,
+		period: "1820 to 1855", dates: ["Romanticism reaches America", "Leaves of Grass"], map: americaMap,
+		aria: "Outline map of the contiguous United States with Concord, Boston, New York and Baltimore marked",
+		inscriptions: [["Ralph Waldo Emerson", "Henry David Thoreau"], ["Edgar Allan Poe", "Nathaniel Hawthorne", "Herman Melville"]],
 	},
 ];
 ---
@@ -36,17 +27,30 @@ const rooms = [
 	<div class="rd-corner-room__walls">
 		{rooms.map((room) => <article class:list={["rd-corner-wall", `rd-corner-wall--${room.id}`]} data-corner-half>
 			<h3 class="rd-corner-wall__name" aria-hidden="true">{room.name}</h3>
+			<div class="rd-corner-wall__date" aria-label={`${room.period}: ${room.dates.join("; ")}`}>
+				<p class="rd-corner-wall__period">{room.period}</p>
+				<div class="rd-corner-wall__date-rule" aria-hidden="true"><i></i><span></span><i></i></div>
+				<div class="rd-corner-wall__date-labels"><span>{room.dates[0]}</span><span>{room.dates[1]}</span></div>
+			</div>
 			<div class="rd-corner-wall__content">
 				<div class="rd-corner-wall__prose">
 					<h4>{room.heading}</h4>
 					{room.paragraphs.map((paragraph) => <p set:html={renderInline(paragraph)} />)}
 				</div>
-				<div class="rd-corner-wall__artworks" aria-label={`${room.name} artworks`}>
-					{room.artworks.map((artwork) => <div class:list={["rd-corner-wall__artwork", artwork.kind.startsWith("portrait") && "rd-corner-wall__artwork--portrait", artwork.kind.includes("idea--light") && "rd-corner-wall__artwork--light", artwork.kind.includes("idea--shadow") && "rd-corner-wall__artwork--shadow"]}>
-						<Frame variant={artwork.variant as "cassetta" | "empire" | "ebonized"} src={artwork.src} alt={artwork.alt} focus={artwork.focus} aspect={artwork.aspect} natural={artwork.natural} />
-						<Placard title={artwork.title} />
-					</div>)}
-				</div>
+				<figure class="rd-corner-wall__map">
+					<svg viewBox={room.map.viewBox} role="img" aria-label={room.aria} class="rd-map" data-map={room.id}>
+						<path class="rd-map__outline" pathLength="1" d={room.map.outline} />
+						{room.id === "america" && <path class="rd-map__borders" d={americaMap.borders} />}
+						{room.map.cities.map((city) => <g class="rd-map__city" style={`--city-order:${room.map.cities.indexOf(city)};`}>
+							<circle class="rd-map__pulse" cx={city.x} cy={city.y} r="4" />
+							<circle class="rd-map__dot" cx={city.x} cy={city.y} r="4" />
+							<text x={city.x + city.dx} y={city.y + city.dy} text-anchor={city.anchor}>{city.name}</text>
+						</g>)}
+					</svg>
+				</figure>
+			</div>
+			<div class:list={["rd-corner-wall__inscription", room.id === "america" && "rd-corner-wall__inscription--america"]} aria-label={`${room.name} writers`}>
+				{room.inscriptions.map((column) => <ul>{column.map((person) => <li>{person}</li>)}</ul>)}
 			</div>
 		</article>)}
 		<div class="rd-corner-room__seam" data-corner-seam aria-hidden="true"></div>
@@ -67,9 +71,7 @@ const rooms = [
 			entries.forEach((entry) => {
 				if (!entry.isIntersecting) return;
 				const target = entry.target as HTMLElement;
-				if (target.hasAttribute("data-corner-half")) {
-					target.style.setProperty("--corner-reveal-delay", `${targets.indexOf(target) * 120}ms`);
-				}
+				if (target.hasAttribute("data-corner-half")) target.style.setProperty("--corner-reveal-delay", `${targets.indexOf(target) * 120}ms`);
 				target.classList.add("is-revealed");
 				observer.unobserve(target);
 			});
@@ -90,22 +92,39 @@ const rooms = [
 	.rd-corner-wall--america::before { left:0; background-color:var(--corner-plum); }
 	.rd-corner-wall--america { box-shadow:inset 0 -8px 0 rgb(0 0 0 / 26%),inset 5px 0 13px -7px rgb(0 0 0 / 72%); }
 	.rd-corner-wall--britain { box-shadow:inset 0 -8px 0 rgb(0 0 0 / 26%); }
-	.rd-corner-wall__name { position:relative; z-index:0; margin:0 0 1rem; overflow-wrap:anywhere; color:transparent!important; -webkit-text-fill-color:transparent; -webkit-text-stroke:1.5px var(--age-accent); opacity:.5; font:500 clamp(3rem,2rem + 5vw,6rem)/.95 var(--rd-font-display,Georgia,serif); letter-spacing:-.045em; }
-	.rd-corner-wall__content { position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(132px,34%); gap:clamp(.9rem,1.8vw,1.5rem); align-items:start; }
+	.rd-corner-wall__name { position:relative; z-index:0; margin:0 0 1rem; overflow-wrap:anywhere; color:transparent!important; -webkit-text-fill-color:transparent; -webkit-text-stroke:1.5px var(--age-accent); opacity:.55; font:500 clamp(4rem,2.5rem + 7vw,9rem)/.95 var(--rd-font-display,Georgia,serif); letter-spacing:-.045em; }
+	.rd-corner-wall__date { margin:0 0 1.35rem; color:var(--age-accent); font-family:var(--rd-font-ui,Manrope,system-ui,sans-serif); text-transform:uppercase; }
+	.rd-corner-wall__period { margin:0 0 .45rem; font-size:.76rem; font-weight:700; letter-spacing:.2em; }
+	.rd-corner-wall__date-rule { display:flex; align-items:center; gap:.45rem; }
+	.rd-corner-wall__date-rule i { width:6px; height:6px; flex:none; border:1px solid currentColor; border-radius:50%; }
+	.rd-corner-wall__date-rule span { height:1px; flex:1; background:currentColor; opacity:.75; }
+	.rd-corner-wall__date-labels { display:flex; justify-content:space-between; gap:.5rem; margin-top:.35rem; font-size:.57rem; font-weight:600; letter-spacing:.07em; }
+	.rd-corner-wall__date-labels span:last-child { text-align:right; }
+	.rd-corner-wall__content { position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(190px,42%); gap:clamp(.9rem,1.8vw,1.5rem); align-items:center; }
 	.rd-corner-wall__prose { min-width:0; }
 	.rd-corner-wall__prose h4 { margin:0 0 .75rem; color:var(--age-title); font:600 clamp(1.15rem,1.3vw,1.4rem)/1.25 var(--rd-font-display,Georgia,serif); }
 	.rd-corner-wall__prose p { max-width:52ch; margin:0 0 .9rem; color:var(--age-ink); font:1rem/1.72 Lora,var(--rd-font-body,Georgia,serif); }
 	.rd-corner-wall__prose p:last-child { margin-bottom:0; }
-	.rd-corner-wall__artworks { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; align-items:start; justify-items:center; }
-	.rd-corner-wall__artwork { position:relative; width:100%; max-width:190px; margin:0; text-align:center; }
-	.rd-corner-wall__artwork :global(.rd-age-frame--natural) { --frame-img-h:clamp(110px,12vw,170px); }
-	.rd-corner-wall__artwork--portrait :global(.rd-age-frame) { --frame-img-h:clamp(120px,13vw,180px); width:min(100%,calc(var(--frame-img-h) * .75 + 2.2rem)); margin-inline:auto; }
-	.rd-corner-wall__artwork :global(.rd-age-frame__mat),.rd-corner-wall__artwork :global(.rd-age-frame__image) { max-width:100%; }
-	.rd-corner-wall__artwork :global(.rd-age-placard) { width:100%; max-width:none; margin-top:.3rem; padding:.3rem .1rem 0; background:transparent; box-shadow:none; }
-	.rd-corner-wall__artwork :global(.rd-age-placard h3) { max-width:none; margin:0; color:var(--age-muted); font:500 .72rem/1.3 Lora,var(--rd-font-body,Georgia,serif); }
-	.rd-corner-wall__artwork--light::before,.rd-corner-wall__artwork--shadow::before { position:absolute; z-index:-1; inset:-1.1rem -1.25rem 2rem; content:""; pointer-events:none; }
-	.rd-corner-wall__artwork--light::before { background:radial-gradient(ellipse at 50% 20%,rgb(255 229 166 / 34%),rgb(255 229 166 / 9%) 42%,transparent 75%); }
-	.rd-corner-wall__artwork--shadow::before { background:radial-gradient(ellipse at 50% 45%,rgb(5 8 16 / 58%),rgb(5 8 16 / 34%) 48%,transparent 78%); }
+	.rd-corner-wall__map { width:min(100%,420px); margin:0 auto; }
+	.rd-map { display:block; width:100%; height:auto; overflow:visible; color:var(--age-accent); fill:rgb(255 255 255 / 5%); stroke:var(--age-accent); stroke-width:1.4px; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+	.rd-map__outline,.rd-map__borders { vector-effect:non-scaling-stroke; }
+	.rd-map__borders { fill:none; stroke-width:.6px; opacity:.35; }
+	.rd-map__city { opacity:1; }
+	.rd-map__city circle { fill:var(--age-accent); stroke:none; vector-effect:none; }
+	.rd-map__city .rd-map__pulse { transform-box:fill-box; transform-origin:center; }
+	.rd-map__city .rd-map__dot { opacity:1; }
+	.rd-map__city text { fill:var(--age-ink); stroke:none; font:600 12px var(--rd-font-ui,Manrope,system-ui,sans-serif); letter-spacing:.02em; paint-order:stroke; stroke:var(--corner-navy); stroke-width:3px; stroke-linejoin:round; opacity:1; }
+	.rd-map__outline { fill:rgb(255 255 255 / 5%); stroke-dasharray:1; stroke-dashoffset:0; }
+	.rd-corner-room[data-reveal-ready="true"] .rd-map__outline { stroke-dashoffset:1; fill-opacity:0; }
+	.rd-corner-room[data-reveal-ready="true"] [data-corner-half].is-revealed .rd-map__outline { animation:rd-map-draw 1.8s ease forwards,rd-map-fill 400ms ease 1.8s forwards; }
+	.rd-corner-room[data-reveal-ready="true"] [data-corner-half].is-revealed .rd-map__city .rd-map__pulse { animation:rd-city-pulse 2.8s ease-out 1.8s infinite; }
+	.rd-corner-room[data-reveal-ready="true"] [data-corner-half].is-revealed .rd-map__city .rd-map__dot,
+	.rd-corner-room[data-reveal-ready="true"] [data-corner-half].is-revealed .rd-map__city text { opacity:0; animation:rd-city-appear .25s ease calc(1.8s + var(--city-order)*150ms) forwards; }
+	.rd-corner-wall__inscription { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin:1.1rem 0 0; color:var(--age-ink); font:500 clamp(.78rem,1vw,.96rem)/1.7 var(--rd-font-display,Georgia,serif); font-variant:small-caps; letter-spacing:.08em; }
+	.rd-corner-wall__inscription ul { margin:0; padding:0 .7rem; list-style:none; }
+	.rd-corner-wall__inscription ul + ul { border-left:1px solid rgb(240 212 137 / 42%); }
+	.rd-corner-wall__inscription--america ul:first-child { color:var(--age-ink); }
+	.rd-corner-wall__inscription--america ul:last-child { color:#d1cad4; text-shadow:0 0 9px rgb(182 196 221 / 28%); }
 	.rd-corner-room__seam { position:absolute; z-index:3; top:0; bottom:0; left:calc(50% - 3px); width:6px; background:linear-gradient(90deg,#d6c49a 0%,#806a4d 28%,#29241e 52%,#b79d6c 78%,#e1d1a8 100%); box-shadow:2px 0 8px rgb(0 0 0 / 42%); transform:scaleY(1); transform-origin:top; }
 	.rd-corner-room__shared { --age-ink:#2a2118; --age-title:#302418; --age-accent:#60451e; position:relative; z-index:4; display:flex; justify-content:center; width:min(1320px,calc(100% - 32px)); margin:-1.5rem auto 0; }
 	.rd-corner-room__shared :global(.rd-age-placard) { width:100%; max-width:64ch; box-sizing:border-box; padding:1rem 1.25rem; border:1px solid var(--age-gilt); outline:1px solid rgb(184 133 48 / 45%); outline-offset:-5px; background:var(--age-paper); color:var(--age-ink); text-align:center; }
@@ -115,32 +134,34 @@ const rooms = [
 	.rd-corner-room[data-reveal-ready="true"] [data-corner-half].is-revealed { opacity:1; transform:translateY(0); }
 	.rd-corner-room[data-reveal-ready="true"] [data-corner-seam] { transform:scaleY(0); transition:transform 700ms ease; }
 	.rd-corner-room[data-reveal-ready="true"] [data-corner-seam].is-revealed { transform:scaleY(1); }
+	@keyframes rd-map-draw { to { stroke-dashoffset:0; } }
+	@keyframes rd-map-fill { to { fill-opacity:1; } }
+	@keyframes rd-city-pulse { 0% { opacity:.6; transform:scale(.6); } 100% { opacity:0; transform:scale(1.8); } }
+	@keyframes rd-city-appear { to { opacity:1; } }
+	@media(min-width:1024px) { .rd-corner-wall__name { font-size:clamp(4rem,2.5rem + 7vw,9rem); } }
 	@media(min-width:640px) and (max-width:1023px) {
 		.rd-corner-room__walls { width:calc(100% - 24px); }
 		.rd-corner-wall { padding:1.4rem .9rem 2rem; }
 		.rd-corner-wall__name { font-size:clamp(2.5rem,6vw,4rem); }
 		.rd-corner-wall__content { grid-template-columns:minmax(0,1fr); gap:1rem; }
+		.rd-corner-wall__map { width:min(100%,360px); }
 		.rd-corner-wall__prose p { font-size:.94rem; line-height:1.6; }
-		.rd-corner-wall__artworks { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7rem; }
-		.rd-corner-wall__artwork { max-width:150px; }
-		.rd-corner-wall__artwork--portrait :global(.rd-age-frame) { width:100%; }
 	}
 	@media(max-width:639px) {
 		.rd-corner-room { padding-bottom:1rem; }
 		.rd-corner-room__heading { width:calc(100% - 32px); margin-bottom:.85rem; }
-		.rd-corner-room__walls { display:block; width:100%; }
+		.rd-corner-room__walls { display:flex; width:100%; flex-direction:column; }
 		.rd-corner-wall { padding:1.4rem 1rem 2rem; }
 		.rd-corner-wall::before { right:auto; left:0; width:100%; }
 		.rd-corner-wall--america { box-shadow:inset 0 -8px 0 rgb(0 0 0 / 26%); }
-		.rd-corner-wall__name { margin-bottom:.85rem; font-size:clamp(2.4rem,12vw,3.6rem); }
+		.rd-corner-wall__name { margin-bottom:.85rem; font-size:clamp(2.6rem,13vw,4rem); }
 		.rd-corner-wall__content { grid-template-columns:minmax(0,1fr); gap:1rem; }
 		.rd-corner-wall__prose p { font-size:.96rem; }
-		.rd-corner-wall__artworks { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
-		.rd-corner-wall__artwork { max-width:none; }
-		.rd-corner-wall__artwork :global(.rd-age-frame--natural) { --frame-img-h:auto; --frame-img-max-w:100%; }
-		.rd-corner-wall__artwork--portrait :global(.rd-age-frame) { --frame-img-h:auto; --frame-img-max-w:100%; width:min(100%,calc(22vh * .75 + 1.4rem)); }
-		.rd-corner-wall__artwork :global(.rd-age-frame--natural .rd-age-frame__image img) { width:auto; height:auto; max-width:var(--frame-img-max-w,100%); max-height:22vh; margin-inline:auto; object-fit:contain; }
-		.rd-corner-wall__artwork--portrait :global(.rd-age-frame:not(.rd-age-frame--natural) .rd-age-frame__image) { aspect-ratio:3/4; }
+		.rd-corner-wall__map { width:min(100%,420px); max-height:34vh; }
+		.rd-map { max-height:34vh; }
+		.rd-corner-wall__inscription { grid-template-columns:minmax(0,1fr); }
+		.rd-corner-wall__inscription ul { padding:.15rem 0; }
+		.rd-corner-wall__inscription ul + ul { padding-top:.3rem; border-top:1px solid rgb(240 212 137 / 42%); border-left:0; }
 		.rd-corner-room__seam { display:none; }
 		.rd-corner-wall--america::after { position:absolute; z-index:2; top:0; right:0; left:0; height:6px; background:linear-gradient(180deg,#e0cda0 0%,#705b42 28%,#29241e 52%,#b79d6c 78%,#e1d1a8 100%); box-shadow:0 3px 8px rgb(0 0 0 / 48%); content:""; transform:scaleX(1); transform-origin:left; }
 		.rd-corner-room[data-reveal-ready="true"] .rd-corner-wall--america::after { transform:scaleX(0); transition:transform 700ms ease; }
@@ -149,7 +170,13 @@ const rooms = [
 		.rd-corner-room__shared :global(.rd-age-placard) { padding:.9rem 1rem; }
 	}
 	@media(prefers-reduced-motion:reduce) {
-		.rd-corner-room[data-reveal-ready="true"] [data-corner-half],.rd-corner-room[data-reveal-ready="true"] [data-corner-seam],.rd-corner-room[data-reveal-ready="true"] .rd-corner-wall--america::after { opacity:1!important; transform:none!important; transition:none!important; }
+		.rd-corner-room *, .rd-corner-room *::before, .rd-corner-room *::after { animation:none!important; transition:none!important; }
+		.rd-corner-room [data-corner-half],.rd-corner-room [data-corner-seam] { opacity:1!important; transform:none!important; }
+		.rd-corner-room .rd-map__outline { stroke-dashoffset:0!important; fill-opacity:1!important; }
+		.rd-corner-room .rd-map__dot, .rd-corner-room .rd-map__city text { opacity:1!important; }
 	}
-	html.reduce-motion-active .rd-corner-room[data-reveal-ready="true"] [data-corner-half],html.reduce-motion-active .rd-corner-room[data-reveal-ready="true"] [data-corner-seam],html.reduce-motion-active .rd-corner-room[data-reveal-ready="true"] .rd-corner-wall--america::after { opacity:1!important; transform:none!important; transition:none!important; }
+	html.reduce-motion-active .rd-corner-room *,html.reduce-motion-active .rd-corner-room *::before,html.reduce-motion-active .rd-corner-room *::after { animation:none!important; transition:none!important; }
+	html.reduce-motion-active .rd-corner-room [data-corner-half],html.reduce-motion-active .rd-corner-room [data-corner-seam] { opacity:1!important; transform:none!important; }
+	html.reduce-motion-active .rd-corner-room .rd-map__outline { stroke-dashoffset:0!important; fill-opacity:1!important; }
+	html.reduce-motion-active .rd-corner-room .rd-map__dot,html.reduce-motion-active .rd-corner-room .rd-map__city text { opacity:1!important; }
 </style>

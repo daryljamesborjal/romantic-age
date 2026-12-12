@@ -1,3 +1,4 @@
+// Map outlines: Natural Earth via world-atlas and us-atlas (public domain).
 export const ageCredits = [
 	{ file: "/images/age/timeline/1789-bastille.jpg", title: "", artist: "", year: "", source: "" },
 	{ file: "/images/age/timeline/1798-lyrical-ballads.jpg", title: "", artist: "", year: "", source: "" },
