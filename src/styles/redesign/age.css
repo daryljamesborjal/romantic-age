@@ -154,13 +154,6 @@ html.age-reveals-ready .age-page .age-reveal.is-visible { opacity:1; transform:t
 @keyframes rd-idea-painting-out { to{opacity:0} }
 @keyframes rd-idea-painting-in { from{opacity:0;transform:scale(.97)} to{opacity:1;transform:scale(1)} }
 @keyframes rd-idea-ink-reveal { from{opacity:0;filter:blur(4px);transform:translateY(3px)} to{opacity:1;filter:blur(0);transform:translateY(0)} }
-.age-page .age-comparison-tabs { display:none; }
-.age-page .age-comparison { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.5rem; }
-.age-page .age-comparison__panel { padding:1rem 0; border:0; border-top:1px solid var(--age-rule); border-radius:0; background:transparent; color:var(--age-ink); font-size:1.06rem; line-height:1.85; }
-.age-page .age-comparison__panel h3 { margin:0 0 .75rem; color:var(--age-title); font:600 1.5rem/1.2 var(--rd-font-display,Georgia,serif); }
-.age-page .age-comparison__panel p { max-width:70ch; margin:0 0 1rem; color:var(--age-ink); }
-.age-page .age-shared { max-width:70ch; margin:1.5rem 0 0; color:var(--age-muted); line-height:1.75; }
-.age-page .age-shared strong { color:var(--age-accent); }
 .age-page .age-voices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem 1.5rem; margin:0; padding:0; list-style:none; }
 .age-page .age-voice { display:flex; min-width:0; gap:.85rem; align-items:flex-start; padding:1rem 0; border:0; border-bottom:1px solid var(--age-rule); border-radius:0; background:transparent; box-shadow:none; }
 .age-page .age-voice__monogram { display:grid; width:2.85rem; height:2.85rem; flex:0 0 auto; place-items:center; border:1px solid var(--age-rule); border-radius:50%; background:transparent; color:var(--age-accent); font:700 .82rem/1 var(--rd-font-ui,system-ui,sans-serif); }
@@ -232,12 +225,6 @@ html.age-reveals-ready .age-page .age-reveal.is-visible { opacity:1; transform:t
 	.age-page .age-timeline__trigger::before{top:.9rem;left:-1.08rem;}
 	.age-page .age-timeline__detail{display:none;}
 	.age-page .age-timeline__inline-detail{display:block;}
-	.age-page .age-comparison-tabs{display:flex;gap:.4rem;margin-bottom:1rem;padding:.25rem;border:1px solid var(--age-rule);border-radius:0;background:transparent;}
-	.age-page .age-comparison-tabs button{min-height:44px;flex:1;border:0;border-radius:0;background:transparent;color:var(--age-muted);font:600 1rem/1.2 var(--rd-font-ui,system-ui,sans-serif);}
-	.age-page .age-comparison-tabs button[aria-selected="true"]{color:var(--age-accent);text-decoration:underline;text-underline-offset:.3em;}
-	.age-page .age-comparison{display:block;}
-	.age-page .age-comparison__panel[hidden]{display:none;}
-	.age-page .age-comparison__panel h3{display:none;}
 	.age-page .age-voices{grid-template-columns:1fr;}
 }
 @media(min-width:640px) and (max-width:1023px){

@@ -6,6 +6,7 @@ import AgeHero from "../components/redesign/age/AgeHero.astro";
 import VoicesRoom from "../components/redesign/age/VoicesRoom.astro";
 import TimelineRoom from "../components/redesign/age/TimelineRoom.astro";
 import IdeasRoom from "../components/redesign/age/IdeasRoom.astro";
+import CornerRoom from "../components/redesign/age/CornerRoom.astro";
 import Wall from "../components/redesign/age/Wall.astro";
 import "../styles/redesign/age.css";
 import "../styles/redesign/age-tokens.css";
@@ -49,23 +50,8 @@ const renderInline = (text: string) => escapeHtml(text)
 			</section>
 			</Wall>
 
-			<Wall id="britain-america" tone="sage" label="Britain & America" number="III">
-			<section class="romantic-age-section" data-age-section aria-labelledby="comparison-title">
-				<h2 id="comparison-title">British and American Romanticism</h2>
-				<div class="age-comparison-tabs" role="tablist" aria-label="Romanticism by region">
-					<button id="age-tab-britain" type="button" role="tab" aria-selected="true" aria-controls="age-panel-britain" tabindex="0">Britain</button>
-					<button id="age-tab-america" type="button" role="tab" aria-selected="false" aria-controls="age-panel-america" tabindex="-1">America</button>
-				</div>
-				<div class="age-comparison">
-					<section id="age-panel-britain" class="age-comparison__panel" role="tabpanel" aria-labelledby="age-tab-britain" tabindex="0">
-						<h3>British Romanticism</h3>{romanticAge.britishVsAmerican.british.map((paragraph) => <p set:html={renderInline(paragraph)} />)}
-					</section>
-					<section id="age-panel-america" class="age-comparison__panel" role="tabpanel" aria-labelledby="age-tab-america" tabindex="0" hidden>
-						<h3>American Romanticism</h3>{romanticAge.britishVsAmerican.american.map((paragraph) => <p set:html={renderInline(paragraph)} />)}
-					</section>
-				</div>
-				<p class="age-shared"><strong>Shared ground</strong> <span set:html={renderInline(romanticAge.britishVsAmerican.shared)} /></p>
-			</section>
+			<Wall tone="sage">
+				<CornerRoom content={romanticAge.britishVsAmerican} renderInline={renderInline} />
 			</Wall>
 
 			<Wall id="voices" tone="navy" label="Key voices" number="IV">
@@ -125,54 +111,6 @@ const renderInline = (text: string) => escapeHtml(text)
 		}
 	} else {
 		pageSections.forEach((section) => section.classList.add("is-visible"));
-	}
-
-	const isPhone = window.matchMedia("(max-width: 767px)");
-
-	const tabButtons = Array.from(document.querySelectorAll<HTMLButtonElement>(".age-comparison-tabs [role=tab]"));
-	const tabList = document.querySelector<HTMLElement>(".age-comparison-tabs");
-	function selectRegionTab(selected: HTMLButtonElement, moveFocus = false) {
-		if (tabList) {
-			if (isPhone.matches) {
-				tabList.hidden = false;
-				tabList.setAttribute("role", "tablist");
-			} else {
-				tabList.hidden = true;
-				tabList.removeAttribute("role");
-			}
-		}
-		tabButtons.forEach((tab) => {
-			const active = tab === selected;
-			tab.setAttribute("aria-selected", String(active));
-			tab.tabIndex = active ? 0 : -1;
-			const panel = document.getElementById(tab.getAttribute("aria-controls") || "");
-			if (panel) {
-				panel.hidden = isPhone.matches && !active;
-				if (isPhone.matches) {
-					panel.setAttribute("role", "tabpanel");
-					panel.setAttribute("aria-labelledby", tab.id);
-					panel.setAttribute("tabindex", "0");
-				} else {
-					panel.setAttribute("role", "region");
-					panel.removeAttribute("aria-labelledby");
-					panel.removeAttribute("tabindex");
-				}
-			}
-		});
-		if (moveFocus) selected.focus();
-	}
-	if (tabButtons.length) {
-		selectRegionTab(tabButtons[0]);
-		tabButtons.forEach((tab, index) => {
-			tab.addEventListener("click", () => selectRegionTab(tab));
-			tab.addEventListener("keydown", (event) => {
-				if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-				event.preventDefault();
-				const step = event.key === "ArrowRight" ? 1 : -1;
-				selectRegionTab(tabButtons[(index + step + tabButtons.length) % tabButtons.length], true);
-			});
-		});
-		isPhone.addEventListener("change", () => selectRegionTab(tabButtons.find((tab) => tab.getAttribute("aria-selected") === "true") || tabButtons[0]));
 	}
 
 	document.querySelectorAll<HTMLDetailsElement>(".age-sources details").forEach((details) => {
