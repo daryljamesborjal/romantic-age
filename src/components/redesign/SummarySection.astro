@@ -164,20 +164,34 @@ const pad = (number: number) => String(number).padStart(2, "0");
 				updatePath();
 			};
 			const observeBeats = () => beats.forEach((beat) => observer.observe(beat));
-			const updatePath = () => {
-				const rect = plot.getBoundingClientRect();
-				const first = nodes[0]?.getBoundingClientRect();
-				const last = nodes[nodes.length - 1]?.getBoundingClientRect();
-				if (first && last) {
-					plot.style.setProperty("--rd-summary-path-top", `${first.top + first.height / 2 - rect.top}px`);
-					plot.style.setProperty("--rd-summary-path-end", `${last.top + last.height / 2 - rect.top}px`);
-				}
-				const viewport = window.innerHeight;
-				const progress = Math.max(0, Math.min(1, (viewport * 0.78 - rect.top) / (rect.height + viewport * 0.2)));
-				plot.style.setProperty("--rd-summary-progress", String(progress));
-			};
-			window.addEventListener("scroll", updatePath, { passive: true });
-			window.addEventListener("resize", updatePath);
+			let frame = 0;
+			let inView = true;
+			const measurePath = () => {
+			const rect = plot.getBoundingClientRect();
+			const first = nodes[0]?.getBoundingClientRect();
+			const last = nodes[nodes.length - 1]?.getBoundingClientRect();
+			if (first && last) {
+			plot.style.setProperty("--rd-summary-path-top", `${first.top + first.height / 2 - rect.top}px`);
+			plot.style.setProperty("--rd-summary-path-end", `${last.top + last.height / 2 - rect.top}px`);
+	}
+};
+const updateProgress = () => {
+	frame = 0;
+	const rect = plot.getBoundingClientRect();
+	const viewport = window.innerHeight;
+	const progress = Math.max(0, Math.min(1, (viewport * 0.78 - rect.top) / (rect.height + viewport * 0.2)));
+	plot.style.setProperty("--rd-summary-progress", progress.toFixed(3));
+};
+const updatePath = () => { measurePath(); updateProgress(); };
+const scheduleProgress = () => { if (inView && !frame) frame = requestAnimationFrame(updateProgress); };
+new IntersectionObserver(([entry]) => {
+	inView = entry.isIntersecting;
+	if (inView) scheduleProgress();
+}, { rootMargin: "200px 0px" }).observe(plot);
+window.addEventListener("scroll", scheduleProgress, { passive: true });
+window.addEventListener("resize", updatePath);
+window.addEventListener("load", updatePath, { once: true });
+
 			document.addEventListener("motion-preference-change", syncMotion);
 			window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", syncMotion);
 			observeBeats();
