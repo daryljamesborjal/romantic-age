@@ -1,0 +1,125 @@
+---
+import Frame from "./Frame.astro";
+import { ageCredits } from "../../../data/age-credits.js";
+interface Props { references: string[] }
+const { references } = Astro.props;
+const escapeHtml = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+const renderReference = (reference: string) => {
+	const url = reference.match(/https?:\/\/[^\s]+/)?.[0];
+	let html = escapeHtml(reference).replace(/\*([^*]+)\*/g, "<em>$1</em>");
+	if (url) {
+		const escapedUrl = escapeHtml(url);
+		const title = html.match(/<em>(.*?)<\/em>/);
+		const start = html.indexOf("). ") + 3;
+		const end = html.indexOf(".", start);
+		const hasPlainTitleBeforeItalics = start >= 3 && end > start && (!title || start < title.index);
+		if (hasPlainTitleBeforeItalics) {
+			html = `${html.slice(0, start)}<a href="${escapedUrl}" target="_blank" rel="noopener noreferrer">${html.slice(start, end)}</a>${html.slice(end)}`;
+		} else if (title) {
+			html = html.replace(title[0], `<a href="${escapedUrl}" target="_blank" rel="noopener noreferrer">${title[1]}</a>`);
+		} else {
+			const fallbackStart = html.indexOf("). ") + 3;
+			const fallbackEnd = html.indexOf(".", fallbackStart);
+			if (fallbackStart >= 3 && fallbackEnd > fallbackStart) html = `${html.slice(0, fallbackStart)}<a href="${escapedUrl}" target="_blank" rel="noopener noreferrer">${html.slice(fallbackStart, fallbackEnd)}</a>${html.slice(fallbackEnd)}`;
+		}
+	}
+	const dateStart = html.indexOf(" (");
+	if (dateStart > 0) html = `<span class="rd-catalogue__author">${html.slice(0, dateStart)}</span>${html.slice(dateStart)}`;
+	return html;
+};
+const groups = [
+	{ title: "Timeline", key: "timeline" },
+	{ title: "Ideas", key: "ideas" },
+	{ title: "Portraits", key: "portraits" },
+].map((group) => ({ ...group, items: ageCredits.filter((item) => item.file.split("/").at(-2) === group.key) }));
+const labelFor = (file: string) => (file.split("/").at(-1) ?? file).replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+const hasMetadata = (item: (typeof ageCredits)[number]) => Boolean(item.title || item.artist || item.year || item.source);
+const isUrl = (value: string) => /^https?:\/\//i.test(value);
+---
+<div class="rd-catalogue">
+	<ol class="rd-catalogue__sources" data-reveal-list>
+		{references.map((reference) => <li data-reveal-row><span class="rd-catalogue__entry" set:html={renderReference(reference)} /></li>)}
+	</ol>
+	<section class="rd-catalogue__credits" aria-labelledby="rd-image-credits-title">
+		<!-- TODO: fill src/data/age-credits.js -->
+		<p class="rd-catalogue__eyebrow">Image credits</p>
+		<h3 id="rd-image-credits-title">Image credits</h3>
+		{groups.map((group) => <div class="rd-catalogue__group">
+			<h4>{group.title}</h4>
+			<ul data-reveal-list>
+				{group.items.map((item) => <li class="rd-catalogue__plate" data-reveal-row>
+					<Frame src={item.file} alt={labelFor(item.file)} variant="thin" aspect="1/1" />
+					<div class="rd-catalogue__plate-copy">
+						{hasMetadata(item) ? <>
+							<p class="rd-catalogue__plate-title">{[item.title, item.artist, item.year].filter(Boolean).join(", ")}</p>
+							{item.source && <p class="rd-catalogue__plate-source">{isUrl(item.source) ? <a href={item.source} target="_blank" rel="noopener noreferrer">{item.source}</a> : item.source}</p>}
+						</> : <p class="rd-catalogue__filename">{labelFor(item.file)}</p>}
+					</div>
+				</li>)}
+			</ul>
+		</div>)}
+		<p class="rd-catalogue__map-note">Map outlines: Natural Earth via world-atlas and us-atlas, public domain.</p>
+	</section>
+	<p class="rd-catalogue__colophon"><span aria-hidden="true">◆</span> The Romantic Age, c. 1780 to 1850 <span aria-hidden="true">◆</span></p>
+</div>
+<script>
+	const root = document.documentElement;
+	const reducedMotion = () => root.classList.contains("reduce-motion-active") || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	const lists = Array.from(document.querySelectorAll<HTMLElement>(".rd-catalogue [data-reveal-list]"));
+	if (!reducedMotion() && "IntersectionObserver" in window) {
+		lists.forEach((list) => {
+			const rows = Array.from(list.querySelectorAll<HTMLElement>("[data-reveal-row]"));
+			const observer = new IntersectionObserver((entries) => {
+				if (!entries.some((entry) => entry.isIntersecting)) return;
+				list.classList.add("is-revealing");
+				rows.forEach((row, index) => row.style.setProperty("--rd-catalogue-delay", `${index * 40}ms`));
+				rows.forEach((row) => row.classList.add("is-revealed"));
+				observer.disconnect();
+			}, { threshold: 0.08 });
+			observer.observe(list);
+		});
+	}
+</script>
+<style>
+	.rd-catalogue { width:100%; }
+	.rd-catalogue__sources { display:grid; grid-template-columns:minmax(0,1fr); gap:0; margin:0; padding:0; list-style:none; counter-reset:catalogue; }
+	.rd-catalogue__sources > li { position:relative; min-width:0; padding:.8rem 0 .8rem 2.2rem; border-bottom:1px solid var(--age-rule); counter-increment:catalogue; break-inside:avoid; color:var(--age-ink); font:1rem/1.65 Lora,var(--rd-font-body,Georgia,serif); }
+	.rd-catalogue__sources > li:first-child { border-top:1px solid var(--age-rule); }
+	.rd-catalogue__sources > li::before { position:absolute; top:.8rem; left:0; color:var(--age-accent); content:counter(catalogue,decimal-leading-zero); font:700 .78rem/1.8 var(--rd-font-ui,Manrope,system-ui,sans-serif); }
+	.rd-catalogue__entry { overflow-wrap:anywhere; }
+	.rd-catalogue__entry :global(em) { color:var(--age-title); font:italic 500 1.08em/1.3 var(--rd-font-display,Cormorant,Georgia,serif); }
+	.rd-catalogue__entry :global(.rd-catalogue__author) { color:var(--age-ink); font:700 .83em/1.4 var(--rd-font-ui,Manrope,system-ui,sans-serif); font-variant:small-caps; letter-spacing:.035em; }
+	.rd-catalogue__entry :global(a) { color:inherit; text-decoration:none; text-decoration-color:var(--age-accent); text-decoration-thickness:1px; text-underline-offset:.2em; }
+	.rd-catalogue__entry :global(a:hover) { text-decoration:underline; }
+	.rd-catalogue__entry :global(a:focus-visible),.rd-catalogue__plate-source a:focus-visible { border-radius:1px; outline:2px solid var(--age-accent); outline-offset:3px; }
+	.rd-catalogue__entry :global(.rd-catalogue__url) { overflow-wrap:anywhere; }
+	.rd-catalogue__credits { margin-top:clamp(2.6rem,6vw,4.5rem); padding-top:1.5rem; border-top:1px solid var(--age-rule); }
+	.rd-catalogue__eyebrow { margin:0 0 .35rem; color:var(--age-accent); font:700 .68rem/1.4 var(--rd-font-ui,Manrope,system-ui,sans-serif); letter-spacing:.16em; text-transform:uppercase; }
+	.rd-catalogue__credits h3 { margin:0 0 1.5rem; color:var(--age-title); font:500 clamp(1.4rem,2.5vw,1.8rem)/1.2 var(--rd-font-display,Cormorant,Georgia,serif); }
+	.rd-catalogue__group { margin:0 0 1.5rem; }
+	.rd-catalogue__group h4 { margin:0 0 .5rem; color:var(--age-accent); font:700 .68rem/1.4 var(--rd-font-ui,Manrope,system-ui,sans-serif); letter-spacing:.13em; text-transform:uppercase; }
+	.rd-catalogue__group ul { display:grid; grid-template-columns:minmax(0,1fr); gap:0; margin:0; padding:0; list-style:none; }
+	.rd-catalogue__plate { display:grid; grid-template-columns:56px minmax(0,1fr); gap:.8rem; align-items:center; min-width:0; padding:.55rem 0; border-bottom:1px solid var(--age-rule); break-inside:avoid; }
+	.rd-catalogue__plate .rd-age-frame { width:56px; height:56px; padding:3px; }
+	.rd-catalogue__plate .rd-age-frame__mat,.rd-catalogue__plate .rd-age-frame__image { width:100%; height:100%; box-sizing:border-box; padding:2px; }
+	.rd-catalogue__plate .rd-age-frame__image img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+	.rd-catalogue__plate-copy { min-width:0; }
+	.rd-catalogue__plate-title { margin:0; color:var(--age-ink); font:italic 500 1rem/1.35 var(--rd-font-display,Cormorant,Georgia,serif); overflow-wrap:anywhere; }
+	.rd-catalogue__plate-source { margin:.15rem 0 0; color:var(--age-muted); font:.76rem/1.45 var(--rd-font-ui,Manrope,system-ui,sans-serif); overflow-wrap:anywhere; }
+	.rd-catalogue__plate-source a { color:inherit; text-decoration-color:var(--age-accent); text-underline-offset:.18em; }
+	.rd-catalogue__filename { margin:0; color:var(--age-muted); font:600 .78rem/1.4 var(--rd-font-ui,Manrope,system-ui,sans-serif); }
+	.rd-catalogue__map-note { margin:1.1rem 0 0; color:var(--age-muted); font:.83rem/1.5 Lora,var(--rd-font-body,Georgia,serif); }
+	.rd-catalogue__colophon { display:flex; justify-content:center; align-items:center; gap:.7rem; margin:clamp(2.5rem,6vw,4rem) 0 0; color:var(--age-accent); font:700 .67rem/1.5 var(--rd-font-ui,Manrope,system-ui,sans-serif); letter-spacing:.2em; text-align:center; text-transform:uppercase; }
+	.rd-catalogue__colophon span { font-size:.55rem; }
+	.rd-catalogue [data-reveal-row] { opacity:1; transform:none; }
+	.rd-catalogue .is-revealing [data-reveal-row] { opacity:0; transform:translateY(8px); }
+	.rd-catalogue .is-revealing [data-reveal-row].is-revealed { animation:rd-catalogue-rise 440ms ease both; animation-delay:var(--rd-catalogue-delay,0ms); }
+	@keyframes rd-catalogue-rise { to { opacity:1; transform:translateY(0); } }
+	@media(min-width:1024px) {
+		.rd-catalogue__sources { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:3rem; }
+		.rd-catalogue__credits { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 2rem; }
+		.rd-catalogue__eyebrow,.rd-catalogue__credits h3,.rd-catalogue__map-note { grid-column:1/-1; }
+	}
+	@media(prefers-reduced-motion:reduce) { .rd-catalogue [data-reveal-row],.rd-catalogue .is-revealing [data-reveal-row] { animation:none!important; opacity:1!important; transform:none!important; } }
+	html.reduce-motion-active .rd-catalogue [data-reveal-row],html.reduce-motion-active .rd-catalogue .is-revealing [data-reveal-row] { animation:none!important; opacity:1!important; transform:none!important; }
+</style>

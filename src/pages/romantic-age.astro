@@ -8,6 +8,8 @@ import TimelineRoom from "../components/redesign/age/TimelineRoom.astro";
 import IdeasRoom from "../components/redesign/age/IdeasRoom.astro";
 import CornerRoom from "../components/redesign/age/CornerRoom.astro";
 import Wall from "../components/redesign/age/Wall.astro";
+import LastWall from "../components/redesign/age/LastWall.astro";
+import CatalogueRoom from "../components/redesign/age/CatalogueRoom.astro";
 import "../styles/redesign/age.css";
 import "../styles/redesign/age-tokens.css";
 
@@ -64,17 +66,14 @@ const renderInline = (text: string) => escapeHtml(text)
 			<Wall id="why-it-matters" tone="taupe" label="Why it matters" number="V">
 			<section class="romantic-age-section" data-age-section aria-labelledby="why-title">
 				<h2 id="why-title">Why it still matters</h2>
-				<div class="age-prose">{romanticAge.whyItMatters.map((paragraph) => <p set:html={renderInline(paragraph)} />)}</div>
+				<LastWall paragraphs={romanticAge.whyItMatters} />
 			</section>
 			</Wall>
 
 			<Wall id="sources" tone="plum" label="Catalogue" number="">
 			<section class="romantic-age-section age-sources" data-age-section aria-labelledby="sources-title">
 				<h2 id="sources-title">Sources</h2>
-				<details>
-					<summary>Show sources</summary>
-					<ul>{romanticAge.references.map((reference) => <li set:html={renderInline(reference)} />)}</ul>
-				</details>
+				<CatalogueRoom references={romanticAge.references} />
 			</section>
 			</Wall>
 		</div>
@@ -113,13 +112,4 @@ const renderInline = (text: string) => escapeHtml(text)
 		pageSections.forEach((section) => section.classList.add("is-visible"));
 	}
 
-	document.querySelectorAll<HTMLDetailsElement>(".age-sources details").forEach((details) => {
-		const summary = details.querySelector<HTMLElement>("summary");
-		const sync = () => {
-			summary?.setAttribute("aria-expanded", String(details.open));
-			if (summary) summary.textContent = details.open ? "Hide sources" : "Show sources";
-		};
-		sync();
-		details.addEventListener("toggle", sync);
-	});
 </script>

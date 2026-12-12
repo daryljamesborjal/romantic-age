@@ -1,0 +1,71 @@
+---
+interface Props { paragraphs: string[] }
+const { paragraphs } = Astro.props;
+const statement = paragraphs[0] ?? "";
+const continuation = paragraphs[1] ?? "";
+const highlighted = statement.replaceAll("personal feelings", "<mark>personal feelings</mark>").replaceAll("nature", "<mark>nature</mark>").replaceAll("original", "<mark>original</mark>");
+const keywords = ["horror", "fantasy fiction", "song lyrics", "nature documentaries", "creativity", "mental well-being"];
+---
+<div class="rd-last-wall">
+	<p class="rd-last-wall__statement" data-last-statement set:html={highlighted} />
+	<div class="rd-last-wall__divider" aria-hidden="true"><span></span></div>
+	<div class="rd-last-wall__influence">
+		<div class="rd-last-wall__marquee" aria-hidden="true">
+			<div class="rd-last-wall__track">
+				{[0, 1].map((copy) => <div class="rd-last-wall__copy" aria-hidden="true">{keywords.map((word, index) => <span class="rd-last-wall__keyword">{index > 0 && <i></i>}{word}</span>)}</div>)}
+			</div>
+		</div>
+		<p class="rd-last-wall__body">{continuation}</p>
+	</div>
+</div>
+<script>
+	const statement = document.querySelector<HTMLElement>("[data-last-statement]");
+	const root = document.documentElement;
+	const reducedMotion = () => root.classList.contains("reduce-motion-active") || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	if (statement) {
+		if (reducedMotion() || !("IntersectionObserver" in window)) statement.classList.add("is-underlined");
+		else {
+			const observer = new IntersectionObserver((entries) => {
+				if (!entries.some((entry) => entry.isIntersecting)) return;
+				statement.classList.add("is-underlined");
+				observer.disconnect();
+			}, { threshold: 0.35 });
+			observer.observe(statement);
+		}
+	}
+</script>
+<style>
+	.rd-last-wall { display:grid; justify-items:center; width:100%; }
+	.rd-last-wall__statement { max-width:24ch; margin:0 auto; color:var(--age-title); font:500 clamp(1.7rem,1.1rem + 2.6vw,3.2rem)/1.2 var(--rd-font-display,Cormorant,Georgia,serif); text-align:center; text-wrap:pretty; }
+	.rd-last-wall__statement :global(mark) { position:relative; padding:0; background:transparent; color:var(--age-accent); }
+	.rd-last-wall__statement :global(mark)::after { position:absolute; right:0; bottom:-.07em; left:0; height:1px; background:currentColor; content:""; transform:scaleX(0); transform-origin:left; }
+	.rd-last-wall__statement.is-underlined :global(mark)::after { animation:rd-gilt-draw 780ms cubic-bezier(.2,.7,.2,1) forwards; }
+	@keyframes rd-gilt-draw { to { transform:scaleX(1); } }
+	.rd-last-wall__divider { display:flex; width:min(14rem,48%); align-items:center; justify-content:center; gap:.45rem; margin:clamp(1.7rem,4vw,3rem) auto; color:var(--age-accent); }
+	.rd-last-wall__divider::before,.rd-last-wall__divider::after { height:1px; flex:1; background:var(--age-accent); content:""; opacity:.72; }
+	.rd-last-wall__divider span { width:.38rem; height:.38rem; flex:none; background:var(--age-accent); transform:rotate(45deg); }
+	.rd-last-wall__influence { width:100%; }
+	.rd-last-wall__marquee { width:100%; overflow:hidden; }
+	.rd-last-wall__track { display:flex; width:max-content; animation:rd-marquee 38s linear infinite; }
+	.rd-last-wall__marquee:hover .rd-last-wall__track { animation-play-state:paused; }
+	.rd-last-wall__copy { display:flex; flex:none; align-items:center; gap:1rem; padding-right:1rem; color:var(--age-accent); font:600 .9rem/1.4 var(--rd-font-ui,Manrope,system-ui,sans-serif); letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; }
+	.rd-last-wall__keyword { display:inline-flex; align-items:center; gap:1rem; }
+	.rd-last-wall__keyword i { width:.28rem; height:.28rem; flex:none; background:currentColor; transform:rotate(45deg); }
+	@keyframes rd-marquee { to { transform:translateX(-50%); } }
+	.rd-last-wall__body { max-width:60ch; margin:1.15rem auto 0; color:var(--age-ink); font:1.05rem/1.75 Lora,var(--rd-font-body,Georgia,serif); text-align:center; }
+	@media(max-width:639px) {
+		.rd-last-wall__statement { font-size:clamp(1.5rem,6.4vw,2.1rem); }
+		.rd-last-wall__copy,.rd-last-wall__keyword { gap:.65rem; font-size:.8rem; }
+		.rd-last-wall__body { font-size:.98rem; }
+	}
+	@media(prefers-reduced-motion:reduce) {
+		.rd-last-wall__statement :global(mark)::after { animation:none!important; transform:scaleX(1); }
+		.rd-last-wall__track { width:100%; flex-wrap:wrap; justify-content:center; animation:none!important; }
+		.rd-last-wall__copy { width:100%; flex-wrap:wrap; justify-content:center; padding:0; white-space:normal; }
+		.rd-last-wall__copy + .rd-last-wall__copy { display:none; }
+	}
+	html.reduce-motion-active .rd-last-wall__statement :global(mark)::after { animation:none!important; transform:scaleX(1); }
+	html.reduce-motion-active .rd-last-wall__track { width:100%; flex-wrap:wrap; justify-content:center; animation:none!important; }
+	html.reduce-motion-active .rd-last-wall__copy { width:100%; flex-wrap:wrap; justify-content:center; padding:0; white-space:normal; }
+	html.reduce-motion-active .rd-last-wall__copy + .rd-last-wall__copy { display:none; }
+</style>
