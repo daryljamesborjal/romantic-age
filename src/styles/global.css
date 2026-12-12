@@ -2928,3 +2928,17 @@ html.reduce-motion-active .rd-fab-stack { transition: none; }
     will-change: auto !important;
   }
 }
+
+
+@media (max-width: 768px) {
+  .work-content *,
+  .work-content *::before,
+  .work-content *::after {
+    animation: none !important;
+    transition: none !important;
+    filter: none !important;
+    mix-blend-mode: normal !important;
+    will-change: auto !important;
+    text-shadow: none !important;
+  }
+}
