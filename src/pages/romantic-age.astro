@@ -5,6 +5,7 @@ import FloorPlanNav from "../components/redesign/age/FloorPlanNav.astro";
 import AgeHero from "../components/redesign/age/AgeHero.astro";
 import VoicesRoom from "../components/redesign/age/VoicesRoom.astro";
 import TimelineRoom from "../components/redesign/age/TimelineRoom.astro";
+import IdeasRoom from "../components/redesign/age/IdeasRoom.astro";
 import Wall from "../components/redesign/age/Wall.astro";
 import "../styles/redesign/age.css";
 import "../styles/redesign/age-tokens.css";
@@ -44,26 +45,7 @@ const renderInline = (text: string) => escapeHtml(text)
 			<Wall id="ideas" tone="plum" label="Core ideas" number="II">
 			<section class="romantic-age-section" data-age-section aria-labelledby="ideas-title">
 				<h2 id="ideas-title">Core ideas</h2>
-				<div class="age-ideas">
-					{romanticAge.coreIdeas.map((idea, index) => (
-						<article class="age-idea">
-							<button class="age-idea__trigger" type="button" aria-expanded="false" aria-controls={`age-idea-detail-${index}`}>
-								<svg class="age-idea__icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-									{idea.icon === "heart" && <path d="M24 40S6 29 6 17a9 9 0 0 1 17-4 9 9 0 0 1 17 4c0 12-16 23-16 23Z"/>}
-									{idea.icon === "feather" && <><path d="M39 8C20 7 11 18 12 34c8-10 15-17 27-23ZM9 39c8-12 16-19 30-31M15 31l-1-8m8 2-1-9m3 16 9-1"/><path d="M8 40h11"/></>}
-									{idea.icon === "leaf" && <><path d="M40 7C20 7 8 15 8 29c0 7 5 11 11 11 14 0 21-13 21-33Z"/><path d="M8 41c8-10 16-17 29-30M18 31l-1-8m9 1-1-8"/></>}
-									{idea.icon === "person" && <><circle cx="24" cy="14" r="7"/><path d="M10 42v-5a14 14 0 0 1 28 0v5M24 22v13m-7-8 7 5 7-5"/></>}
-									{idea.icon === "mountain" && <><path d="m4 39 13-25 8 14 7-11 12 22H4Z"/><path d="m17 14 5 10 4-5m6-2-4 8 5 2"/></>}
-									{idea.icon === "arch" && <><path d="M8 42V21a16 16 0 0 1 32 0v21M15 42V22a9 9 0 0 1 18 0v20M4 42h40M24 5l-3 7h6l-3 6"/></>}
-								</svg>
-									<span class="age-idea__term" set:html={renderInline(idea.term)} />
-									<span class="age-idea__summary" set:html={renderInline(idea.summary)} />
-									<span class="age-idea__plus" aria-hidden="true">+</span>
-							</button>
-							<div class="age-idea__detail" id={`age-idea-detail-${index}`} hidden><p set:html={renderInline(idea.text)} /></div>
-						</article>
-					))}
-				</div>
+				<IdeasRoom items={romanticAge.coreIdeas} />
 			</section>
 			</Wall>
 
@@ -146,15 +128,6 @@ const renderInline = (text: string) => escapeHtml(text)
 	}
 
 	const isPhone = window.matchMedia("(max-width: 767px)");
-
-	document.querySelectorAll<HTMLButtonElement>(".age-idea__trigger").forEach((button) => {
-		button.addEventListener("click", () => {
-			const expanded = button.getAttribute("aria-expanded") !== "true";
-			button.setAttribute("aria-expanded", String(expanded));
-			const panel = document.getElementById(button.getAttribute("aria-controls") || "");
-			if (panel) panel.hidden = !expanded;
-		});
-	});
 
 	const tabButtons = Array.from(document.querySelectorAll<HTMLButtonElement>(".age-comparison-tabs [role=tab]"));
 	const tabList = document.querySelector<HTMLElement>(".age-comparison-tabs");

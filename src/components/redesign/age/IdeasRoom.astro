@@ -1,0 +1,72 @@
+---
+import Frame from "./Frame.astro";
+
+interface Idea { term: string; image: string; focus?: string; icon: string; summary: string; text: string; }
+interface Props { items: Idea[]; }
+const { items } = Astro.props;
+const escapeHtml = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+const renderInline = (text: string) => escapeHtml(text).replace(/\*([^*]+)\*/g, "<em>$1</em>");
+const variants = ["cassetta", "empire", "cassetta", "empire", "cassetta", "ebonized"] as const;
+const heights = ["300px", "340px", "260px", "360px", "280px", "250px"];
+const iconPaths: Record<string, string> = {
+	heart: "M24 40S6 29 6 17a9 9 0 0 1 17-4 9 9 0 0 1 17 4c0 12-16 23-16 23Z",
+	feather: "M39 8C20 7 11 18 12 34c8-10 15-17 27-23ZM9 39c8-12 16-19 30-31M15 31l-1-8m8 2-1-9m3 16 9-1M8 40h11",
+	leaf: "M40 7C20 7 8 15 8 29c0 7 5 11 11 11 14 0 21-13 21-33ZM8 41c8-10 16-17 29-30M18 31l-1-8m9 1-1-8",
+	person: "M24 7a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM10 42v-5a14 14 0 0 1 28 0v5M24 22v13m-7-8 7 5 7-5",
+	mountain: "m4 39 13-25 8 14 7-11 12 22H4Zm13-25 5 10 4-5m6-2-4 8 5 2",
+	arch: "M8 42V21a16 16 0 0 1 32 0v21M15 42V22a9 9 0 0 1 18 0v20M4 42h40M24 5l-3 7h6l-3 6",
+};
+---
+
+<div class="rd-ideas-room">
+	<div class="rd-ideas-hang">
+		{items.map((idea, index) => (
+			<article class:list={["rd-idea", `rd-idea--${index + 1}`]} style={`--frame-img-h:${heights[index]};`}>
+				<button class="rd-idea__painting" type="button" aria-expanded="false" aria-controls={`rd-idea-panel-${index}`} aria-label={`Open ${idea.term}`}>
+					<Frame variant={variants[index]} src={idea.image} alt={`${idea.term}: Romantic Age painting`} focus={idea.focus} natural matting="clamp(5px, 0.8vw, 10px)" loading="lazy" decoding="async">
+						<svg class="rd-idea__fallback-icon" viewBox="0 0 48 48" aria-hidden="true"><path d={iconPaths[idea.icon]} /></svg>
+					</Frame>
+				</button>
+				<div class="rd-idea__placard">
+					<div class="rd-idea__title-row"><svg class="rd-idea__icon" viewBox="0 0 48 48" aria-hidden="true"><path d={iconPaths[idea.icon]} /></svg><h3>{idea.term}</h3></div>
+					<p class="rd-idea__summary" set:html={renderInline(idea.summary)} />
+				</div>
+			</article>
+		))}
+	</div>
+	<div class="rd-idea-panels">
+		{items.map((idea, index) => (
+			<section class="rd-idea-panel" id={`rd-idea-panel-${index}`} aria-labelledby={`rd-idea-panel-title-${index}`}>
+				<div class="rd-idea-panel__heading"><svg class="rd-idea__icon" viewBox="0 0 48 48" aria-hidden="true"><path d={iconPaths[idea.icon]} /></svg><h3 id={`rd-idea-panel-title-${index}`}>{idea.term}</h3></div>
+				<p class="rd-idea-panel__summary" set:html={renderInline(idea.summary)} />
+				<p class="rd-idea-panel__text" set:html={renderInline(idea.text)} />
+				<button class="rd-idea-panel__close" type="button">Close</button>
+			</section>
+		))}
+	</div>
+</div>
+
+<script>
+	const root = document.querySelector<HTMLElement>(".rd-ideas-room");
+	if (root) {
+		root.classList.add("has-js");
+		const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>(".rd-idea__painting"));
+		const panels = Array.from(root.querySelectorAll<HTMLElement>(".rd-idea-panel"));
+		const close = () => {
+			buttons.forEach((button) => button.setAttribute("aria-expanded", "false"));
+			panels.forEach((panel) => panel.classList.remove("is-active"));
+			root.classList.remove("has-open-idea");
+		};
+		buttons.forEach((button, index) => button.addEventListener("click", () => {
+			const wasOpen = button.getAttribute("aria-expanded") === "true";
+			close();
+			if (wasOpen) return;
+			button.setAttribute("aria-expanded", "true");
+			panels[index].classList.add("is-active");
+			root.classList.add("has-open-idea");
+			panels[index].scrollIntoView({ behavior: root.ownerDocument.documentElement.classList.contains("reduce-motion-active") || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "nearest" });
+		}));
+		root.querySelectorAll<HTMLButtonElement>(".rd-idea-panel__close").forEach((button) => button.addEventListener("click", close));
+		root.addEventListener("keydown", (event) => { if (event.key === "Escape") close(); });
+	}
+</script>
