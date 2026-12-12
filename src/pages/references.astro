@@ -115,9 +115,13 @@ const drawers = [
 		const filters = page.querySelector<HTMLElement>(".ref-image-filters");
 		const pagination = page.querySelector<HTMLElement>(".ref-pagination");
 		const dots = page.querySelector<HTMLElement>(".ref-pagination__dots");
+		const paginationStatus = document.createElement("span");
+		paginationStatus.className = "ref-pagination__status";
+		paginationStatus.setAttribute("aria-live", "polite");
+		pagination?.querySelector('[data-page="next"]')?.before(paginationStatus);
 		const empty = page.querySelector<HTMLElement>(".ref-no-results");
 		const live = page.querySelector<HTMLElement>(".ref-live");
-		const pageSize = 8;
+		const pageSize = 6;
 		const resolveHash = (id: string) => ({ "the-age": "age", "cask-of-amontillado": "cask", "image-credits": "images" }[id] ?? id);
 		let active = "age";
 		let currentPage = 0;
@@ -160,7 +164,10 @@ const drawers = [
 			if (live) live.textContent = searching ? `${displayed} search results` : `${displayed} sources in ${active}`;
 			const activePanel = searching ? null : panels.find((panel) => panel.dataset.panel === active);
 			const pageCount = activePanel ? Math.ceil(filteredCards(activePanel).length / pageSize) : 0;
-			if (pagination) pagination.hidden = searching || pageCount <= 1;
+			if (pagination) pagination.hidden = searching || !activePanel;
+			paginationStatus.textContent = `${pageCount === 0 ? 0 : currentPage + 1} of ${pageCount}`;
+			pagination?.querySelector<HTMLButtonElement>('[data-page="prev"]')?.toggleAttribute("disabled", currentPage <= 0);
+			pagination?.querySelector<HTMLButtonElement>('[data-page="next"]')?.toggleAttribute("disabled", pageCount === 0 || currentPage >= pageCount - 1);
 			if (dots) {
 				dots.replaceChildren(...Array.from({ length: pageCount }, (_, index) => {
 					const button = document.createElement("button"); button.type = "button"; button.dataset.pageIndex = String(index); button.setAttribute("aria-label", `Page ${index + 1}`); button.setAttribute("aria-current", index === currentPage ? "page" : "false"); button.textContent = String(index + 1); return button;
@@ -169,7 +176,15 @@ const drawers = [
 			if (empty) empty.hidden = displayed > 0;
 			if (filters) filters.hidden = active !== "images" || searching;
 		};
-		const activate = (id: string, updateHash = true) => {
+		const scrollCatalogueIntoView = () => {
+			const catalogue = page.querySelector<HTMLElement>(".ref-catalogue");
+			const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("reduce-motion-active");
+			if (!catalogue) return;
+			const headerHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--site-header-height")) || 56;
+			const top = window.scrollY + catalogue.getBoundingClientRect().top - headerHeight - 16;
+			window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? "instant" : "smooth" });
+		};
+		const activate = (id: string, updateHash = true, scrollCatalogue = updateHash) => {
 			if (!tabs.some((tab) => tab.dataset.drawer === id)) return;
 			active = id; currentPage = 0; query = "";
 			if (search) search.value = "";
@@ -178,6 +193,7 @@ const drawers = [
 			page?.classList.add("is-switching");
 			window.setTimeout(() => page?.classList.remove("is-switching"), 180);
 			render();
+			if (scrollCatalogue) scrollCatalogueIntoView();
 		};
 		page.classList.add("has-js");
 		tabs.forEach((tab) => tab.addEventListener("click", (event) => { event.preventDefault(); activate(tab.dataset.drawer ?? "age"); }));
@@ -203,7 +219,8 @@ const drawers = [
 			if (event.key === "Enter" && document.activeElement?.matches(".ref-tab")) (document.activeElement as HTMLAnchorElement).click();
 		});
 		const hashId = resolveHash(decodeURIComponent(location.hash.slice(1)));
-		activate(tabs.some((tab) => tab.dataset.drawer === hashId) ? hashId : "age", false);
-		window.addEventListener("hashchange", () => { const id = resolveHash(decodeURIComponent(location.hash.slice(1))); if (tabs.some((tab) => tab.dataset.drawer === id)) activate(id, false); });
+		const hasDrawerHash = tabs.some((tab) => tab.dataset.drawer === hashId);
+		activate(hasDrawerHash ? hashId : "age", false, hasDrawerHash);
+		window.addEventListener("hashchange", () => { const id = resolveHash(decodeURIComponent(location.hash.slice(1))); if (tabs.some((tab) => tab.dataset.drawer === id)) activate(id, false, true); });
 	}
 </script>
