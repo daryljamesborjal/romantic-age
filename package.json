@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "age:sizes": "node scripts/age-image-sizes.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },

@@ -1,0 +1,112 @@
+---
+import Frame from "./Frame.astro";
+import Placard from "./Placard.astro";
+
+interface TimelineItem {
+	year: string;
+	title: string;
+	text: string;
+	image?: string;
+	focus?: string;
+}
+
+interface Props { items: TimelineItem[]; }
+const { items } = Astro.props;
+const escapeHtml = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+const renderInline = (text: string) => escapeHtml(text).replace(/\*([^*]+)\*/g, "<em>$1</em>");
+const variants = ["gilt", "black", "thin"] as const;
+---
+
+<div class="rd-timeline-room">
+	<div class="rd-timeline-controls" aria-label="Timeline controls">
+		<button class="rd-timeline-control" type="button" data-timeline-direction="-1" aria-label="Previous">
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+		</button>
+		<button class="rd-timeline-control" type="button" data-timeline-direction="1" aria-label="Next">
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+		</button>
+	</div>
+	<ol class="rd-timeline-strip" tabindex="0" role="region" aria-label="Timeline">
+		{items.map((event, index) => (
+			<li class="rd-timeline-bay" data-timeline-bay>
+				<span class="rd-timeline-year" aria-hidden="true">{event.year}</span>
+				<Frame variant={variants[index % variants.length]} src={event.image} alt={`${event.year}: ${event.title.replaceAll("*", "")}`} focus={event.focus} natural={Boolean(event.image)} matting="clamp(5px, 0.8vw, 10px)" loading={index === 0 ? "eager" : "lazy"} decoding="async">
+					<span class="rd-timeline-fallback-year">{event.year}</span>
+				</Frame>
+				<Placard title={event.title.replaceAll("*", "")} eyebrow={event.year}>
+					<p set:html={renderInline(event.text)} />
+				</Placard>
+			</li>
+		))}
+	</ol>
+	<div class="rd-timeline-progress" role="progressbar" aria-label="Timeline scroll progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+</div>
+
+<script>
+	const root = document.documentElement;
+	const reducedMotion = () => root.classList.contains("reduce-motion-active") || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	const mobileTimeline = window.matchMedia("(max-width: 1023px)");
+	document.querySelectorAll<HTMLElement>(".rd-timeline-room").forEach((room) => {
+		const strip = room.querySelector<HTMLOListElement>(".rd-timeline-strip");
+		const bays = Array.from(room.querySelectorAll<HTMLElement>("[data-timeline-bay]"));
+		const progress = room.querySelector<HTMLElement>(".rd-timeline-progress");
+		const progressFill = progress?.querySelector<HTMLElement>("span");
+		if (!strip) return;
+		strip.scrollLeft = 0;
+		if (mobileTimeline.matches && "IntersectionObserver" in window && !reducedMotion()) {
+			room.classList.add("rd-timeline-reveals-ready");
+			const revealObserver = new IntersectionObserver((entries) => entries.forEach((entry) => {
+				if (!entry.isIntersecting) return;
+				entry.target.classList.add("is-visible");
+				revealObserver.unobserve(entry.target);
+			}), { threshold: 0.12 });
+			bays.forEach((bay) => revealObserver.observe(bay));
+		}
+		const updateProgress = () => {
+			const max = strip.scrollWidth - strip.clientWidth;
+			const value = max > 0 ? Math.round(strip.scrollLeft / max * 100) : 0;
+			progress?.setAttribute("aria-valuenow", String(value));
+			if (progressFill) progressFill.style.transform = `scaleX(${value / 100})`;
+		};
+		room.querySelectorAll<HTMLButtonElement>("[data-timeline-direction]").forEach((button) => button.addEventListener("click", () => {
+			const current = bays.reduce((best, bay) => Math.abs(bay.offsetLeft - strip.scrollLeft) < Math.abs(best.offsetLeft - strip.scrollLeft) ? bay : best, bays[0]);
+			const index = bays.indexOf(current);
+			const next = bays[Math.max(0, Math.min(bays.length - 1, index + Number(button.dataset.timelineDirection)))];
+			strip.scrollTo({ left: next.offsetLeft, behavior: reducedMotion() ? "instant" : "smooth" });
+		}));
+		strip.addEventListener("scroll", updateProgress, { passive: true });
+		window.addEventListener("resize", updateProgress);
+		strip.addEventListener("keydown", (event) => {
+			if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+			event.preventDefault();
+			const delta = event.key === "ArrowRight" ? 1 : -1;
+			const current = bays.reduce((best, bay) => Math.abs(bay.offsetLeft - strip.scrollLeft) < Math.abs(best.offsetLeft - strip.scrollLeft) ? bay : best, bays[0]);
+			const next = bays[Math.max(0, Math.min(bays.length - 1, bays.indexOf(current) + delta))];
+			strip.scrollTo({ left: next.offsetLeft, behavior: reducedMotion() ? "instant" : "smooth" });
+		});
+		let dragStartX = 0;
+		let dragStartScroll = 0;
+		let dragging = false;
+		let moved = false;
+		strip.addEventListener("pointerdown", (event) => {
+			if (event.pointerType === "touch" || event.button !== 0) return;
+			dragStartX = event.clientX;
+			dragStartScroll = strip.scrollLeft;
+			dragging = true;
+			moved = false;
+		});
+		strip.addEventListener("pointermove", (event) => {
+			if (!dragging) return;
+			const distance = event.clientX - dragStartX;
+			if (!moved && Math.abs(distance) < 6) return;
+			moved = true;
+			strip.setPointerCapture(event.pointerId);
+			strip.scrollLeft = dragStartScroll - distance;
+		});
+		const stopDrag = () => { dragging = false; };
+		strip.addEventListener("pointerup", stopDrag);
+		strip.addEventListener("pointercancel", stopDrag);
+		strip.addEventListener("click", (event) => { if (moved) { event.preventDefault(); event.stopPropagation(); moved = false; } }, true);
+		updateProgress();
+	});
+</script>

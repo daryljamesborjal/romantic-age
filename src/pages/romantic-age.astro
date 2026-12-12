@@ -4,6 +4,7 @@ import { romanticAge } from "../data/romantic-age.js";
 import FloorPlanNav from "../components/redesign/age/FloorPlanNav.astro";
 import AgeHero from "../components/redesign/age/AgeHero.astro";
 import VoicesRoom from "../components/redesign/age/VoicesRoom.astro";
+import TimelineRoom from "../components/redesign/age/TimelineRoom.astro";
 import Wall from "../components/redesign/age/Wall.astro";
 import "../styles/redesign/age.css";
 import "../styles/redesign/age-tokens.css";
@@ -12,7 +13,6 @@ const escapeHtml = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<
 const renderInline = (text: string) => escapeHtml(text)
 	.replace(/\*([^*]+)\*/g, "<em>$1</em>")
 	.replace(/https?:\/\/[^\s<]+/g, (url) => `<a href="${url}" target="_blank" rel="noopener">${url}</a>`);
-const firstTimelineEntry = romanticAge.timeline[0];
 ---
 
 <BaseLayout title="What Was the Romantic Age? | Romantic Age" mainClass="romantic-age-shell age-page" description={romanticAge.subtitle}>
@@ -37,18 +37,7 @@ const firstTimelineEntry = romanticAge.timeline[0];
 			<Wall id="timeline" tone="navy" label="Timeline" number="I">
 			<section class="romantic-age-section" data-age-section aria-labelledby="timeline-title">
 				<h2 id="timeline-title">Timeline</h2>
-				<ol class="age-timeline">
-					{romanticAge.timeline.map((event, index) => (
-						<li class="age-timeline__item">
-							<button class="age-timeline__trigger" type="button" aria-expanded={index === 0 ? "true" : "false"} aria-controls={`age-timeline-detail age-timeline-inline-${index}`}>
-								<span class="age-timeline__year">{event.year}</span><span class="age-timeline__title" set:html={renderInline(event.title)} />
-							</button>
-							<p class="age-timeline__detail-source" hidden set:html={renderInline(event.text)} />
-							<div class="age-timeline__inline-detail" id={`age-timeline-inline-${index}`} hidden={index !== 0} aria-live="polite"><p set:html={renderInline(event.text)} /></div>
-						</li>
-					))}
-				</ol>
-				<div class="age-timeline__detail" id="age-timeline-detail" aria-live="polite"><p set:html={renderInline(firstTimelineEntry.text)} /></div>
+				<TimelineRoom items={romanticAge.timeline} />
 			</section>
 			</Wall>
 
@@ -157,43 +146,6 @@ const firstTimelineEntry = romanticAge.timeline[0];
 	}
 
 	const isPhone = window.matchMedia("(max-width: 767px)");
-	const timelineItems = Array.from(document.querySelectorAll<HTMLElement>(".age-timeline__item"));
-	const timelineDetail = document.querySelector<HTMLElement>("#age-timeline-detail p");
-	const timelinePanel = document.querySelector<HTMLElement>("#age-timeline-detail");
-	function syncTimelineLayout() {
-		const selectedIndex = timelineItems.findIndex((item) => item.querySelector(".age-timeline__trigger")?.getAttribute("aria-expanded") === "true");
-		if (timelinePanel) timelinePanel.hidden = isPhone.matches;
-		timelineItems.forEach((item, index) => {
-			const inlinePanel = item.querySelector<HTMLElement>(".age-timeline__inline-detail");
-			if (inlinePanel) inlinePanel.hidden = !isPhone.matches || index !== selectedIndex;
-		});
-	}
-	syncTimelineLayout();
-	isPhone.addEventListener("change", syncTimelineLayout);
-	timelineItems.forEach((item) => {
-		const button = item.querySelector<HTMLButtonElement>(".age-timeline__trigger");
-		button?.addEventListener("click", () => {
-			const wasExpanded = button.getAttribute("aria-expanded") === "true";
-			if (isPhone.matches) {
-				timelineItems.forEach((other) => {
-					const otherButton = other.querySelector<HTMLButtonElement>(".age-timeline__trigger");
-					const selected = other === item && !wasExpanded;
-					otherButton?.setAttribute("aria-expanded", String(selected));
-					const inlinePanel = other.querySelector<HTMLElement>(".age-timeline__inline-detail");
-					if (inlinePanel) inlinePanel.hidden = !selected;
-				});
-				return;
-			}
-			if (wasExpanded) return;
-			const source = item.querySelector<HTMLElement>(".age-timeline__detail-source");
-			if (timelineDetail && source) timelineDetail.innerHTML = source.innerHTML;
-			timelineItems.forEach((other) => {
-				const otherButton = other.querySelector<HTMLButtonElement>(".age-timeline__trigger");
-				const selected = other === item;
-				otherButton?.setAttribute("aria-expanded", String(selected));
-			});
-		});
-	});
 
 	document.querySelectorAll<HTMLButtonElement>(".age-idea__trigger").forEach((button) => {
 		button.addEventListener("click", () => {

@@ -199,6 +199,8 @@ The /romantic-age route is in src/pages/romantic-age.astro, rendered directly by
 
 The hero title, kicker, subtitle and read-time label are page markup; the subtitle and read-time value come from romanticAge.subtitle and romanticAge.readTime. Section chips link to overview, timeline, ideas, britain-america, voices, why-it-matters, and sources.
 
+Gallery frames for artworks in the Ideas room use `Frame`'s `natural` sizing so the full artwork remains visible at its source ratio. Only portraits of people use fixed ratios with `focus`.
+
 ### Page scripts and style tokens
 
 The page script contains: (1) IntersectionObserver reveal and reduced-motion handling for section reveals; (2) responsive timeline selection, showing an inline event detail on phones and a shared detail panel on wider screens; (3) expandable core-idea accordion; (4) keyboard-operable Britain/America tabs on phones, with both panels shown as regions on wider screens; and (5) the native sources <details> toggle, which updates its summary label and aria-expanded. SectionChips.astro separately owns the section navigation and scroll spy.
