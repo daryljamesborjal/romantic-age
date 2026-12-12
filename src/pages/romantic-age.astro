@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { romanticAge } from "../data/romantic-age.js";
 import FloorPlanNav from "../components/redesign/age/FloorPlanNav.astro";
+import AgeHero from "../components/redesign/age/AgeHero.astro";
 import Wall from "../components/redesign/age/Wall.astro";
 import "../styles/redesign/age.css";
 import "../styles/redesign/age-tokens.css";
@@ -19,24 +20,20 @@ const firstTimelineEntry = romanticAge.timeline[0];
 
 <BaseLayout title="What Was the Romantic Age? | Romantic Age" mainClass="romantic-age-shell age-page" description={romanticAge.subtitle}>
 	<article class="romantic-age-page" aria-labelledby="page-title">
-		<header class="romantic-age-hero" data-anim-scope>
-				<div class="romantic-age-hero__copy">
-					<p class="romantic-age-kicker">A Literary Era</p>
-					<h1 id="page-title">What Was the Romantic Age?</h1>
-					<p class="romantic-age-subtitle">{romanticAge.subtitle}</p>
-					<p class="romantic-age-read-time">{romanticAge.readTime}</p>
-				</div>
-		</header>
+		<AgeHero />
 
 		<FloorPlanNav />
 
 		<div class="romantic-age-content">
 
-			<Wall id="overview" tone="taupe" label="Entrance" number="00">
+			<Wall id="overview" tone="taupe">
 			<section class="romantic-age-section" data-age-section aria-labelledby="overview-title">
+				<p class="age-entrance-eyebrow">00 · Entrance</p>
 				<h2 id="overview-title">Overview</h2>
-				<div class="age-glance" aria-label="At a glance">{romanticAge.atAGlance.map((fact) => <div class="age-glance__fact"><h3>{fact.label}</h3><p set:html={renderInline(fact.value)} /></div>)}</div>
-				<div class="age-prose">{romanticAge.overview.map((paragraph) => <p set:html={renderInline(paragraph)} />)}</div>
+				<div class="age-entrance-layout">
+					<div class="age-glance" aria-label="At a glance">{romanticAge.atAGlance.map((fact) => <div class="age-glance__fact"><h3>{fact.label}</h3><p set:html={renderInline(fact.value)} /></div>)}</div>
+					<div class="age-prose">{romanticAge.overview.map((paragraph, index) => <p class={index === 0 ? "age-prose__lead" : undefined} set:html={renderInline(paragraph)} />)}</div>
+				</div>
 			</section>
 			</Wall>
 
@@ -141,6 +138,15 @@ const firstTimelineEntry = romanticAge.timeline[0];
 	const root = document.documentElement;
 	const reduceMotion = () => root.classList.contains("reduce-motion-active") || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 	const pageSections = Array.from(document.querySelectorAll<HTMLElement>("[data-age-section]"));
+	const entranceRows = Array.from(document.querySelectorAll<HTMLElement>("#overview .age-glance__fact"));
+	if (entranceRows.length && "IntersectionObserver" in window && !reduceMotion()) {
+		const entranceObserver = new IntersectionObserver((entries) => {
+			if (!entries.some((entry) => entry.isIntersecting)) return;
+			entranceRows.forEach((row, index) => { row.style.setProperty("--age-row-delay", `${index * 80}ms`); row.classList.add("is-revealed"); });
+			entranceObserver.disconnect();
+		}, { threshold: 0.15 });
+		entranceObserver.observe(document.querySelector<HTMLElement>("#overview .age-glance")!);
+	}
 	if ("IntersectionObserver" in window) {
 		const revealObserver = new IntersectionObserver((entries) => {
 			entries.forEach((entry) => {
