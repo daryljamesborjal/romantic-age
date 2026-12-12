@@ -71,20 +71,27 @@ const iconPaths: Record<string, string> = {
 		const panels = Array.from(root.querySelectorAll<HTMLElement>(".rd-idea-panel"));
 		const closeButton = dialog.querySelector<HTMLButtonElement>(".rd-idea-dialog__close")!;
 		const imageSlot = dialog.querySelector<HTMLElement>(".rd-idea-dialog__painting")!;
-		const label = dialog.querySelector<HTMLElement>(".rd-idea-dialog__label")!;
+		const contentNodes = [
+			dialog.querySelector<HTMLElement>(".rd-idea-dialog__eyebrow")!,
+			dialog.querySelector<HTMLElement>(".rd-idea-dialog__title-row")!,
+			dialog.querySelector<HTMLElement>(".rd-idea-dialog__summary")!,
+			dialog.querySelector<HTMLElement>(".rd-idea-dialog__rule")!,
+			dialog.querySelector<HTMLElement>(".rd-idea-dialog__text")!,
+		];
 		const stepButtons = Array.from(dialog.querySelectorAll<HTMLButtonElement>(".rd-idea-dialog__step"));
 		const dots = dialog.querySelector<HTMLElement>(".rd-idea-dialog__dots")!;
 		let currentIndex = 0;
 		let opener: HTMLButtonElement | null = null;
 		let savedOverflow = "";
-		let touchStartY: number | null = null;
+		let transitioning = false;
+		let pendingIndex: number | null = null;
 		const prefersReducedMotion = () => document.documentElement.classList.contains("reduce-motion-active") || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 		const dotNodes = buttons.map(() => { const dot = document.createElement("span"); dot.className = "rd-idea-dialog__dot"; dots.append(dot); return dot; });
-		const fill = (index: number, animate = false) => {
+		const render = (index: number) => {
 			currentIndex = (index + buttons.length) % buttons.length;
 			const trigger = buttons[currentIndex];
 			const painting = trigger.querySelector<HTMLElement>(".rd-age-frame")!.cloneNode(true) as HTMLElement;
-			painting.style.setProperty("--frame-img-h", "min(62vh, 520px)");
+			painting.style.setProperty("--frame-img-h", "min(60vh, 480px)");
 			imageSlot.replaceChildren(painting);
 			const placard = trigger.parentElement!.querySelector<HTMLElement>(".rd-idea__placard")!;
 			const panel = panels[currentIndex];
@@ -92,49 +99,99 @@ const iconPaths: Record<string, string> = {
 			const title = placard.querySelector<HTMLElement>("h3")!.textContent || "";
 			const summary = placard.querySelector<HTMLElement>(".rd-idea__summary")!.innerHTML;
 			const text = panel.querySelector<HTMLElement>(".rd-idea-panel__text")!.innerHTML;
+			const textBlock = dialog.querySelector<HTMLElement>(".rd-idea-dialog__text")!;
 			const iconSlot = dialog.querySelector<HTMLElement>(".rd-idea-dialog__icon")!;
 			iconSlot.replaceChildren(icon);
 			dialog.querySelector<HTMLElement>(".rd-idea-dialog__eyebrow")!.textContent = `No. ${String(currentIndex + 1).padStart(2, "0")} of ${String(buttons.length).padStart(2, "0")}`;
 			dialog.querySelector<HTMLElement>("#rd-idea-dialog-title")!.textContent = title;
 			dialog.querySelector<HTMLElement>(".rd-idea-dialog__summary")!.innerHTML = summary;
-			dialog.querySelector<HTMLElement>(".rd-idea-dialog__text")!.innerHTML = text;
+			textBlock.innerHTML = text;
+			textBlock.scrollTop = 0;
 			dotNodes.forEach((dot, dotIndex) => dot.classList.toggle("is-current", dotIndex === currentIndex));
-			if (animate && !prefersReducedMotion()) {
-				label.classList.remove("is-switching");
-				void label.offsetWidth;
-				label.classList.add("is-switching");
-				window.setTimeout(() => label.classList.remove("is-switching"), 170);
-			}
 		};
-		const close = () => { if (dialog.open) dialog.close(); };
+		const clearContentMotion = () => {
+			contentNodes.forEach((node) => node.classList.remove("is-leaving", "is-entering"));
+			imageSlot.classList.remove("is-leaving", "is-entering");
+		};
+		const fill = (index: number, animate = true) => {
+			const nextIndex = (index + buttons.length) % buttons.length;
+			if (transitioning) { pendingIndex = nextIndex; return; }
+			if (!animate || prefersReducedMotion()) { clearContentMotion(); render(nextIndex); return; }
+			transitioning = true;
+			contentNodes.forEach((node) => node.classList.add("is-leaving"));
+			imageSlot.classList.add("is-leaving");
+			window.setTimeout(() => {
+				clearContentMotion();
+				render(nextIndex);
+				contentNodes.forEach((node) => node.classList.add("is-entering"));
+				imageSlot.classList.add("is-entering");
+				window.setTimeout(() => {
+					clearContentMotion();
+					transitioning = false;
+					if (pendingIndex !== null) {
+						const queuedIndex = pendingIndex;
+						pendingIndex = null;
+						fill(queuedIndex, true);
+					}
+				}, 520);
+			}, 160);
+		};
+		const close = () => {
+			if (!dialog.open) return;
+			if (prefersReducedMotion()) { dialog.close(); return; }
+			dialog.classList.remove("is-opening");
+			dialog.classList.add("is-closing");
+			window.setTimeout(() => { if (dialog.open) dialog.close(); }, 160);
+		};
 		root.classList.add("has-js");
 		buttons.forEach((button, index) => button.addEventListener("click", () => {
 			opener = button;
 			buttons.forEach((item) => item.setAttribute("aria-expanded", "false"));
 			button.setAttribute("aria-expanded", "true");
-			fill(index);
+			pendingIndex = null;
+			transitioning = false;
+			clearContentMotion();
+			render(index);
 			savedOverflow = document.documentElement.style.overflow;
 			document.documentElement.style.overflow = "hidden";
+			dialog.classList.remove("is-closing");
+			const motionAllowed = !prefersReducedMotion();
+			if (motionAllowed) dialog.classList.add("is-opening");
 			dialog.showModal();
+			if (motionAllowed) {
+				transitioning = true;
+				contentNodes.forEach((node) => node.classList.add("is-entering"));
+				imageSlot.classList.add("is-entering");
+				window.setTimeout(() => {
+					dialog.classList.remove("is-opening");
+					clearContentMotion();
+					transitioning = false;
+					if (pendingIndex !== null) {
+						const queuedIndex = pendingIndex;
+						pendingIndex = null;
+						fill(queuedIndex, true);
+					}
+				}, 520);
+			}
 			closeButton.focus();
 		}));
 		closeButton.addEventListener("click", close);
 		stepButtons[0].addEventListener("click", () => fill(currentIndex - 1, true));
 		stepButtons[1].addEventListener("click", () => fill(currentIndex + 1, true));
+		dialog.addEventListener("cancel", (event) => { event.preventDefault(); close(); });
 		dialog.addEventListener("keydown", (event) => {
 			if (event.key === "ArrowLeft") { event.preventDefault(); fill(currentIndex - 1, true); }
 			if (event.key === "ArrowRight") { event.preventDefault(); fill(currentIndex + 1, true); }
 		});
 		dialog.addEventListener("click", (event) => { if (event.target === dialog) close(); });
 		dialog.addEventListener("close", () => {
+			dialog.classList.remove("is-opening", "is-closing");
+			clearContentMotion();
+			transitioning = false;
+			pendingIndex = null;
 			buttons.forEach((button) => button.setAttribute("aria-expanded", "false"));
 			document.documentElement.style.overflow = savedOverflow;
 			opener?.focus();
-		});
-		dialog.addEventListener("pointerdown", (event) => { if (window.matchMedia("(max-width: 639px)").matches) touchStartY = event.clientY; });
-		dialog.addEventListener("pointerup", (event) => {
-			if (touchStartY !== null && event.clientY - touchStartY > 80) close();
-			touchStartY = null;
 		});
 	}
 </script>
