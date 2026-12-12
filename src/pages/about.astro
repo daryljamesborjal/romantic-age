@@ -47,8 +47,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 		<section class="image-credits-section" aria-labelledby="image-credits-title" data-reveal>
 			<p class="section-kicker">At the end of the volume</p>
 			<h2 id="image-credits-title">Colophon &amp; Credits</h2>
-			<p>Varghese, S. (n.d.). <em>A room with a table and chairs</em> [Photograph]. Unsplash. <a href="https://unsplash.com/photos/a-room-with-a-table-and-chairs-Nxjq1w642XM">https://unsplash.com/photos/a-room-with-a-table-and-chairs-Nxjq1w642XM</a></p>
-			<p class="illustration-credit">All other illustrations were created for this website.</p>
 			<a class="references-link" href="/references"><span class="references-link__icon" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M24 13.5c-4.5-3.6-10-4.3-16-3.1v23.8c6-1.2 11.5-.5 16 3.1 4.5-3.6 10-4.3 16-3.1V10.4c-6-1.2-11.5-.5-16 3.1ZM24 13.5v23.8M12 16.2c3.2-.3 6.1.2 8.5 1.4M36 16.2c-3.2-.3-6.1.2-8.5 1.4M32.5 8.5v9L30 15.7l-2.5 1.8v-9" /></svg></span><span class="references-link__copy"><span class="references-link__label">References and credits</span><span class="references-link__note">Sources, bibliography and image credits</span></span></a>
 		</section>
 	</div>
@@ -174,8 +172,15 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 	}
 
 	.about-intro {
+		isolation: isolate;
+		overflow: hidden;
 		padding: clamp(2rem, 6vw, 4.2rem);
 		border-radius: 1.35rem;
+	}
+
+	.about-intro::before,
+	.about-intro::after {
+		display: none;
 	}
 
 	:global(html[data-theme="light"]) .about-intro,

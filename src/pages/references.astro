@@ -1,16 +1,16 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { romanticAge } from "../data/romantic-age.js";
-import { ageCredits, mapCredit } from "../data/age-credits.js";
+import { ageCredits, mapCredit, otherCredits } from "../data/age-credits.js";
 import annabelLee from "../data/works/annabel-lee.js";
 import cask from "../data/works/cask-of-amontillado.js";
 import daffodils from "../data/works/daffodils.js";
 import "../styles/redesign/references.css";
 
 const workSources = [
-	{ title: "Annabel Lee", work: annabelLee },
-	{ title: "The Cask of Amontillado", work: cask },
-	{ title: "I Wandered Lonely as a Cloud", work: daffodils },
+	{ id: "annabel-lee", title: "Annabel Lee", work: annabelLee },
+	{ id: "cask", title: "The Cask of Amontillado", work: cask },
+	{ id: "daffodils", title: "I Wandered Lonely as a Cloud", work: daffodils },
 ];
 const extractReferences = (work: { sections?: Array<{ id?: string; body?: unknown }> }) => {
 	const body = work.sections?.find((section) => section.id === "references")?.body;
@@ -20,7 +20,7 @@ const extractReferences = (work: { sections?: Array<{ id?: string; body?: unknow
 		return block.items;
 	});
 };
-const worksWithReferences = workSources.map(({ title, work }) => ({ title, references: extractReferences(work) }));
+const worksWithReferences = workSources.map(({ id, title, work }) => ({ id, title, references: extractReferences(work) }));
 const escapeHtml = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 const renderText = (text: string) => {
 	let html = escapeHtml(text).replace(/\*([^*]+)\*/g, "<em>$1</em>");
@@ -28,67 +28,182 @@ const renderText = (text: string) => {
 		const url = raw.replace(/[.,;:)]+$/, "");
 		const suffix = raw.slice(url.length);
 		const escaped = escapeHtml(url);
-		return `<a href="${escaped}" target="_blank" rel="noopener noreferrer">${escaped}</a>${suffix}`;
+		return `<a href="${escaped}" target="_blank" rel="noopener noreferrer">${escaped}<span class="ref-external" aria-label=" (opens in a new tab)">↗</span></a>${suffix}`;
 	});
 	return html;
 };
 const hostLabel = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; } };
 const groups = ["timeline", "ideas", "portraits"].map((folder) => ({ folder, entries: ageCredits.filter((credit) => credit.folder === folder) }));
-const groupLabel = (folder: string) => folder[0].toUpperCase() + folder.slice(1);
+const bibliography = [
+	{ id: "age", title: "The Age", countTitle: "The Age", entries: romanticAge.references.map((text) => ({ text, url: "" })) },
+	...worksWithReferences.map(({ id, title, references }) => ({ id, title, countTitle: title, entries: references.map((entry) => typeof entry === "string" ? { text: entry, url: "" } : entry && typeof entry === "object" ? entry as { text?: string; url?: string } : { text: String(entry), url: "" }) })),
+];
+const totalSources = bibliography.reduce((sum, section) => sum + section.entries.length, 0) + ageCredits.length + 1 + otherCredits.length;
+const drawers = [
+	...bibliography.map(({ id, title, entries }) => ({ id, title, count: entries.length, kind: "bibliography" as const })),
+	{ id: "images", title: "Images", count: ageCredits.length, kind: "images" as const },
+	{ id: "other", title: "Maps and other", count: 1 + otherCredits.length, kind: "other" as const },
+];
 ---
 
 <BaseLayout title="References and credits" mainClass="ref-page-shell">
 	<article class="ref-page" id="top">
 		<header class="ref-hero" aria-labelledby="references-title">
-			<p class="ref-eyebrow">Back matter</p>
+			<a class="ref-back" href="/about">← About</a>
+			<p class="ref-eyebrow">Back matter · {totalSources} sources</p>
 			<h1 id="references-title">References and credits</h1>
 			<p class="ref-lead">Every source and image used on this site.</p>
-			<a class="ref-back" href="/about">Back to About</a>
 		</header>
 
-		<nav class="ref-contents" aria-label="References page contents">
-			<a href="#the-age">The Age</a>
-			{worksWithReferences.map(({ title }) => <a href={`#${title === "Annabel Lee" ? "annabel-lee" : title === "The Cask of Amontillado" ? "cask-of-amontillado" : "daffodils"}`}>{title}</a>)}
-			<a href="#image-credits">Image credits</a>
-		</nav>
+		<div class="ref-catalogue">
+			<nav class="ref-rail" aria-label="Reference collections" role="tablist" aria-orientation="vertical">
+				{drawers.map((drawer, index) => <a class="ref-tab" id={`tab-${drawer.id}`} role="tab" aria-selected={index === 0 ? "true" : "false"} aria-controls={`panel-${drawer.id}`} href={`#${drawer.id}`} data-drawer={drawer.id}>
+					<span class="ref-tab__title">{drawer.title}</span><span class="ref-tab__count">{drawer.count.toString().padStart(2, "0")}</span><span class="ref-tab__mark" aria-hidden="true">›</span>
+				</a>)}
+			</nav>
 
-		<section class="ref-section" id="the-age" aria-labelledby="age-references-title">
-			<p class="ref-section__eyebrow">Bibliography</p>
-			<h2 id="age-references-title">The Age</h2>
-			<ol class="ref-bibliography">
-				{romanticAge.references.map((reference) => <li><span set:html={renderText(reference)} /></li>)}
-			</ol>
-		</section>
+			<div class="ref-display">
+				<div class="ref-tools">
+					<label class="ref-search"><span class="ref-search__icon" aria-hidden="true">⌕</span><span class="sr-only">Search all references</span><input type="search" id="ref-search" placeholder="Search all references" autocomplete="off" /><kbd>⌘ K</kbd></label>
+					<div class="ref-image-filters" aria-label="Filter images" hidden>
+						{["all", "timeline", "ideas", "portraits"].map((filter) => <button type="button" class="ref-filter" data-image-filter={filter} aria-pressed={filter === "all" ? "true" : "false"}>{filter === "all" ? "All" : filter}</button>)}
+					</div>
+				</div>
+				<p class="ref-live sr-only" aria-live="polite" aria-atomic="true">{totalSources} sources</p>
 
-		<!-- Work sources are read from the data files and may be adjusted later. -->
-		{worksWithReferences.map(({ title, references }) => {
-			const id = title === "Annabel Lee" ? "annabel-lee" : title === "The Cask of Amontillado" ? "cask-of-amontillado" : "daffodils";
-			return <section class="ref-section" id={id} aria-labelledby={`${id}-title`}>
-				<p class="ref-section__eyebrow">Work bibliography</p>
-				<h2 id={`${id}-title`}>{title}</h2>
-				{references.length ? <ol class="ref-bibliography">{references.map((entry) => {
-					const item = typeof entry === "string" ? { text: entry, url: "" } : (entry && typeof entry === "object" ? entry as { text?: string; url?: string } : { text: String(entry), url: "" });
-					const content = item.text ?? "";
-					const url = item.url ?? "";
-					return <li><span set:html={renderText(content)} />{url && !content.includes(url) && <> <a href={url} target="_blank" rel="noopener noreferrer">{hostLabel(url)}</a></>}</li>;
-				})}</ol> : <p class="ref-empty">Sources for this work will be added.</p>}
-			</section>;
-		})}
+				{bibliography.map(({ id, title, entries }) => <section class="ref-panel" id={id} role="tabpanel" aria-labelledby={`tab-${id}`} data-panel={id}>
+					<span class="ref-anchor-alias" id={id === "age" ? "the-age" : id === "cask" ? "cask-of-amontillado" : undefined} aria-hidden="true"></span>
+					<div class="ref-panel__heading"><div><p class="ref-section__eyebrow">Bibliography</p><h2>{title}</h2></div><p class="ref-panel__count"><span data-visible-count>{entries.length}</span> of {entries.length}</p></div>
+					<ol class="ref-cards">{entries.map((entry, index) => {
+						const text = entry.text ?? "";
+						const url = entry.url ?? "";
+						return <li class="ref-card" data-entry data-search-text={`${title} ${text} ${url}`}><span class="ref-card__number">{(index + 1).toString().padStart(2, "0")}</span><div class="ref-card__body"><p set:html={renderText(text)} />{url && !text.includes(url) && <a href={url} target="_blank" rel="noopener noreferrer">{hostLabel(url)} <span class="ref-external" aria-label="(opens in a new tab)">↗</span></a>}</div><span class="ref-card__corner" aria-hidden="true">⌜</span></li>;
+					})}</ol>
+				</section>)}
+				<section class="ref-panel ref-search-panel" role="tabpanel" aria-label="Search results" hidden>
+					<div class="ref-panel__heading"><div><p class="ref-section__eyebrow">Catalogue search</p><h2>Search results</h2></div><p class="ref-panel__count"><span data-search-count>0</span> matches</p></div>
+					<ol class="ref-cards" data-search-cards></ol>
+				</section>
 
-		<section class="ref-section ref-image-credits" id="image-credits" aria-labelledby="image-credits-title">
-			<p class="ref-section__eyebrow">Visual catalogue</p>
-			<h2 id="image-credits-title">Image credits</h2>
-			{groups.map(({ folder, entries }) => <section class="ref-credit-group" aria-labelledby={`credits-${folder}`}>
-				<h3 id={`credits-${folder}`}>{groupLabel(folder)}</h3>
-				<ul>{entries.map((credit) => <li class="ref-credit">
-					<p class="ref-credit__title">{[credit.title, credit.artist, credit.year].filter(Boolean).join(", ")}</p>
-					<p class="ref-credit__source">Source: <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer">{credit.sourceLabel || hostLabel(credit.sourceUrl)}</a>{credit.verify && import.meta.env.DEV && <span class="ref-verify">(to be confirmed)</span>}</p>
-					{credit.note && <p class="ref-credit__note">{credit.note}</p>}
-				</li>)}</ul>
-			</section>)}
-			<p class="ref-map-credit">{mapCredit.text} <a href={mapCredit.url} target="_blank" rel="noopener noreferrer">{hostLabel(mapCredit.url)}</a></p>
-		</section>
+				<section class="ref-panel" id="images" role="tabpanel" aria-labelledby="tab-images" data-panel="images">
+					<span class="ref-anchor-alias" id="image-credits" aria-hidden="true"></span>
+					<div class="ref-panel__heading"><div><p class="ref-section__eyebrow">Visual catalogue</p><h2>Images</h2></div><p class="ref-panel__count"><span data-visible-count>{ageCredits.length}</span> of {ageCredits.length}</p></div>
+					<ol class="ref-cards ref-cards--images">{groups.flatMap(({ folder, entries }) => entries.map((credit, index) => <li class="ref-card ref-card--image" data-entry data-folder={folder} data-search-text={`${credit.title} ${credit.artist} ${credit.year} ${credit.sourceLabel} ${credit.sourceUrl} ${credit.note ?? ""}`}><span class="ref-card__number">{(ageCredits.indexOf(credit) + 1).toString().padStart(2, "0")}</span><div class="ref-card__body"><p class="ref-card__image-title"><em>{credit.title}</em></p><p class="ref-card__image-detail">{credit.artist}{credit.year ? ` · ${credit.year}` : ""}</p><p class="ref-card__source">Source: <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer">{credit.sourceLabel || hostLabel(credit.sourceUrl)} <span class="ref-external" aria-label="(opens in a new tab)">↗</span></a>{credit.verify && import.meta.env.DEV && <span class="ref-verify"> (to be confirmed)</span>}</p>{credit.note && <p class="ref-card__note">{credit.note}</p>}</div><span class="ref-card__corner" aria-hidden="true">⌜</span></li>))}</ol>
+				</section>
 
+				<section class="ref-panel" id="other" role="tabpanel" aria-labelledby="tab-other" data-panel="other">
+					<div class="ref-panel__heading"><div><p class="ref-section__eyebrow">Maps and other credits</p><h2>Maps and other</h2></div><p class="ref-panel__count"><span data-visible-count>{1 + otherCredits.length}</span> of {1 + otherCredits.length}</p></div>
+					<ol class="ref-cards">{[{ ...mapCredit, title: mapCredit.text }, ...otherCredits.map((credit) => ({ ...credit, title: credit.text }))].map((credit, index) => <li class="ref-card" data-entry data-search-text={`${credit.title} ${credit.text} ${credit.url}`}><span class="ref-card__number">{(index + 1).toString().padStart(2, "0")}</span><div class="ref-card__body"><p set:html={renderText(credit.text)} /></div><span class="ref-card__corner" aria-hidden="true">⌜</span></li>)}</ol>
+				</section>
+
+				<div class="ref-pagination" hidden><button type="button" data-page="prev" aria-label="Previous page">← Previous</button><div class="ref-pagination__dots" aria-label="Reference pages"></div><button type="button" data-page="next" aria-label="Next page">Next →</button></div>
+				<p class="ref-no-results" hidden>No results. Try another search.</p>
+			</div>
+		</div>
 		<p class="ref-colophon"><span aria-hidden="true">◆</span> The Romantic Age, c. 1780 to 1850 <span aria-hidden="true">◆</span></p>
 	</article>
 </BaseLayout>
+
+<script>
+	const page = document.querySelector<HTMLElement>(".ref-page");
+	if (page) {
+		const tabs = [...page.querySelectorAll<HTMLAnchorElement>(".ref-tab")];
+		const panels = [...page.querySelectorAll<HTMLElement>("[data-panel]")];
+		const searchPanel = page.querySelector<HTMLElement>(".ref-search-panel");
+		const searchCards = page.querySelector<HTMLOListElement>("[data-search-cards]");
+		const search = page.querySelector<HTMLInputElement>("#ref-search");
+		const filters = page.querySelector<HTMLElement>(".ref-image-filters");
+		const pagination = page.querySelector<HTMLElement>(".ref-pagination");
+		const dots = page.querySelector<HTMLElement>(".ref-pagination__dots");
+		const empty = page.querySelector<HTMLElement>(".ref-no-results");
+		const live = page.querySelector<HTMLElement>(".ref-live");
+		const pageSize = 8;
+		const resolveHash = (id: string) => ({ "the-age": "age", "cask-of-amontillado": "cask", "image-credits": "images" }[id] ?? id);
+		let active = "age";
+		let currentPage = 0;
+		let imageFilter = "all";
+		let query = "";
+		const cardList = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLElement>("[data-entry]")];
+		const filteredCards = (panel: HTMLElement) => cardList(panel).filter((card) => (!query || card.dataset.searchText?.toLowerCase().includes(query)) && (panel.dataset.panel !== "images" || imageFilter === "all" || card.dataset.folder === imageFilter));
+		const setDrawerCounts = () => tabs.forEach((tab) => {
+			const panel = panels.find((candidate) => candidate.dataset.panel === tab.dataset.drawer);
+			if (panel) tab.querySelector<HTMLElement>(".ref-tab__count")!.textContent = String(filteredCards(panel).length).padStart(2, "0");
+		});
+		const render = (nextPage = 0) => {
+			const searching = query.length > 0;
+			const visiblePanels = panels.filter((panel) => panel.dataset.panel === active);
+			panels.forEach((panel) => {
+				panel.hidden = searching || !visiblePanels.includes(panel);
+				const cards = cardList(panel);
+				const matching = filteredCards(panel);
+				const maxPage = Math.max(0, Math.ceil(matching.length / pageSize) - 1);
+				const pageIndex = Math.min(nextPage, maxPage);
+				cards.forEach((card) => { card.hidden = !matching.includes(card) || !visiblePanels.includes(panel) || (matching.indexOf(card) < pageIndex * pageSize || matching.indexOf(card) >= (pageIndex + 1) * pageSize); });
+				const count = panel.querySelector<HTMLElement>("[data-visible-count]");
+				if (count) count.textContent = String(matching.length);
+				if (!searching && panel.dataset.panel === active) currentPage = pageIndex;
+			});
+			const matchingCards = searching ? panels.flatMap((panel) => filteredCards(panel)) : [];
+			if (searchPanel && searchCards) {
+				searchPanel.hidden = !searching;
+				searchCards.replaceChildren(...matchingCards.map((card, index) => {
+					const copy = card.cloneNode(true) as HTMLElement;
+					copy.hidden = false;
+					const number = copy.querySelector<HTMLElement>(".ref-card__number");
+					if (number) number.textContent = String(index + 1).padStart(2, "0");
+					return copy;
+				}));
+				searchPanel.querySelector<HTMLElement>("[data-search-count]")!.textContent = String(matchingCards.length);
+			}
+			const displayed = searching ? matchingCards.length : visiblePanels.reduce((sum, panel) => sum + filteredCards(panel).length, 0);
+			setDrawerCounts();
+			if (live) live.textContent = searching ? `${displayed} search results` : `${displayed} sources in ${active}`;
+			const activePanel = searching ? null : panels.find((panel) => panel.dataset.panel === active);
+			const pageCount = activePanel ? Math.ceil(filteredCards(activePanel).length / pageSize) : 0;
+			if (pagination) pagination.hidden = searching || pageCount <= 1;
+			if (dots) {
+				dots.replaceChildren(...Array.from({ length: pageCount }, (_, index) => {
+					const button = document.createElement("button"); button.type = "button"; button.dataset.pageIndex = String(index); button.setAttribute("aria-label", `Page ${index + 1}`); button.setAttribute("aria-current", index === currentPage ? "page" : "false"); button.textContent = String(index + 1); return button;
+				}));
+			}
+			if (empty) empty.hidden = displayed > 0;
+			if (filters) filters.hidden = active !== "images" || searching;
+		};
+		const activate = (id: string, updateHash = true) => {
+			if (!tabs.some((tab) => tab.dataset.drawer === id)) return;
+			active = id; currentPage = 0; query = "";
+			if (search) search.value = "";
+			tabs.forEach((tab) => tab.setAttribute("aria-selected", tab.dataset.drawer === id ? "true" : "false"));
+			if (updateHash && location.hash !== `#${id}`) history.replaceState(null, "", `#${id}`);
+			page?.classList.add("is-switching");
+			window.setTimeout(() => page?.classList.remove("is-switching"), 180);
+			render();
+		};
+		page.classList.add("has-js");
+		tabs.forEach((tab) => tab.addEventListener("click", (event) => { event.preventDefault(); activate(tab.dataset.drawer ?? "age"); }));
+		search?.addEventListener("input", () => { query = search.value.trim().toLowerCase(); currentPage = 0; render(); });
+		filters?.querySelectorAll<HTMLButtonElement>("[data-image-filter]").forEach((button) => button.addEventListener("click", () => { imageFilter = button.dataset.imageFilter ?? "all"; filters.querySelectorAll("button").forEach((filter) => filter.setAttribute("aria-pressed", filter === button ? "true" : "false")); currentPage = 0; render(); }));
+		pagination?.addEventListener("click", (event) => {
+			const target = event.target as HTMLElement;
+			const activePanel = panels.find((panel) => panel.dataset.panel === active);
+			if (!activePanel) return;
+			const pageCount = Math.ceil(filteredCards(activePanel).length / pageSize);
+			if (target.closest('[data-page="prev"]')) currentPage = Math.max(0, currentPage - 1);
+			else if (target.closest('[data-page="next"]')) currentPage = Math.min(pageCount - 1, currentPage + 1);
+			else if (target.closest("[data-page-index]")) currentPage = Number((target.closest("[data-page-index]") as HTMLElement).dataset.pageIndex ?? 0);
+			render(currentPage);
+		});
+		search?.addEventListener("keydown", (event) => { if (event.key === "Escape") { search.value = ""; query = ""; render(); } });
+		window.addEventListener("keydown", (event) => {
+			if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); search?.focus(); }
+			if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+			const index = tabs.findIndex((tab) => tab.dataset.drawer === active);
+			if (event.key === "ArrowDown" || event.key === "ArrowRight") { event.preventDefault(); tabs[(index + 1) % tabs.length]?.focus(); }
+			if (event.key === "ArrowUp" || event.key === "ArrowLeft") { event.preventDefault(); tabs[(index - 1 + tabs.length) % tabs.length]?.focus(); }
+			if (event.key === "Enter" && document.activeElement?.matches(".ref-tab")) (document.activeElement as HTMLAnchorElement).click();
+		});
+		const hashId = resolveHash(decodeURIComponent(location.hash.slice(1)));
+		activate(tabs.some((tab) => tab.dataset.drawer === hashId) ? hashId : "age", false);
+		window.addEventListener("hashchange", () => { const id = resolveHash(decodeURIComponent(location.hash.slice(1))); if (tabs.some((tab) => tab.dataset.drawer === id)) activate(id, false); });
+	}
+</script>

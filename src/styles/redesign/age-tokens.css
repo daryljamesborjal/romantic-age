@@ -1,22 +1,24 @@
 .age-page {
 	--age-placard:#f5f0e4;
 	--age-paper:var(--age-placard);
-	--age-ink:#2a2118;
-	--age-title:#2a2118;
-	--age-muted:#4e4032;
-	--age-rule:rgb(42 33 24 / 32%);
-	--age-accent:#60451e;
+	--age-ink:#231a12;
+	--age-title:#1b130c;
+	--age-muted:#52463a;
+	--age-rule:rgba(60,42,24,.28);
+	--age-accent:#8a6420;
 	--age-gold:var(--age-accent);
 	--age-gilt:var(--age-accent);
 	--age-gilt-1:#f4d98c;
 	--age-gilt-2:#b88530;
 	--age-gilt-3:#684414;
 	--age-ebony:#100f10;
-	--age-wall-taupe:#c7b79d;
-	--age-wall-navy:#34465b;
-	--age-wall-plum:#594456;
-	--age-wall-sage:#405449;
-	--age-wall-spot:rgb(255 241 205 / 24%);
+	--age-wall-taupe-start:#e6dcc8;
+	--age-wall-bg-navy:#cfd8e3;
+	--age-wall-navy:#cfd8e3;
+	--age-wall-plum:#e2d0d6;
+	--age-wall-spot:rgba(255,244,214,.55);
+	--age-wall-vignette:rgba(60,42,24,.07);
+	--age-wall-baseboard:#c5baa5;
 	--age-hero-base:#17243a;
 	--age-hero-copy:#fff5df;
 	--age-hero-kicker:#f2d894;
@@ -26,82 +28,139 @@
 	--age-hero-glow:rgb(8 13 23 / 4%);
 	--age-hero-copy-shadow:0 2px 14px rgb(0 0 0 / 58%);
 	--age-hero-title-shadow:0 3px 22px rgb(0 0 0 / 32%);
-	--age-wall-vignette:rgb(0 0 0 / 12%);
-	--age-wall-baseboard:rgb(0 0 0 / 24%);
 }
-html[data-theme="light"] .age-page { --age-ink:#2a2118; --age-title:#302418; --age-muted:#4e4032; --age-accent:#60451e; --age-rule:rgb(48 36 24 / 38%); --age-wall-taupe:#c7b79d; --age-gilt-1:#fff0b5; --age-gilt-2:#bd8d3b; --age-gilt-3:#684414; --age-ebony:#100f10; }
-html[data-theme="dark"] .age-page { --age-ink:#f3ead8; --age-title:#f3ead8; --age-muted:#d0c9bb; --age-accent:#f0d489; --age-rule:rgb(243 234 216 / 38%); --age-wall-taupe:#2b231c; --age-gilt-1:#ffe8a0; --age-gilt-2:#d1a64f; --age-gilt-3:#82561c; --age-ebony:#090a0d; }
 
 html[data-theme="light"] .age-page .rd-wall--taupe {
-	--age-wall-color:#c7b79d;
-	--age-ink:#2a2118;
-	--age-title:#302418;
-	--age-muted:#4e4032;
-	--age-rule:rgb(48 36 24 / 38%);
-	--age-accent:#60451e;
+	--age-wall-start:#e6dcc8;
+	--age-wall-end:#d8cbb2;
+	--age-wall-taupe-start:#e6dcc8;
+	--age-wall-color:var(--age-wall-start);
+	--age-wall-gradient:linear-gradient(135deg,var(--age-wall-start),var(--age-wall-end));
+	--age-ink:#231a12;
+	--age-title:#1b130c;
+	--age-muted:#52463a;
+	--age-rule:rgba(60,42,24,.28);
+	--age-accent:#8a6420;
+	--age-wall-spot:rgba(255,244,214,.55);
+	--age-wall-vignette:rgba(60,42,24,.07);
+	--age-wall-baseboard:#c5baa5;
 }
 html[data-theme="light"] .age-page .rd-wall--navy {
-	--age-wall-color:#34465b;
-	--age-ink:#f3ead8;
-	--age-title:#f3ead8;
-	--age-muted:#d0c9bb;
-	--age-rule:rgb(243 234 216 / 40%);
-	--age-accent:#f0d489;
+	--age-wall-start:#cfd8e3;
+	--age-wall-end:#bcc9d8;
+	--age-wall-bg-navy:#cfd8e3;
+	--age-wall-color:var(--age-wall-start);
+	--age-wall-gradient:linear-gradient(135deg,var(--age-wall-start),var(--age-wall-end));
+	--age-ink:#231a12;
+	--age-title:#1b130c;
+	--age-muted:#52463a;
+	--age-rule:rgba(60,42,24,.28);
+	--age-accent:#8a6420;
+	--age-wall-spot:rgba(255,244,214,.55);
+	--age-wall-vignette:rgba(60,42,24,.07);
+	--age-wall-baseboard:#aab8c8;
 }
 html[data-theme="light"] .age-page .rd-wall--plum {
-	--age-wall-color:#594456;
-	--age-ink:#f3ead8;
-	--age-title:#f3ead8;
-	--age-muted:#d0c9bb;
-	--age-rule:rgb(243 234 216 / 40%);
-	--age-accent:#f0d489;
+	--age-wall-start:#e2d0d6;
+	--age-wall-end:#d3bcc6;
+	--age-wall-color:var(--age-wall-start);
+	--age-wall-gradient:linear-gradient(135deg,var(--age-wall-start),var(--age-wall-end));
+	--age-ink:#231a12;
+	--age-title:#1b130c;
+	--age-muted:#52463a;
+	--age-rule:rgba(60,42,24,.28);
+	--age-accent:#8a6420;
+	--age-wall-spot:rgba(255,244,214,.55);
+	--age-wall-vignette:rgba(60,42,24,.07);
+	--age-wall-baseboard:#c1a8b2;
 }
 html[data-theme="light"] .age-page .rd-wall--sage {
-	--age-wall-color:#405449;
-	--age-ink:#f3ead8;
-	--age-title:#f3ead8;
-	--age-muted:#d0c9bb;
-	--age-rule:rgb(243 234 216 / 40%);
-	--age-accent:#f0d489;
+	--age-wall-start:#d3dccb;
+	--age-wall-end:#c2cfb8;
+	--age-wall-color:var(--age-wall-start);
+	--age-wall-gradient:linear-gradient(135deg,var(--age-wall-start),var(--age-wall-end));
+	--age-ink:#231a12;
+	--age-title:#1b130c;
+	--age-muted:#52463a;
+	--age-rule:rgba(60,42,24,.28);
+	--age-accent:#8a6420;
+	--age-wall-spot:rgba(255,244,214,.55);
+	--age-wall-vignette:rgba(60,42,24,.07);
+	--age-wall-baseboard:#acbaa2;
 }
 
 html[data-theme="dark"] .age-page .rd-wall--taupe {
+	--age-wall-start:#2b231c;
+	--age-wall-end:#2b231c;
+	--age-wall-taupe-start:#2b231c;
 	--age-wall-color:#2b231c;
+	--age-wall-gradient:none;
 	--age-ink:#f3ead8;
 	--age-title:#f3ead8;
 	--age-muted:#d0c9bb;
 	--age-rule:rgb(243 234 216 / 38%);
 	--age-accent:#f0d489;
+	--age-wall-spot:rgb(255 241 205 / 24%);
+	--age-wall-vignette:rgb(0 0 0 / 12%);
+	--age-wall-baseboard:rgb(0 0 0 / 24%);
 }
 html[data-theme="dark"] .age-page .rd-wall--navy {
+	--age-wall-start:#151d2d;
+	--age-wall-end:#151d2d;
+	--age-wall-bg-navy:#151d2d;
 	--age-wall-color:#151d2d;
+	--age-wall-gradient:none;
 	--age-ink:#f3ead8;
 	--age-title:#f3ead8;
 	--age-muted:#d0c9bb;
 	--age-rule:rgb(243 234 216 / 38%);
 	--age-accent:#f0d489;
+	--age-wall-spot:rgb(255 241 205 / 24%);
+	--age-wall-vignette:rgb(0 0 0 / 12%);
+	--age-wall-baseboard:rgb(0 0 0 / 24%);
 }
 html[data-theme="dark"] .age-page .rd-wall--plum {
+	--age-wall-start:#2a202d;
+	--age-wall-end:#2a202d;
 	--age-wall-color:#2a202d;
+	--age-wall-gradient:none;
 	--age-ink:#f3ead8;
 	--age-title:#f3ead8;
 	--age-muted:#d0c9bb;
 	--age-rule:rgb(243 234 216 / 38%);
 	--age-accent:#f0d489;
+	--age-wall-spot:rgb(255 241 205 / 24%);
+	--age-wall-vignette:rgb(0 0 0 / 12%);
+	--age-wall-baseboard:rgb(0 0 0 / 24%);
 }
 html[data-theme="dark"] .age-page .rd-wall--sage {
+	--age-wall-start:#293a36;
+	--age-wall-end:#293a36;
 	--age-wall-color:#293a36;
+	--age-wall-gradient:none;
 	--age-ink:#f3ead8;
 	--age-title:#f3ead8;
 	--age-muted:#d0c9bb;
 	--age-rule:rgb(243 234 216 / 38%);
 	--age-accent:#f0d489;
+	--age-wall-spot:rgb(255 241 205 / 24%);
+	--age-wall-vignette:rgb(0 0 0 / 12%);
+	--age-wall-baseboard:rgb(0 0 0 / 24%);
 }
 
-/* The legacy Age palette names resolve to the active room's accessible tokens. */
+/* Legacy palette names resolve to the active room's accessible tokens. */
 .age-page .rd-wall {
+	--age-wall-taupe-start:#e6dcc8;
+	--age-wall-bg-navy:#cfd8e3;
 	--age-gold:var(--age-accent);
 	--age-gilt:var(--age-accent);
 	color:var(--age-ink);
-	background-color:var(--age-wall-color);
+	background-color:var(--age-wall-start,var(--age-wall-color));
+}
+html[data-theme="dark"] .age-page { --age-wall-taupe-start:#2b231c; --age-wall-navy:#151d2d; --age-wall-plum:#2a202d; }
+html[data-theme="dark"] .age-page .rd-wall { --age-wall-taupe-start:#2b231c; --age-wall-bg-navy:#151d2d; }
+main.site-main.age-page {
+	--age-gold:var(--age-accent);
+	width:100%; max-width:none; min-height:0; margin:0; padding:0;
+	background:var(--age-paper); color:var(--age-ink);
 }

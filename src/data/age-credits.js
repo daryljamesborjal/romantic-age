@@ -23,3 +23,7 @@ export const ageCredits = [
 ];
 
 export const mapCredit = { text: "Map outlines: Natural Earth via world-atlas and us-atlas, public domain.", url: "https://www.naturalearthdata.com/" };
+
+export const otherCredits = [
+	{ text: "Varghese, S. (n.d.). A room with a table and chairs [Photograph]. Unsplash. https://unsplash.com/photos/a-room-with-a-table-and-chairs-Nxjq1w642XM" },
+];
