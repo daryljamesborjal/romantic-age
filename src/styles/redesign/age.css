@@ -5,12 +5,12 @@ main.site-main.age-page {
 }
 .age-page .romantic-age-page { width:100%; margin:0; padding:0; }
 .age-page .romantic-age-content { width:100%; max-width:none; margin:0; padding:0; }
-.age-page .romantic-age-hero { position:relative; display:grid; width:100%; min-height:clamp(23rem,48vw,33rem); place-items:center; overflow:clip; isolation:isolate; margin:0; background:var(--age-hero-base); text-align:center; }
+.age-page .romantic-age-hero { position:relative; display:flex; width:100%; min-height:max(33rem,calc(100svh - 3.5rem)); flex-direction:column; align-items:center; justify-content:center; overflow:clip; isolation:isolate; margin:0; background:var(--age-hero-base); text-align:center; }
 .age-page .romantic-age-hero::before { position:absolute; z-index:0; inset:-2%; background:url('/images/scenes/age-hero.jpg') center top / cover; content:""; transform:scale(1); }
-.age-page .romantic-age-hero::after { position:absolute; z-index:1; inset:0; background:linear-gradient(180deg,var(--age-hero-shadow) 0%,var(--age-hero-mid-shade) 38%,var(--age-hero-bottom-shade) 78%,var(--age-wall-taupe) 100%),radial-gradient(ellipse at 50% 35%,var(--age-hero-glow),transparent 72%); content:""; }
-.age-page .romantic-age-hero__copy { position:relative; z-index:2; isolation:isolate; width:min(100% - 2rem,52rem); padding:3rem 0; color:var(--age-hero-copy); text-shadow:var(--age-hero-copy-shadow); }
-.age-page .romantic-age-exhibition { position:absolute; z-index:2; top:1.4rem; left:0; margin:0; color:var(--age-hero-kicker); font:700 .68rem/1.4 var(--rd-font-ui,Manrope,sans-serif); letter-spacing:.16em; text-align:left; text-transform:uppercase; }
-.age-page .romantic-age-date { position:absolute; z-index:0; top:68%; left:50%; width:max-content; max-width:100%; margin:0; transform:translate(-50%,-50%); color:transparent; -webkit-text-fill-color:transparent; -webkit-text-stroke:1.5px #f2d894; opacity:.35; font:600 clamp(5rem,3rem + 14vw,14rem)/.9 var(--rd-font-display,Georgia,serif); letter-spacing:-.045em; white-space:nowrap; pointer-events:none; }
+.age-page .romantic-age-hero::after { position:absolute; z-index:1; inset:0; background:linear-gradient(180deg,var(--age-hero-shadow) 0%,var(--age-hero-mid-shade) 38%,var(--age-hero-bottom-shade) 78%,transparent 88%),linear-gradient(180deg,transparent 88%,var(--age-wall-taupe) 100%),radial-gradient(ellipse at 50% 35%,var(--age-hero-glow),transparent 72%); content:""; pointer-events:none; }
+.age-page .romantic-age-exhibition { position:absolute; z-index:3; top:5rem; left:max(1rem,calc((100vw - 72rem)/2)); margin:0; color:var(--age-hero-kicker); font:700 .68rem/1.4 var(--rd-font-ui,Manrope,sans-serif); letter-spacing:.16em; text-align:left; text-transform:uppercase; }
+.age-page .romantic-age-date { position:relative; z-index:2; width:100%; max-width:calc(100vw - 2rem); margin:clamp(1.5rem,4vw,3rem) auto clamp(2rem,5vw,4rem); color:transparent; -webkit-text-fill-color:transparent; -webkit-text-stroke:1.5px #f2d894; opacity:.28; font:600 clamp(3.5rem,2rem + 10vw,11rem)/.9 var(--rd-font-display,Georgia,serif); letter-spacing:-.045em; white-space:nowrap; pointer-events:none; }
+.age-page .romantic-age-hero__copy { position:relative; z-index:3; isolation:isolate; width:min(100% - 2rem,52rem); padding:3rem 0; color:var(--age-hero-copy); text-shadow:var(--age-hero-copy-shadow); }
 .age-page .romantic-age-kicker { position:relative; z-index:1; margin:0 0 .65rem; color:var(--age-hero-kicker); font:700 .78rem/1.4 var(--rd-font-ui,system-ui,sans-serif); letter-spacing:.17em; text-transform:uppercase; }
 .age-page .romantic-age-hero h1 { position:relative; z-index:1; max-width:17ch; margin:0 auto; font:500 clamp(2.35rem,6vw,4.25rem)/1.08 var(--rd-font-display,Georgia,serif); text-shadow:var(--age-hero-title-shadow); text-wrap:balance; }
 .age-page .romantic-age-subtitle { max-width:54ch; margin:1rem auto 0; font-size:clamp(1.05rem,2vw,1.25rem); line-height:1.6; }
@@ -91,7 +91,7 @@ html.age-reveals-ready .age-page .age-reveal.is-visible { opacity:1; transform:t
 .age-page .age-sources ul { padding-left:1.35rem; color:var(--age-muted); font-size:.9rem; line-height:1.75; }
 .age-page .age-sources li { padding-left:.35rem; color:var(--age-muted); text-indent:-.35rem; }
 .age-page #voices .voices-room { --age-spot:color-mix(in srgb,var(--age-accent) 36%,transparent); }
-.age-page #voices .voices-room__salon { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:start; gap:clamp(1rem,2.2vw,2rem) clamp(.65rem,1.6vw,1.35rem); }
+.age-page #voices .voices-room__salon { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:start; gap:clamp(2.5rem,5vw,4rem) clamp(.65rem,1.6vw,1.35rem); padding-bottom:48px; }
 .age-page #voices .voices-room__portrait { position:relative; min-width:0; text-align:center; }
 .age-page #voices .voices-room__portrait:nth-child(n+5) { width:87.5%; margin-left:12.5%; }
 .age-page #voices .voices-room__portrait--1 { --portrait-shift:0px; --portrait-width:82%; }
@@ -109,33 +109,13 @@ html.age-reveals-ready .age-page .age-reveal.is-visible { opacity:1; transform:t
 .age-page #voices .voices-room__hang:hover .rd-age-frame,.age-page #voices .voices-room__hang:focus-visible .rd-age-frame { box-shadow:0 22px 40px rgb(0 0 0 / 46%),inset 0 1px 2px rgb(255 255 255 / 85%),inset 0 -2px 4px rgb(0 0 0 / 48%); }
 .age-page #voices .voices-room__hang:focus-visible { outline:3px solid var(--age-accent); outline-offset:6px; }
 .age-page #voices .voices-room .rd-age-placard { width:100%; margin:.75rem 0 0; padding:.75rem .25rem .4rem; border-top:1px solid color-mix(in srgb,var(--age-accent) 74%,transparent); background:transparent; color:var(--age-ink); box-shadow:none; text-align:left; }
-.age-page #voices .voices-room .rd-age-placard h3 { max-width:none; margin:0 0 .25rem; color:var(--age-title); font:600 clamp(1.05rem,1.35vw,1.35rem)/1.15 var(--rd-font-display,Georgia,serif); }
-.age-page #voices .voices-room .rd-age-placard__eyebrow { margin:0 0 .4rem; color:var(--age-accent); font:600 .67rem/1.4 var(--rd-font-ui,Manrope,sans-serif); letter-spacing:.045em; text-transform:none; }
-.age-page #voices .voices-room .rd-age-placard__text { max-width:none; color:var(--age-ink); font:var(--rd-fs-body,.86rem)/1.5 var(--rd-font-body,Lora,Georgia,serif); }
+.age-page #voices .voices-room .rd-age-placard h3 { max-width:none; margin:0 0 .25rem; color:var(--age-title); font:600 clamp(1.05rem,.95rem + .5vw,1.35rem)/1.15 var(--rd-font-display,Georgia,serif); }
+.age-page #voices .voices-room .rd-age-placard__eyebrow { margin:0 0 .4rem; color:var(--age-accent); font:600 .7rem/1.4 var(--rd-font-ui,Manrope,sans-serif); letter-spacing:.12em; text-transform:uppercase; }
+.age-page #voices .voices-room .rd-age-placard__text { max-width:none; color:var(--age-muted); font:.875rem/1.5 var(--rd-font-body,Lora,Georgia,serif); }
 .age-page #voices .voices-room .rd-age-placard__text p { margin:0; }
 .age-page #voices .voices-room__initials { color:transparent; -webkit-text-fill-color:transparent; -webkit-text-stroke:1px var(--age-gilt); opacity:.68; font:600 clamp(2.6rem,7vw,5.5rem)/1 var(--rd-font-display,Georgia,serif); }
-.age-page #voices .lifespan-chart { position:relative; margin:clamp(3rem,6vw,5rem) 0 0; padding:1.5rem 0 .3rem; overflow:hidden; color:var(--age-ink); }
-.age-page #voices .lifespan-chart__axis { position:static; height:2.25rem; }
-.age-page #voices .lifespan-chart__ticks { position:absolute; z-index:1; top:0; right:0; left:0; height:100%; border-bottom:1px solid var(--age-rule); }
-.age-page #voices .lifespan-chart__tick { position:absolute; top:0; left:var(--tick-position); height:100%; color:var(--age-muted); font:600 .68rem/1 var(--rd-font-ui,Manrope,sans-serif); transform:translateX(-50%); }
-.age-page #voices .lifespan-chart__tick::after { position:absolute; top:1.2rem; left:50%; width:1px; height:38rem; background:var(--age-rule); content:""; }
-.age-page #voices .lifespan-chart__age-band { position:absolute; z-index:0; top:0; bottom:0; left:var(--age-band-left); width:var(--age-band-width); background:color-mix(in srgb,var(--age-accent) 9%,transparent); pointer-events:none; }
-.age-page #voices .lifespan-chart__age-band > span { position:sticky; top:.2rem; display:inline-block; margin:.1rem 0 0 .2rem; color:var(--age-accent); font:700 .62rem/1.1 var(--rd-font-ui,Manrope,sans-serif); opacity:.63; white-space:nowrap; }
-.age-page #voices .lifespan-chart__rows { position:relative; z-index:1; display:grid; gap:.12rem; }
-.age-page #voices .lifespan-chart__row { position:relative; height:2.65rem; }
-.age-page #voices .lifespan-chart__bar { position:absolute; top:50%; left:var(--life-left); width:var(--life-width); height:12px; background:color-mix(in srgb,var(--age-accent) 60%,transparent); border-top:2px solid var(--age-accent); transform:translateY(-50%) scaleX(1); transform-origin:left; }
-.age-page #voices .lifespan-chart__name { position:absolute; z-index:3; top:50%; left:calc(var(--life-left) + 1.35rem); max-width:calc(100% - var(--life-left) - 1.5rem); color:var(--age-ink); font:600 .68rem/1.15 var(--rd-font-ui,Manrope,sans-serif); text-shadow:0 1px 3px var(--age-wall-color); transform:translateY(-50%); }
-.age-page #voices .lifespan-chart__thumb { position:absolute; z-index:2; top:50%; left:var(--life-left); display:grid; width:1.85rem; aspect-ratio:1; place-items:center; overflow:hidden; border:2px solid var(--age-accent); border-radius:50%; background:var(--age-wall-color); color:var(--age-accent); font:600 .55rem/1 var(--rd-font-display,Georgia,serif); transform:translate(-50%,-50%); }
-.age-page #voices .lifespan-chart__thumb img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
-.age-page #voices .lifespan-chart__thumb > span { color:transparent; -webkit-text-fill-color:transparent; -webkit-text-stroke:.6px var(--age-accent); }
-.age-page #voices .lifespan-chart.is-pending .lifespan-chart__bar { transform:translateY(-50%) scaleX(0); }
-.age-page #voices .lifespan-chart.is-visible .lifespan-chart__bar { transition:transform .8s cubic-bezier(.2,.7,.2,1) var(--life-delay,0ms); transform:translateY(-50%) scaleX(1); }
-.age-page #voices .lifespan-chart__row::before { position:absolute; top:0; bottom:0; left:var(--life-left); width:1px; background:var(--age-rule); opacity:.38; content:""; }
-.age-page #voices .lifespan-chart__bar,.age-page #voices .lifespan-chart__thumb,.age-page #voices .lifespan-chart__name { transition-delay:var(--life-delay,0ms); }
-.age-page #voices .lifespan-chart.is-pending .lifespan-chart__bar { transition:none; }
-.age-page #voices .lifespan-chart__age-band { right:auto; }
 @media(min-width:640px) and (max-width:1023px){
-	.age-page #voices .voices-room__salon{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem 2rem;}
+	.age-page #voices .voices-room__salon{grid-template-columns:repeat(3,minmax(0,1fr));}
 	.age-page #voices .voices-room__portrait:nth-child(n+5){width:100%;margin-left:0;}
 	.age-page #voices .voices-room__portrait--2{--portrait-shift:14px;}
 	.age-page #voices .voices-room__portrait--3{--portrait-shift:-8px;}
@@ -145,28 +125,32 @@ html.age-reveals-ready .age-page .age-reveal.is-visible { opacity:1; transform:t
 	.age-page #voices .voices-room__portrait--8{--portrait-shift:6px;}
 }
 @media(max-width:639px){
-	.age-page #voices .voices-room__salon{grid-template-columns:minmax(0,1fr);gap:1.2rem;}
+	.age-page .romantic-age-exhibition{top:4rem;left:1rem;}
+	.age-page .romantic-age-date{font-size:clamp(3.5rem,18vw,6rem);}
+	.age-page #voices .voices-room__salon{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(2.5rem,5vw,4rem) 14px;padding:0 0 48px;}
 	.age-page #voices .voices-room__portrait,.age-page #voices .voices-room__portrait:nth-child(n+5){width:100%;margin:0;}
-	.age-page #voices .voices-room__hang{width:80%;margin:var(--portrait-shift) 0 .55rem 0;}
-	.age-page #voices .voices-room__portrait:nth-child(even) .voices-room__hang{margin-left:auto;}
-	.age-page #voices .voices-room .rd-age-placard{width:80%;margin:.5rem 0 0;text-align:left;}
-	.age-page #voices .voices-room__portrait:nth-child(even) .rd-age-placard{margin-left:auto;}
-	.age-page #voices .lifespan-chart{padding-top:2.1rem;}
-	.age-page #voices .lifespan-chart__axis{height:2.6rem;}
-	.age-page #voices .lifespan-chart__tick{font-size:.64rem;}
-	.age-page #voices .lifespan-chart__tick--mobile-hidden{display:none;}
-	.age-page #voices .lifespan-chart__row{height:3.1rem;}
-	.age-page #voices .lifespan-chart__name{top:.15rem;left:0;max-width:100%;font-size:.7rem;transform:none;}
-	.age-page #voices .lifespan-chart__bar{top:auto;bottom:.2rem;height:10px;}
-	.age-page #voices .lifespan-chart__thumb{top:auto;bottom:-.15rem;width:1.55rem;transform:translate(-50%,0);}
-	.age-page #voices .lifespan-chart__row::before{top:auto;bottom:.2rem;height:10px;}
-	.age-page #voices .lifespan-chart__tick::after{top:1.25rem;height:40rem;}
+	.age-page #voices .voices-room__portrait:nth-child(even){transform:translateY(28px);}
+	.age-page #voices .voices-room__portrait:nth-child(odd){--portrait-shift:0px;}
+	.age-page #voices .voices-room__portrait--2{--portrait-shift:8px;}
+	.age-page #voices .voices-room__portrait--3{--portrait-shift:-10px;}
+	.age-page #voices .voices-room__portrait--4{--portrait-shift:16px;}
+	.age-page #voices .voices-room__portrait--5{--portrait-shift:-8px;}
+	.age-page #voices .voices-room__portrait--6{--portrait-shift:12px;}
+	.age-page #voices .voices-room__portrait--7{--portrait-shift:-16px;}
+	.age-page #voices .voices-room__portrait--8{--portrait-shift:6px;}
+	.age-page #voices .voices-room__hang{width:100%;max-height:46vh;margin:var(--portrait-shift) 0 .75rem;}
+	.age-page #voices .voices-room .rd-age-frame{max-height:46vh;}
+	.age-page #voices .voices-room .rd-age-frame,.age-page #voices .voices-room .rd-age-frame__mat{padding:clamp(5px,1.6vw,8px);}
+	.age-page #voices .voices-room .rd-age-placard{width:100%;margin:.75rem 0 0;padding:.6rem .1rem .35rem;text-align:left;}
+	.age-page #voices .voices-room .rd-age-placard h3{font-size:clamp(1.05rem,.95rem + .5vw,1.35rem);}
+	.age-page #voices .voices-room .rd-age-placard__eyebrow{font-size:.7rem;letter-spacing:.12em;}
+	.age-page #voices .voices-room .rd-age-placard__text{font-size:.8rem;}
 }
 @media(min-width:1200px){.age-page .age-voices{grid-template-columns:repeat(4,minmax(0,1fr));}}
 @media(min-width:768px) and (max-width:1050px){.age-page .age-ideas,.age-page .age-voices{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:767px){
-	.age-page .romantic-age-hero{min-height:29rem;}
-	.age-page .romantic-age-hero__copy{width:calc(100% - 2.5rem);}
+	.age-page .romantic-age-hero{min-height:auto;padding:7rem 0 0;}
+	.age-page .romantic-age-hero__copy{width:calc(100% - 2.5rem);padding:0;}
 	.age-page .age-entrance-layout{grid-template-columns:1fr;gap:1.8rem;}
 	.age-page .age-timeline{display:block;overflow-x:visible;padding-left:.9rem;}
 	.age-page .age-timeline::before{top:.5rem;bottom:.2rem;left:.28rem;width:2px;height:auto;background:linear-gradient(180deg,color-mix(in srgb,var(--age-accent) 35%,transparent),var(--age-accent),color-mix(in srgb,var(--age-accent) 35%,transparent));}
@@ -193,5 +177,3 @@ html.reduce-motion-active .age-page .age-glance__fact.is-revealed{animation:none
 @keyframes age-ken-burns{from{transform:scale(1)}to{transform:scale(1.08)}}
 @media(prefers-reduced-motion:reduce){.age-page *, .age-page *::before, .age-page *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important;}}
 html.reduce-motion-active .age-page *,html.reduce-motion-active .age-page *::before,html.reduce-motion-active .age-page *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important;}
-@media(prefers-reduced-motion:reduce){.age-page #voices .lifespan-chart__bar{transform:translateY(-50%) scaleX(1)!important;transition:none!important;}}
-html.reduce-motion-active .age-page #voices .lifespan-chart__bar{transform:scaleX(1)!important;transition:none!important;}

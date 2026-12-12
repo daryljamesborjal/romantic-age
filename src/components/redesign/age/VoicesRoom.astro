@@ -1,7 +1,6 @@
 ---
 import Frame from "./Frame.astro";
 import Placard from "./Placard.astro";
-import LifespanChart from "./LifespanChart.astro";
 
 interface Voice {
 	name: string;
@@ -35,5 +34,4 @@ const renderInline = (text: string) => escapeHtml(text).replace(/\*([^*]+)\*/g, 
 			</article>
 		))}
 	</div>
-	<LifespanChart voices={voices} />
 </div>
