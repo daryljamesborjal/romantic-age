@@ -1,34 +1,41 @@
 ---
 ---
 <div class="rd-catalogue">
-	<a class="rd-catalogue__book" href="/references" aria-label="Open References and credits">
-		<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-			<path d="M24 13.5c-4.5-3.6-10-4.3-16-3.1v23.8c6-1.2 11.5-.5 16 3.1 4.5-3.6 10-4.3 16-3.1V10.4c-6-1.2-11.5-.5-16 3.1Z" />
-			<path d="M24 13.5v23.8M12 16.2c3.2-.3 6.1.2 8.5 1.4M36 16.2c-3.2-.3-6.1.2-8.5 1.4M32.5 8.5v9l-2.5-1.8-2.5 1.8v-9" />
-		</svg>
-	</a>
-	<p class="rd-catalogue__description">The sources and image credits for this exhibition are collected in the References.</p>
-	<a class="rd-catalogue__link" href="/references">Open the references</a>
-	<p class="rd-catalogue__colophon"><span aria-hidden="true">◆</span> The Romantic Age, c. 1780 to 1850 <span aria-hidden="true">◆</span></p>
+	<div class="rd-sources-band">
+		<a class="rd-sources-icon" href="/references" aria-label="Open References and credits">
+			<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+				<path d="M24 13.5c-4.5-3.6-10-4.3-16-3.1v23.8c6-1.2 11.5-.5 16 3.1 4.5-3.6 10-4.3 16-3.1V10.4c-6-1.2-11.5-.5-16 3.1Z" />
+				<path d="M24 13.5v23.8M12 16.2c3.2-.3 6.1.2 8.5 1.4M36 16.2c-3.2-.3-6.1.2-8.5 1.4M32.5 8.5v9l-2.5-1.8-2.5 1.8v-9" />
+			</svg>
+		</a>
+		<div class="rd-sources-copy">
+			<p class="rd-sources-eyebrow">Catalogue</p>
+			<h2 id="sources-title">Sources</h2>
+			<p class="rd-sources-description">The sources and image credits for this exhibition are collected in the References.</p>
+		</div>
+		<a class="rd-sources-action" href="/references">Open the references</a>
+	</div>
+	<p class="rd-sources-colophon"><span aria-hidden="true">◆</span> The Romantic Age, c. 1780 to 1850 <span aria-hidden="true">◆</span></p>
 </div>
 <style>
-	.rd-catalogue { display:grid; justify-items:center; width:100%; text-align:center; }
-	.rd-catalogue__book { display:grid; width:96px; height:96px; aspect-ratio:1; place-items:center; margin:0 auto 1.4rem; border:1px solid var(--age-accent); border-radius:50%; color:var(--age-accent); box-shadow:0 0 0 5px color-mix(in srgb,var(--age-accent) 18%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--age-accent) 48%,transparent); transition:background-color 180ms ease,transform 180ms ease; }
-	.rd-catalogue__book svg { width:58%; fill:none; stroke:currentColor; stroke-width:1.25; stroke-linecap:round; stroke-linejoin:round; }
-	.rd-catalogue__book:hover { transform:translateY(-2px); background:color-mix(in srgb,var(--age-accent) 12%,transparent); }
-	.rd-catalogue__book:focus-visible,.rd-catalogue__link:focus-visible { outline:3px solid var(--age-accent); outline-offset:5px; }
-	.rd-catalogue__description { max-width:54ch; margin:0 auto .9rem; color:var(--age-ink); font:1.05rem/1.7 Lora,Georgia,serif; }
-	.rd-catalogue__link { min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:.65rem; padding:.55rem 1rem; border:1px solid var(--age-accent); border-radius:999px; color:var(--age-accent); font:700 .7rem/1.5 var(--rd-font-ui,Manrope,system-ui,sans-serif); letter-spacing:.12em; text-decoration:none; text-transform:uppercase; }
-	.rd-catalogue__link::after { content:"→"; font-size:1rem; line-height:1; }
-	.rd-catalogue__colophon { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:.65rem; margin:1rem 0 0; color:var(--age-accent); font:700 .6rem/1.5 var(--rd-font-ui,Manrope,system-ui,sans-serif); letter-spacing:.16em; text-align:center; text-transform:uppercase; }
-	.rd-catalogue__colophon span { font-size:.55rem; }
+	.rd-catalogue { width:100%; }
+	.rd-sources-band { display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; justify-content:center; align-items:center; row-gap:1rem; width:100%; padding-block:1rem; border:0; text-align:center; }
+	.rd-sources-icon { display:grid; width:96px; height:96px; aspect-ratio:1; place-items:center; margin:0; border:1px solid var(--age-accent); border-radius:50%; color:var(--age-accent); box-shadow:0 0 0 5px color-mix(in srgb,var(--age-accent) 18%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--age-accent) 48%,transparent); transition:background-color 180ms ease,transform 180ms ease; }
+	.rd-sources-icon svg { width:58%; fill:none; stroke:currentColor; stroke-width:1.25; stroke-linecap:round; stroke-linejoin:round; }
+	.rd-sources-icon:hover { transform:translateY(-2px); background:color-mix(in srgb,var(--age-accent) 12%,transparent); }
+	.rd-sources-icon:focus-visible,.rd-sources-action:focus-visible { outline:3px solid var(--age-accent); outline-offset:5px; }
+	.rd-sources-eyebrow { margin:0 0 .35rem; color:var(--age-accent); font:700 .68rem/1.4 var(--rd-font-ui,Manrope,system-ui,sans-serif); letter-spacing:.16em; text-transform:uppercase; }
+	.rd-sources-copy h2 { margin:0; padding:0; border:0; color:var(--age-title); font:500 clamp(1.7rem,2.5vw,2.35rem)/1.05 var(--rd-font-display,Georgia,serif); }
+	.rd-sources-description { max-width:46ch; margin:.7rem auto 0; color:var(--age-ink); font:1.05rem/1.55 Lora,Georgia,serif; text-align:center; }
+	.rd-sources-action { min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:.65rem; padding:.55rem 1rem; border:1px solid var(--age-accent); border-radius:999px; color:var(--age-accent); font:700 .7rem/1.5 var(--rd-font-ui,Manrope,system-ui,sans-serif); letter-spacing:.12em; text-decoration:none; text-transform:uppercase; white-space:nowrap; }
+	.rd-sources-action::after { content:"→"; font-size:1rem; line-height:1; }
+	.rd-sources-colophon { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:.65rem; width:100%; margin:1rem 0 0; color:var(--age-accent); font:700 .6rem/1.5 var(--rd-font-ui,Manrope,system-ui,sans-serif); letter-spacing:.16em; text-align:center; text-transform:uppercase; }
+	.rd-sources-colophon span { font-size:.55rem; }
 	@media(min-width:900px) {
-		.age-page #sources .rd-catalogue { display:contents; }
-		.age-page #sources .rd-catalogue__book { grid-column:1; grid-row:1 / span 2; margin:0; }
-		.age-page #sources .rd-catalogue__description { grid-column:2; grid-row:2; max-width:none; margin:0; font-size:1rem; line-height:1.5; }
-		.age-page #sources .rd-catalogue__link { grid-column:3; grid-row:1 / span 2; white-space:nowrap; }
-		.age-page #sources .rd-catalogue__colophon { grid-column:1 / -1; grid-row:3; margin:.7rem 0 0; padding-top:.6rem; border-top:1px solid var(--age-accent); }
+		.rd-sources-band { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; column-gap:clamp(1.5rem,4vw,3.5rem); width:100%; padding-block:1.75rem; border-block:1px solid var(--age-rule); text-align:left; }
+		.rd-sources-copy { min-width:0; }
+		.rd-sources-description { max-width:46ch; margin:.7rem 0 0; text-align:left; font-size:1rem; line-height:1.5; }
 	}
-	@media(prefers-reduced-motion:reduce) { .rd-catalogue__book { transition:none; } }
-	html.reduce-motion-active .rd-catalogue__book { transition:none; }
+	@media(prefers-reduced-motion:reduce) { .rd-sources-icon { transition:none; } }
+	html.reduce-motion-active .rd-sources-icon { transition:none; }
 </style>
